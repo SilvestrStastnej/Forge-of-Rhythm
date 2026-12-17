@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0435f41356aec543afdff6930caf067, type: 3}
   m_Name: "Ko\u0148sk\xFDKlep"
   m_EditorClassIdentifier: Assembly-CSharp::Song
-  acuracy: 62.5
-  score: 250
+  acuracy: 100
+  score: 400
   songTitle: "Ko\u0148sk\xFDKlep"
   songId: K0
   audioClip: {fileID: 8300000, guid: 0328188427b94c240ac0fff15dfa86df, type: 3}
@@ -43,5 +43,71 @@ MonoBehaviour:
     timeInSong: 3.7333333
     ApproachRate: 1
     position: {x: 430, y: 112}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 5.483333
+    ApproachRate: 1
+    position: {x: 430, y: 112}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 6.1666665
+    ApproachRate: 1
+    position: {x: 445, y: -8}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 6.866667
+    ApproachRate: 1
+    position: {x: 408, y: -144}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 7.5333333
+    ApproachRate: 1
+    position: {x: -25, y: -120}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 8.583333
+    ApproachRate: 4
+    position: {x: -239, y: 13}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 9.433333
+    ApproachRate: 1
+    position: {x: 21, y: 79}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 9.983334
+    ApproachRate: 1
+    position: {x: 21, y: -28}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 10.533334
+    ApproachRate: 1
+    position: {x: 21, y: -145}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 11.033334
+    ApproachRate: 1
+    position: {x: 133, y: -151}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 11.583333
+    ApproachRate: 1
+    position: {x: 130, y: -42}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 12.133333
+    ApproachRate: 1
+    position: {x: 126, y: 76}
     sliderPoints: []
     sliderDuration: 0
