@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
+using TMPro;
 using UnityEngine;
 
 public class CharManager : MonoBehaviour
@@ -20,8 +20,9 @@ public class CharManager : MonoBehaviour
     [SerializeField] private Transform CharacterPoint2;
     [SerializeField] private Transform CharacterSpawn;
     [SerializeField] private List<GameObject> CharPrefabs;
+    public TextMeshProUGUI Moznosti;
+    public TextMeshProUGUI Obsah;
 
-    private Controlz controlz;
     public GameObject newFab;
 
 
@@ -29,35 +30,35 @@ public class CharManager : MonoBehaviour
     {
         SmithingManager.SmithEnd -= OnSmithingComplete;
         SmithingManager.SmithEnd += OnSmithingComplete;
+
+        Controlz.AcceptPressed += OnAccept;
+        Controlz.DeclinePressed += OnDecline;
     }
 
     private void OnDisable()
     {
         SmithingManager.SmithEnd -= OnSmithingComplete;
+
+        Controlz.AcceptPressed -= OnAccept;
+        Controlz.DeclinePressed -= OnDecline;
     }
 
     private void OnSmithingComplete()
     {
-            OrderFinished = true;
+        OrderFinished = true;
     }
+
     private void Start()
     {
-        controlz = FindAnyObjectByType<Controlz>();
         StartCoroutine(SmoothCharStart());
     }
 
-    private void Update()
-    {
-        if(ReachedPosition)
-        Rozhodnuti();
-    }
-
     IEnumerator SmoothCharStart()
-    {   
+    {
         newFab = Instantiate(CharPrefabs[UnityEngine.Random.Range(0, CharPrefabs.Count)]);
         newFab.transform.position = CharacterSpawn.transform.position;
 
-        Vector3 startPosition = newFab.transform.transform.position;
+        Vector3 startPosition = newFab.transform.position;
         Vector3 endPosition = CharacterPoint.position;
 
         float elapsed = 0f;
@@ -68,35 +69,35 @@ public class CharManager : MonoBehaviour
 
             elapsed += Time.deltaTime;
 
-            newFab.transform.position = (Vector3.Lerp(startPosition, endPosition, t));
+            newFab.transform.position = Vector3.Lerp(startPosition, endPosition, t);
 
             yield return null;
         }
         newFab.transform.position = endPosition;
-            ReachedPosition = true;
+        ReachedPosition = true;
         OnStart?.Invoke(true);
     }
 
-    private void Rozhodnuti()
+    private void OnAccept()
     {
-        if (!controlz.YouGood) return;
+        if (!ReachedPosition) return;
 
         if (!IsInProgress)
-        {
-            if (Input.GetKeyDown(KeyCode.Alpha1)) // přijmout objednávku
-                OrderStart?.Invoke();
-            else if (Input.GetKeyDown(KeyCode.Alpha2)) // odmítnout
-                StartCoroutine(SmoothCharEnd());
-        }
-        else if (OrderFinished && Input.GetKeyDown(KeyCode.Alpha1)) // předat hotovou věc
-        {
+            OrderStart?.Invoke();
+        else if (OrderFinished)
             StartCoroutine(SmoothCharEnd());
-        }
+    }
+
+    private void OnDecline()
+    {
+        if (!ReachedPosition) return;
+
+        if (!IsInProgress)
+            StartCoroutine(SmoothCharEnd());
     }
 
     IEnumerator SmoothCharEnd()
     {
-
         ReachedPosition = false;
         IsInProgress = false;
         OrderFinished = false;
@@ -104,7 +105,7 @@ public class CharManager : MonoBehaviour
         OnEnd?.Invoke(false);
         newFab.transform.position = CharacterPoint.transform.position;
 
-        Vector3 startPosition = newFab.transform.transform.position;
+        Vector3 startPosition = newFab.transform.position;
         Vector3 endPosition = CharacterPoint2.position;
 
         float elapsed = 0f;
@@ -116,14 +117,12 @@ public class CharManager : MonoBehaviour
 
             elapsed += Time.deltaTime;
 
-            newFab.transform.position = (Vector3.Lerp(startPosition, endPosition, t));
+            newFab.transform.position = Vector3.Lerp(startPosition, endPosition, t);
 
             yield return null;
         }
         newFab.transform.position = endPosition;
         Destroy(newFab);
         StartCoroutine(SmoothCharStart());
-        ReachedPosition = false;
-        IsInProgress = false;
     }
 }

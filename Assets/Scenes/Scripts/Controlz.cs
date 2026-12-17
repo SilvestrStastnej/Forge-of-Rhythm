@@ -1,18 +1,13 @@
 using System;
 using System.Collections;
-using System.Drawing;
-using Unity.VisualScripting;
-using UnityEditor.Build.Reporting;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
-using static UnityEngine.UI.Image;
-using Color = UnityEngine.Color;
 
 public class Controlz : MonoBehaviour
 {
     public static event Action SmithStart;
+    public static event Action AcceptPressed;
+    public static event Action DeclinePressed;
 
     [SerializeField] private float stepDistance = 4.71f;
     [SerializeField] private float stepDuration = 0.08f;
@@ -20,7 +15,7 @@ public class Controlz : MonoBehaviour
     [SerializeField] private LayerMask obstacleLayer;
 
     private Camera cam;
-    [SerializeField]private Transform RayCam;
+    [SerializeField] private Transform RayCam;
     private Rigidbody Rbody;
     private Transform Tbody;
     [SerializeField] private Transform Raycaster;
@@ -30,14 +25,25 @@ public class Controlz : MonoBehaviour
     private bool isRotating = false;
     private bool isLooking = false;
     public bool YouGood = false;
+    private GameControls controls;
+
+
 
     private void OnEnable()
     {
         SmithingManager.SmithEnd += flip;
+        controls.Enable();
     }
+
     private void OnDisable()
     {
         SmithingManager.SmithEnd -= flip;
+        controls.Disable();
+    }
+
+    private void OnDestroy()
+    {
+        controls.Dispose();
     }
 
     private void flip()
@@ -118,6 +124,7 @@ public class Controlz : MonoBehaviour
 
     private void Awake()
     {
+        controls = new GameControls();
         Rbody = GetComponent<Rigidbody>();
         Tbody = GetComponent<Transform>();
         cam = GetComponentInChildren<Camera>();
@@ -127,62 +134,66 @@ public class Controlz : MonoBehaviour
 
     private void Update()
     {
+        var p = controls.Player;
+
         if (!isRotating && !isMoving && !isLooking)
         {
-            if (Input.GetKeyDown(KeyCode.A))
-                StartCoroutine(SmoothRotation(-90));
-            if (Input.GetKeyDown(KeyCode.D))
-                StartCoroutine(SmoothRotation(90));
+            if (p.Turn.WasPressedThisFrame())
+                StartCoroutine(SmoothRotation(p.Turn.ReadValue<float>() * 90f));
 
-
-            if (CheckPredeMnou())
+            if (p.Move.WasPressedThisFrame())
             {
-                if (Input.GetKeyDown(KeyCode.W))
+                float dir = p.Move.ReadValue<float>();
+                if (dir > 0 && CheckPredeMnou())
                     StartCoroutine(SmoothMovement(Tbody.forward));
-            }
-            if (CheckZaMnou())
-            {
-                if (Input.GetKeyDown(KeyCode.S))
+                else if (dir < 0 && CheckZaMnou())
                     StartCoroutine(SmoothMovement(-Tbody.forward));
             }
         }
-        if (Input.GetKeyDown(KeyCode.Q) && !isRotating && !isMoving)
+
+        if (p.Look.WasPressedThisFrame() && !isRotating && !isMoving)
             StartCoroutine(SmoothLook());
-        if (CheckKovadlina() && Input.GetKeyDown(KeyCode.E) && isInOrder == true)
-        {
+
+        if (p.Interact.WasPressedThisFrame() && isInOrder && CheckKovadlina())
             SmithStart?.Invoke();
+
+        if (YouGood)
+        {
+            if (p.Accept.WasPressedThisFrame())
+                AcceptPressed?.Invoke();
+            else if (p.Decline.WasPressedThisFrame())
+                DeclinePressed?.Invoke();
         }
     }
-
 
     private bool CheckKovadlina()
     {
         return Physics.Raycast(cam.transform.position, cam.transform.forward, 4f, obstacleLayer);
     }
 
-private bool CheckPredeMnou()
-{
-    return Physics.Raycast(
-        Raycaster.position,
-        Raycaster.forward,
-        out RaycastHit hit,
-        5f,
-        obstacleLayer,
-        QueryTriggerInteraction.Collide
-    ) && hit.collider.isTrigger;
-}
+    private bool CheckPredeMnou()
+    {
+        return Physics.Raycast(
+            Raycaster.position,
+            Raycaster.forward,
+            out RaycastHit hit,
+            5f,
+            obstacleLayer,
+            QueryTriggerInteraction.Collide
+        ) && hit.collider.isTrigger;
+    }
 
-private bool CheckZaMnou()
-{
-    return Physics.Raycast(
-        Raycaster.position,
-        -Raycaster.forward,
-        out RaycastHit hit,
-        5f,
-        obstacleLayer,
-        QueryTriggerInteraction.Collide
-    ) && hit.collider.isTrigger;
-}
+    private bool CheckZaMnou()
+    {
+        return Physics.Raycast(
+            Raycaster.position,
+            -Raycaster.forward,
+            out RaycastHit hit,
+            5f,
+            obstacleLayer,
+            QueryTriggerInteraction.Collide
+        ) && hit.collider.isTrigger;
+    }
 
     private void OnTriggerEnter(Collider other)
     {
@@ -199,5 +210,4 @@ private bool CheckZaMnou()
             YouGood = false;
         }
     }
-
 }

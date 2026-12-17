@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using System.Collections.Generic;
+using Unity.Collections.Tests.CoreCLR.TestJobs;
 using UnityEngine;
 using static Song;
 
@@ -7,6 +8,5 @@ using static Song;
 public class CharacterData : ScriptableObject
 {
     public string characterTypeName;
-    public ItemData item;
-    public Sprite model2D;
+    public List<ItemData> items = new List<ItemData>();
 }

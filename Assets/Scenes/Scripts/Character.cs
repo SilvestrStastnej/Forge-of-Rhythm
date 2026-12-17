@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Net.NetworkInformation;
 using TMPro;
@@ -8,28 +9,40 @@ using UnityEngine.U2D;
 public abstract class Character : MonoBehaviour
 {
     [SerializeField] public CharacterData CharData;
-    private SpriteRenderer SpriteRen;
     public TextMeshProUGUI text;
+    public TextMeshProUGUI text1;
     protected TextManager TextMan;
+    protected CharManager charManager;
+    public ItemData RequestedItem { get; private set; }
 
     void Awake()
     {
         TextMan = FindAnyObjectByType<TextManager>();
-        SpriteRen = GetComponent<SpriteRenderer>();
-        text = FindAnyObjectByType<TextMeshProUGUI>();
-        SpriteRen.sprite = CharData.model2D;
+        charManager = FindAnyObjectByType<CharManager>();
     }
 
-    IEnumerator SpeakAndLeap()
+    private void Start()
     {
-        text.text = TextMan.GetRandomByeQuote(CharData.characterTypeName);
+        RollItem();
+    }
+
+    private void RollItem()
+    {
+        RequestedItem = CharData.items[UnityEngine.Random.Range(0, CharData.items.Count)];
+    }
+
+    protected IEnumerator SpeakAndLeap()
+    {
+        charManager.Obsah.text = TextMan.GetRandomByeQuote(CharData.characterTypeName);
         yield return new WaitForSeconds(2f);
-        text.text = "";
+        charManager.Obsah.text = "";
+        charManager.Moznosti.text = "";
     }
 
     private void MeziCas()
     {
-        text.text = "Čekám na dokončení mé objednávky.\n1.\tPředat předmět a dokončit objednávku.";
+        charManager.Obsah.text = "Čekám na dokončení mé objednávky.\n1.\tPředat předmět a dokončit objednávku.";
+        charManager.Moznosti.text = "";
     }
 
     private void OnEnable()
@@ -46,12 +59,12 @@ public abstract class Character : MonoBehaviour
         OrderManager.OnOrderStart -= MeziCas;
     }
 
-    protected void Speak(bool Start)
+    protected virtual void Speak(bool Start)
     {
         if (Start)
         {
-            text.text = TextMan.GetRandomHelloQuote(CharData.characterTypeName);
-            text.text += "\n1.\tprijmout\n2.\todmitnout";
+            charManager.Obsah.text = TextMan.GetRandomHelloQuote(CharData.characterTypeName);
+            charManager.Moznosti.text += "\n1.\tprijmout\n2.\todmitnout";
         }
         else
             StartCoroutine(SpeakAndLeap());

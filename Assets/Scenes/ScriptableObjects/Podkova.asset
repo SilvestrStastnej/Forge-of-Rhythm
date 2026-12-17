@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   model: {fileID: 3828271463440794087, guid: 53a0c31150734984a8adc88b84ed3d15, type: 3}
   songs:
-  - {fileID: 11400000, guid: 30080f2d69e0e004c8fb1f741035042f, type: 2}
+  - {fileID: 11400000, guid: 45a6ab53ec0397c44b08f54ddc5da688, type: 2}
