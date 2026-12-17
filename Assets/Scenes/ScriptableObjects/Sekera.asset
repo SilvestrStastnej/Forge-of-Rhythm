@@ -12,10 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93685b6e8c2c7134a8ca9b375c839264, type: 3}
   m_Name: Sekera
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  name: 
-  model: {fileID: 0}
-  songTitle: 
-  artist: 
-  audioClip: {fileID: 0}
-  approachRate: 0
-  hitObjects: []
+  model: {fileID: 2539587738752431346, guid: 2cb2da0d53ef0f14e97fcac75090e9b2, type: 3}
+  songs: []

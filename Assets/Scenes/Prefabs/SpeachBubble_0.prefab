@@ -110,7 +110,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &7406633442993414131
 Transform:
   m_ObjectHideFlags: 0
@@ -202,7 +202,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &6130137620523735842
 Transform:
   m_ObjectHideFlags: 0
@@ -212,8 +212,8 @@ Transform:
   m_GameObject: {fileID: 8156074176344805134}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.99276334, y: 0.99276334, z: 0.99276334}
+  m_LocalPosition: {x: -0.21, y: 0.79, z: 0.3}
+  m_LocalScale: {x: 0.81726265, y: 0.81726265, z: 0.81726265}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6860009263825045062}
@@ -267,12 +267,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1628304451031106407, guid: 6b5e702040533f145b976d510b0fd9db, type: 3}
+  m_Sprite: {fileID: 4189628086944609009, guid: e76d71e6f001c134c8b206cfd7ffa6f0, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 7.94, y: 11.23}
+  m_Size: {x: 3.82, y: 3.13}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1

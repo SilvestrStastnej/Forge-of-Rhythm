@@ -1757,6 +1757,8 @@ MonoBehaviour:
   CharacterPoint2: {fileID: 376906771}
   CharacterSpawn: {fileID: 1984574921}
   CharPrefabs:
+  - {fileID: 7171063966339391991, guid: e9c496d5f10c6f64c8130676641793ed, type: 3}
+  - {fileID: 2949163631776356412, guid: 317a3ef5078ad304f9b7a774b0ce084c, type: 3}
   - {fileID: 6104536423409462764, guid: e5f3fa937e6e07a4099e3828a8dd388c, type: 3}
   Moznosti: {fileID: 1006616412}
   Obsah: {fileID: 1037457648}
@@ -2811,7 +2813,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -639.5, y: -177.75}
+  m_AnchoredPosition: {x: -640.03, y: -177.75}
   m_SizeDelta: {x: 650, y: 450}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1006616412
@@ -2948,7 +2950,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -639.5, y: -177.75}
+  m_AnchoredPosition: {x: -640.03, y: -177.75}
   m_SizeDelta: {x: 650, y: 450}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1037457648

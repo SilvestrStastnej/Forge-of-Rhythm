@@ -12,10 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93685b6e8c2c7134a8ca9b375c839264, type: 3}
   m_Name: KratkyMec
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  name: 
-  model: {fileID: 0}
-  songTitle: 
-  artist: 
-  audioClip: {fileID: 0}
-  approachRate: 0
-  hitObjects: []
+  model: {fileID: 7685669582949262569, guid: 3d0529384ad6bf84cbc69f3cfb82704f, type: 3}
+  songs: []

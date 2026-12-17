@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93685b6e8c2c7134a8ca9b375c839264, type: 3}
   m_Name: DlouhyMec
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  model: {fileID: 0}
+  model: {fileID: 4305832857344023196, guid: f80e4a9fb1c05aa4dad5474d0979ef12, type: 3}
   songs: []
