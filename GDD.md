@@ -204,7 +204,8 @@ A small 3D forge: counter where customers stand, anvil, furnace (`Blowen`), torc
 and candles, wood and metal materials, day/night skyboxes available.
 *(Open: whether the time of day changes during play.)*
 
-The gold shop where the player buys products is planned for January (section 9).
+The gold shop is planned for January (section 9). It sells advertising products
+(posters, a bigger sign and so on) that bring new customer types.
 
 ---
 
@@ -212,9 +213,10 @@ The gold shop where the player buys products is planned for January (section 9).
 
 Not designed yet. Each needs a decision before it goes into the sections above.
 
-- **Shop products and prices**: what the shop sells (section 9, January).
-- **The new forging mechanic** for January: what it is. Sliders (5.3) are a likely
-  candidate.
+- **Shop product list and prices**: which advertisements exist and what they cost
+  (section 9, January).
+- **The new forging mechanic** for January: what it is. It is not sliders; the
+  design is still to come.
 - **Upgrades**, for example choosing which song to play for an item.
 - **Songs** for Sekera, Krátký meč and Dlouhý meč.
 - **Tutorial**: what it teaches and how (section 9, March).
@@ -230,7 +232,7 @@ section 10. The text of each milestone is kept as written in the brief.
 | Month | Milestone | Status |
 |---|---|---|
 | **Leden** | 1. Dodělat rytmické sekvence u zbylých předmětů | Not started (no songs for Sekera, Krátký meč, Dlouhý meč) |
-| | 2. Přidat novou mechaniku do procesu kování | Not started (sliders are designed, 5.3) |
+| | 2. Přidat novou mechaniku do procesu kování | Not started, mechanic not designed yet (not sliders) |
 | | 3. Vytvořit měnu a jak ji získat podle % splnění | Designed (5.5), not implemented |
 | | 4. Vytvořit funkční obchod a přidat produkty do obchodu | Not started |
 | | 5. Vytvořit nového zákazníka s novým předmětem a spojit je s jedním produktem v obchodě | Not started |
@@ -246,9 +248,10 @@ section 10. The text of each milestone is kept as written in the brief.
 | **Květen** | 1. Přidat anglický a český překlad | Not started |
 | | 2. Sestavit finální spustitelný build hry pro PC (Windows) | Not started |
 
-How the shop and new customers connect (from January 5 and March 2): buying a
-product in the shop brings a new customer type, who orders new items.
-*(Open: confirm this reading, and what the products are.)*
+**How the shop and new customers connect** (January 5 and March 2): the shop sells
+**products** that advertise the forge, such as advertisements, a bigger sign or
+posters. Buying a product unlocks a chance to meet a new customer type, who orders
+new items. *(Open: the full product list, prices, and how big the chance is.)*
 
 ---
 
@@ -288,3 +291,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Added gold economy and payment by accuracy (5.5), slider design (5.3), no fail state, Armor never speaks, song-choice upgrade idea. |
 | 2026-12-18 | 81–99 % pays 1.5 ×; sliders score like hit circles. |
 | 2026-12-18 | Added the roadmap from the project brief (9), Possible reworks for Sept–Dec (10), win conditions. |
+| 2026-12-18 | Shop products are advertising that unlocks new customers; January's new mechanic is not sliders. |
