@@ -169,6 +169,10 @@ baker does not export slider data, and the game only spawns circles.
 - The best score and best accuracy per song are saved to
   `SongData.json` in `Application.persistentDataPath` (`SaveSystem`).
 - The accuracy decides payment and the customer's reaction (section 5.5).
+- The result of one forging run (song id, score, number of notes, accuracy) is kept in
+  a runtime object `VysledekKovani`, not in the `Song` asset. `Song` holds only the
+  beatmap. When forging ends, `SmithingManager.SmithEnd` sends this result to its
+  listeners, so the payment (5.5) can read the accuracy when the item is handed over.
 
 ### 5.5 Payment and customer reaction (Planned)
 
@@ -301,3 +305,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | September reviewed and closed: repo moved to Git LFS, `_Recovery` removed, company name set to ALOFOK INDUSTRIES. |
 | 2026-12-18 | October reviewed and closed: controls locked while forging, E can't restart a song, stray test usings removed. Window and stall described in section 7. |
 | 2026-12-18 | Fixed: Armor's speech bubble now picks its icon on the spawned copy, so playing no longer changes `SpeachBubble_0.prefab`. |
+| 2026-12-18 | Score and accuracy of a run moved out of the `Song` asset into `VysledekKovani`, sent with `SmithEnd` (5.4). |

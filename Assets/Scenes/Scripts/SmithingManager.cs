@@ -7,13 +7,14 @@ using UnityEngine;
 
 public class SmithingManager : MonoBehaviour
 {
-    public static event Action SmithEnd;
+    public static event Action<VysledekKovani> SmithEnd;
 
     [SerializeField] private Texture2D CursorImag;
     public Camera cam1;
     public Camera cam2;
     public HitCircle HCprefab;
     public Song SongInUse;
+    private VysledekKovani vysledek; // skore a presnost tohoto kovani, ne v assetu Song
     private Character Chara;
     public AudioSource AuSource;
     public RectTransform SpawnArea;
@@ -74,7 +75,7 @@ public class SmithingManager : MonoBehaviour
         nextHitIndex = 0;
         cam1.gameObject.SetActive(true);
         cam2.gameObject.SetActive(false);
-        SmithEnd?.Invoke();
+        SmithEnd?.Invoke(vysledek);
         Cursor.lockState = CursorLockMode.Locked;
         Vyhodnoceni.gameObject.SetActive(false);
         Destroy(newFab);
@@ -92,7 +93,7 @@ public class SmithingManager : MonoBehaviour
 
         var random = UnityEngine.Random.Range(0, RanItem.songs.Count);
         SongInUse = RanItem.songs[random];
-        SongInUse.score = 0;
+        vysledek = new VysledekKovani(SongInUse.songId, SongInUse.hitObjects.Count);
 
         queue.Clear();
         queue.AddRange(SongInUse.hitObjects);
@@ -132,19 +133,17 @@ public class SmithingManager : MonoBehaviour
 
     public void ScoreAdd(int Score)
     {
-        SongInUse.score += Score;
+        if (vysledek != null)
+            vysledek.score += Score;
     }
 
     private void AcuracyCalculation()
     {
-        if (queue.Count > 0)
-            SongInUse.acuracy = SongInUse.score / queue.Count;
-
-        SaveSystem.Instance.SaveResult(SongInUse.songId, SongInUse.score, SongInUse.acuracy);
-        BestResult best = SaveSystem.Instance.GetBest(SongInUse.songId);
+        SaveSystem.Instance.SaveResult(vysledek.songId, vysledek.score, vysledek.Acuracy);
+        BestResult best = SaveSystem.Instance.GetBest(vysledek.songId);
 
         Vyhodnoceni.text =
-            $"Score: {SongInUse.score} Accuracy: {SongInUse.acuracy:F1} %\n\n" +
+            $"Score: {vysledek.score} Accuracy: {vysledek.Acuracy:F1} %\n\n" +
             $"BEST Score: {best.bestScore} BEST Accuracy: {best.bestAccuracy:F1} %";
     }
 }
