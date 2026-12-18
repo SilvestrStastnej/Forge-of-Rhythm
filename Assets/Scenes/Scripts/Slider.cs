@@ -4,8 +4,9 @@ using UnityEngine.InputSystem;
 
 // Slider jako v osu! (GDD 5.3): zacina hlavou jako hit circle, pak hrac drzi klik
 // a sleduje kulicku po draze az do konce. Body jako hit circle (100 / 50 / 25 / 0).
-// Body = 100 x podil casu, kdy hrac drzel kulicku (od doby do konce slideru).
+// Hodnoti se podil casu, kdy hrac drzel kulicku (od doby do konce slideru).
 // Pozdni stisk a predcasne pusteni ubiraji ten cas samy, brzky stisk se odecte.
+// Podil 90 %+ = 100, 60 %+ = 50, nad 0 = 25, nic = 0.
 public class Slider : MonoBehaviour
 {
     // okna pro klik na hlavu, stejna jako u HitCircle (GDD 5.2)
@@ -206,14 +207,27 @@ public class Slider : MonoBehaviour
     private void Vyhodnot()
     {
         double podil = System.Math.Max(0.0, (drzenoCas - brzkyStisk) / duration);
-        int body = Mathf.Clamp(Mathf.RoundToInt((float)(podil * 100.0)), 0, 100);
-        smithingMan.ScoreAdd(body);
 
-        // napis jen pro hrace, body jsou presne
-        if (body >= 90) Judge(Primo);
-        else if (body >= 50) Judge(Mid);
-        else if (body > 0) Judge(Brzo);
-        else Judge(Pozde);
+        // zaokrouhleni na stupne jako u hit circle (GDD 5.3)
+        if (podil >= 0.90)
+        {
+            Judge(Primo);
+            smithingMan.ScoreAdd(100);
+        }
+        else if (podil >= 0.60)
+        {
+            Judge(Mid);
+            smithingMan.ScoreAdd(50);
+        }
+        else if (podil > 0.0)
+        {
+            Judge(Brzo);
+            smithingMan.ScoreAdd(25);
+        }
+        else
+        {
+            Judge(Pozde);
+        }
     }
 
     private void Judge(GameObject result)

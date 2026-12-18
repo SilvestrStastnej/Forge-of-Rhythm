@@ -160,22 +160,28 @@ the audio clock (`AudioSettings.dspTime`), so judging stays in sync with the mus
 
 Sliders work like in osu!: the slider starts with a hit circle, then the player holds
 the click and follows the ball along the slider path until it ends. Only the scoring
-values differ from osu!: a slider gives at most 100 points, like a hit circle
-(section 5.2). A slider counts as one note for accuracy.
+values differ from osu!: a slider gives the same points as a hit circle
+(25 / 50 / 100, section 5.2). A slider counts as one note for accuracy.
 
 A slider is scored by how long the player held the ball, like timing in osu!:
 
 - **Head**: a press on the head counts if it is no more than 0.35 s early and no more
   than 0.20 s late (the same window as a hit circle).
-- **Points** = 100 × (time held on the ball between the beat and the slider's end,
-  minus how early the head was pressed) ÷ the slider's length, rounded, 0 to 100.
-  A late press loses the time before it, releasing early loses the time after it,
-  and pressing early loses the time it was early. Example: a 1 s slider pressed
-  0.1 s late and held to the end gives 90 points.
+- **Held share** = (time held on the ball between the beat and the slider's end,
+  minus how early the head was pressed) ÷ the slider's length. A late press loses
+  the time before it, releasing early loses the time after it, and pressing early
+  loses the time it was early.
 - Holding the ball means holding the mouse button with the cursor within 2× the ball's
   radius. A player who let go or missed the head can catch the ball again by pressing on it.
-- The text shown is only for the player: 90+ points Primo, 50+ Mid, above 0 Brzo,
-  0 Pozdě.
+
+| Held share | Judgement | Points |
+|---|---|---|
+| 90 % or more | Primo | 100 |
+| 60 – 89 % | Mid | 50 |
+| Above 0 % | Brzo | 25 |
+| None | Pozdě | 0 |
+
+Example: a 1 s slider pressed 0.15 s late and held to the end is 85 % held, so Mid (50).
 
 The path is a line of straight segments through the slider points. In the Timeline a
 slider is a `HitNoteClip` with type Slider: the clip's length is the slider's length,
@@ -325,4 +331,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Score and accuracy of a run moved out of the `Song` asset into `VysledekKovani`, sent with `SmithEnd` (5.4). |
 | 2026-12-18 | Hit circle judged by distance from the beat on `dspTime` (Primo ±0.10 s, Mid ±0.20 s, Brzo 0.20–0.35 s early, earlier clicks ignored) (5.2). Removed from rework candidates. |
 | 2026-12-18 | Sliders implemented (5.3): judged by parts caught (head, a tick per beat, end). |
-| 2026-12-18 | Slider scoring changed to time held: points = 100 × share of the slider held, early/late press and early release lose time (5.3). |
+| 2026-12-18 | Slider scoring changed to time held: share of the slider held (early/late press and early release lose time), snapped to 100 / 50 / 25 / 0 at 90 % / 60 % / above 0 (5.3). |
