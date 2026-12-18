@@ -1,0 +1,4 @@
+# Unity YAML soubory se slucuji pres UnityYAMLMerge (nutne nastavit v git configu)
+*.unity merge=unityyamlmerge
+*.prefab merge=unityyamlmerge
+*.asset merge=unityyamlmerge
