@@ -32,6 +32,9 @@ hit on the beat. The better you play, the better the item.
 2. A cozy, readable blacksmith shop you move around in first person.
 3. Short loops: a customer, an order, a song, a result.
 
+There is no fail state. The worst outcome of a bad performance is an angry
+customer who does not pay (section 5.5).
+
 *(Open: target audience, session length, and whether the game has an end goal or
 runs endlessly.)*
 
@@ -51,7 +54,8 @@ runs endlessly.)*
 9. The customer says goodbye and leaves, and the next customer arrives.
 
 **Gaps**
-- The forging result has no effect yet. There is no money, reward or item quality.
+- The forging result has no effect yet. Payment and customer reactions are designed
+  (section 5.5) but not implemented.
 - Accept and decline only work while the player stands in the trigger zone in
   front of the counter (`CharTriggerSpot`).
 
@@ -87,22 +91,27 @@ their list when they arrive.
 |---|---|---|---|---|
 | PodKon (horse) | `PodKon` | Podkova (horseshoe) | Written | Done |
 | Drevo (woodcutter) | `Drevo` | Sekera (axe) | Written | Done, but the axe has no song |
-| Armor (knight) | `Armor` | Krátký meč, Dlouhý meč | Empty strings | Partial: shows a speech bubble with the item icon instead of text |
+| Armor (knight) | `Armor` | Krátký meč, Dlouhý meč | None by design | Done: he never speaks, only shows the sword he wants in a speech bubble |
 
 Dialogue lives in `Assets/Resources/Text.json` (Czech). For each customer the first
-two lines are greetings and the rest are goodbyes.
+two lines are greetings and the rest are goodbyes. Armor's entries are intentionally
+empty.
 
 ### 4.2 Items (Partial)
 
-Each item is an `ItemData` asset with a 3D model shown on the anvil and a list of
-songs. When forging starts, one song is picked at random from that list.
+Each customer type has a fixed list of items they can order. Each item is an
+`ItemData` asset with a 3D model shown on the anvil and a list of songs. When forging
+starts, one song is picked at random from that list.
+
+*(Later: an upgrade that lets the player choose which of the item's songs to play.
+See section 8.)*
 
 | Item | Asset | Songs | Status |
 |---|---|---|---|
 | Podkova (horseshoe) | `Podkova.asset` | KoňskýKlep (150 BPM, 15 notes) | Done |
-| Sekera (axe) | `Sekera.asset` | none | Missing song |
-| Krátký meč (short sword) | `KratkyMec.asset` | none | Missing song |
-| Dlouhý meč (long sword) | `DlouhyMec.asset` | none | Missing song |
+| Sekera (axe) | `Sekera.asset` | none | Missing song (to be made, possibly with AI music tools) |
+| Krátký meč (short sword) | `KratkyMec.asset` | none | Missing song (to be made, possibly with AI music tools) |
+| Dlouhý meč (long sword) | `DlouhyMec.asset` | none | Missing song (to be made, possibly with AI music tools) |
 
 **Known issue**: ordering an item with no songs breaks forging (random pick from an
 empty list).
@@ -135,10 +144,13 @@ rotates 90°) over the note's approach rate. The player clicks the circle.
 
 ### 5.3 Slider (Planned)
 
-The data format already supports sliders (`HitType.Slider`, `sliderPoints`,
-`sliderDuration`), and there are `Slider` and `SliderSegment` prefabs, but the
-`Slider` script is empty, the baker does not export slider data, and the game only
-spawns circles. *(Open: how a slider is played and scored.)*
+Sliders work like in osu!: the slider starts with a hit circle, then the player holds
+the click and follows the ball along the slider path until it ends. Only the scoring
+values differ from osu! *(Open: the exact point values.)*
+
+What exists: the data format (`HitType.Slider`, `sliderPoints`, `sliderDuration`) and
+`Slider` / `SliderSegment` prefabs. What is missing: the `Slider` script is empty, the
+baker does not export slider data, and the game only spawns circles.
 
 ### 5.4 Scoring and accuracy (Partial)
 
@@ -146,8 +158,21 @@ spawns circles. *(Open: how a slider is played and scored.)*
 - Accuracy = score ÷ number of notes, which gives a percentage (100 per note is 100 %).
 - The best score and best accuracy per song are saved to
   `SongData.json` in `Application.persistentDataPath` (`SaveSystem`).
-- *(Planned / Open: how the result affects the order, for example payment,
-  item quality, or the customer's reaction.)*
+- The accuracy decides payment and the customer's reaction (section 5.5).
+
+### 5.5 Payment and customer reaction (Planned)
+
+The currency is **gold coins**. Each item has a normal price. *(Open: the prices
+themselves; they will be set once the shop exists.)*
+
+| Accuracy | Customer reaction | Payment |
+|---|---|---|
+| 50 % or less | Angry | Nothing |
+| 51 – 80 % | OK | Normal price |
+| 81 – 99 % | Very happy | More than normal *(Open: how much more)* |
+| 100 % | Super happy | Double the normal price |
+
+There is no fail state: an angry customer is the worst outcome.
 
 ---
 
@@ -181,14 +206,13 @@ and candles, wood and metal materials, day/night skyboxes available.
 
 Not designed yet. Each needs a decision before it goes into the sections above.
 
-- Economy: money, prices, what scores pay out.
-- Progression: unlocking customers, items, songs, upgrades to the forge.
-- Item quality from score, and how customers react to it.
-- Songs for Sekera, Krátký meč and Dlouhý meč.
-- Slider notes: gameplay and scoring.
-- Armor dialogue.
-- Main menu, pause, settings (volume, audio offset).
-- Fail state: is there one?
+- **Shop** (where gold is spent) and item prices. Coming later.
+- **Upgrades**, for example choosing which song to play for an item.
+- **Bonus for 81–99 %**: how much more than the normal price.
+- **Slider point values.**
+- **Songs** for Sekera, Krátký meč and Dlouhý meč.
+- **Main menu, pause, settings** (volume, audio offset). Coming later.
+- Progression: unlocking customers, items and songs.
 
 ---
 
@@ -197,3 +221,4 @@ Not designed yet. Each needs a decision before it goes into the sections above.
 | Date | Change |
 |---|---|
 | 2026-12-18 | GDD created from the state of the code on `main` (commit `f99d950`). |
+| 2026-12-18 | Added gold economy and payment by accuracy (5.5), slider design (5.3), no fail state, Armor never speaks, song-choice upgrade idea. |
