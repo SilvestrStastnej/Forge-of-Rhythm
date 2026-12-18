@@ -287,9 +287,9 @@ We will come back to these after the roadmap.
 | | 2. Prototyp rytmické sekvence s trefo-body, od zahájení po dokončení objednávky | Done | Reviewed |
 | | 3. Možnost odmítnout zákazníka | Done | Reviewed |
 | **Prosinec** | 1. Vytvořit skladby pro předměty: 1.1 podkova, 1.2 krátký meč, 1.3 sekera | Partial | Only Podkova has a song |
-| | 2. Dodělat rytmickou sekvenci minimálně jednoho předmětu (trefo-body a vyhodnocení v %) | Done | Podkova, section 5.4 |
-| | 3. Přidat a vytvořit 2D modely zákazníků | Done | PodKon, Drevo, Armor |
-| | 4. Přidat a sehnat 3D modely pro předměty | Done | All four items have models |
+| | 2. Dodělat rytmickou sekvenci minimálně jednoho předmětu (trefo-body a vyhodnocení v %) | Done |  |
+| | 3. Přidat a vytvořit 2D modely zákazníků | Done | Reviewed |
+| | 4. Přidat a sehnat 3D modely pro předměty | Done | Reviewed |
 
 **Known rework candidates**
 - Ordering an item with no songs breaks forging (4.2).
