@@ -283,9 +283,9 @@ We will come back to these after the roadmap.
 | **Říjen** | 1. Navrhnout a vytvořit prototyp kovárny: 1.1 obchod, 1.2 kovadlina, 1.3 okno pro zákazníky | Done | Reviewed 2026-12-18. Obchod is the market stall north of the room; the customer window is the wooden-framed opening in the south wall. Section 7 |
 | | 2. Vytvoření pohybu hráče v kovárně | Done | Reviewed 2026-12-18: controls now locked while forging, E can no longer restart a song. Section 3 |
 | | 3. Připravit, ale nevyplnit 3 typy základních objednávek (podkova, krátký meč, sekera) | Done | Plus Dlouhý meč, section 4.2. Reviewed 2026-12-18: removed test-only usings from `CharacterData.cs` that could break the build |
-| **Listopad** | 1. Systém, kdy zákazník přijde, vyžádá objednávku, počká na dokončení a odejde | Done | Section 2 |
-| | 2. Prototyp rytmické sekvence s trefo-body, od zahájení po dokončení objednávky | Done | Section 5 |
-| | 3. Možnost odmítnout zákazníka | Done | Section 2 |
+| **Listopad** | 1. Systém, kdy zákazník přijde, vyžádá objednávku, počká na dokončení a odejde | Done | Reviewed |
+| | 2. Prototyp rytmické sekvence s trefo-body, od zahájení po dokončení objednávky | Done | Reviewed |
+| | 3. Možnost odmítnout zákazníka | Done | Reviewed |
 | **Prosinec** | 1. Vytvořit skladby pro předměty: 1.1 podkova, 1.2 krátký meč, 1.3 sekera | Partial | Only Podkova has a song |
 | | 2. Dodělat rytmickou sekvenci minimálně jednoho předmětu (trefo-body a vyhodnocení v %) | Done | Podkova, section 5.4 |
 | | 3. Přidat a vytvořit 2D modely zákazníků | Done | PodKon, Drevo, Armor |
