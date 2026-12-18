@@ -27,7 +27,8 @@ public class Armor : Character
 
     private void ItemUIRoll()
     {
-        foreach (Transform child in SpeachBubble.transform)
+        // prepinat ikonky na spawnute kopii, ne na prefabu (jinak se meni asset)
+        foreach (Transform child in newFab.transform)
         {
             bool match = child.name == RequestedItem.name;
             child.gameObject.SetActive(match);

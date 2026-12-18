@@ -286,7 +286,6 @@ We will come back to these after the roadmap.
 - Ordering an item with no songs breaks forging (4.2).
 - Hit circle judgement: Brzo / Mid are based on time since spawn, not distance from
   the beat, so an early click still scores (5.2).
-- Armor's speech bubble picks its icon on the prefab instead of the spawned copy.
 
 ---
 
@@ -301,3 +300,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Shop products are advertising that unlocks new customers; January's new mechanic is not sliders. |
 | 2026-12-18 | September reviewed and closed: repo moved to Git LFS, `_Recovery` removed, company name set to ALOFOK INDUSTRIES. |
 | 2026-12-18 | October reviewed and closed: controls locked while forging, E can't restart a song, stray test usings removed. Window and stall described in section 7. |
+| 2026-12-18 | Fixed: Armor's speech bubble now picks its icon on the spawned copy, so playing no longer changes `SpeachBubble_0.prefab`. |
