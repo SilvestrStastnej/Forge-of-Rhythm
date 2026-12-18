@@ -1,0 +1,199 @@
+# Forge of Rhythm: Game Design Document
+
+> This is the single source of truth for what the game is and how it should behave.
+> Code follows this document. When a feature is agreed on, it is written here first,
+> and only then implemented. See `CLAUDE.md` for the workflow.
+
+| | |
+|---|---|
+| Engine | Unity 6 (6000.6.2f1), URP |
+| Main scene | `Assets/Scenes/SampleScene.unity` |
+| In-game language | Czech |
+| Platform | PC, keyboard and mouse |
+| Last updated | 2026-12-18 |
+
+Each feature below carries a status:
+
+- **Done**: implemented and working as described.
+- **Partial**: some of it exists in code, the rest does not yet.
+- **Planned**: agreed design, no code yet.
+- **Open**: an idea or question that is not decided yet.
+
+---
+
+## 1. Vision
+
+You are a blacksmith running a small forge. Customers walk in and order items.
+Every item is forged through a rhythm minigame: each hammer strike is a note you
+hit on the beat. The better you play, the better the item.
+
+**Pillars**
+1. Forging *is* the rhythm game. Every strike of the hammer is a note.
+2. A cozy, readable blacksmith shop you move around in first person.
+3. Short loops: a customer, an order, a song, a result.
+
+*(Open: target audience, session length, and whether the game has an end goal or
+runs endlessly.)*
+
+---
+
+## 2. Core loop (Done, with gaps)
+
+1. A random customer walks in from the door to the counter.
+2. They greet you and say what they want. The player is offered
+   `1. prijmout` (accept) or `2. odmitnout` (decline).
+3. **Decline**: the customer says goodbye and leaves. A new customer arrives.
+4. **Accept**: the order starts. The customer waits ("Čekám na dokončení mé objednávky.").
+5. The player walks to the anvil, looks at it and presses **E** to start forging.
+6. The rhythm minigame plays one song for the ordered item (section 5).
+7. The result screen shows score and accuracy, plus the best score for that song.
+8. The player returns to the customer and presses **1** to hand over the item.
+9. The customer says goodbye and leaves, and the next customer arrives.
+
+**Gaps**
+- The forging result has no effect yet. There is no money, reward or item quality.
+- Accept and decline only work while the player stands in the trigger zone in
+  front of the counter (`CharTriggerSpot`).
+
+---
+
+## 3. Controls (Done)
+
+Defined in `Assets/GameControls.inputactions` (new Input System).
+
+| Key | Action | Notes |
+|---|---|---|
+| W / S | Move | Grid steps forward or back (one step = 4.71 units). Only moves if a trigger tile is in that direction. |
+| A / D | Turn | Rotates 90° left or right. |
+| Q | Look | Toggles looking down 40° (at the anvil or counter). |
+| E | Interact | Starts forging, only during an order and when looking at the anvil. |
+| 1 / Numpad 1 | Accept | Accept an order, or hand over a finished item. |
+| 2 / Numpad 2 | Decline | Decline an order. |
+| Mouse click | Hit note | During the rhythm minigame. Cursor is unlocked only then. |
+
+Movement is grid-based and step-by-step, not free movement.
+
+---
+
+## 4. Customers and items
+
+### 4.1 Customers (Partial)
+
+Each customer type is a prefab with a `Character` subclass and a `CharacterData`
+asset (`Assets/Scenes/ScriptableObjects/`). The customer picks one random item from
+their list when they arrive.
+
+| Customer | Prefab / script | Orders | Dialogue | Status |
+|---|---|---|---|---|
+| PodKon (horse) | `PodKon` | Podkova (horseshoe) | Written | Done |
+| Drevo (woodcutter) | `Drevo` | Sekera (axe) | Written | Done, but the axe has no song |
+| Armor (knight) | `Armor` | Krátký meč, Dlouhý meč | Empty strings | Partial: shows a speech bubble with the item icon instead of text |
+
+Dialogue lives in `Assets/Resources/Text.json` (Czech). For each customer the first
+two lines are greetings and the rest are goodbyes.
+
+### 4.2 Items (Partial)
+
+Each item is an `ItemData` asset with a 3D model shown on the anvil and a list of
+songs. When forging starts, one song is picked at random from that list.
+
+| Item | Asset | Songs | Status |
+|---|---|---|---|
+| Podkova (horseshoe) | `Podkova.asset` | KoňskýKlep (150 BPM, 15 notes) | Done |
+| Sekera (axe) | `Sekera.asset` | none | Missing song |
+| Krátký meč (short sword) | `KratkyMec.asset` | none | Missing song |
+| Dlouhý meč (long sword) | `DlouhyMec.asset` | none | Missing song |
+
+**Known issue**: ordering an item with no songs breaks forging (random pick from an
+empty list).
+
+---
+
+## 5. Forging: the rhythm minigame
+
+### 5.1 Flow (Done)
+
+- Pressing E at the anvil switches to the forging camera, unlocks the cursor and
+  spawns the item model on the anvil.
+- The song plays through an `AudioSource`, scheduled on the DSP clock so notes stay
+  in sync with the audio.
+- Notes appear inside the `SpawnArea` UI rectangle at the positions from the beatmap.
+- When the last note has been handled, the result screen shows for 5 seconds, then
+  the game returns to the shop camera.
+
+### 5.2 Hit circle (Done)
+
+An osu!-style circle with an approach ring that shrinks from 3× to 1× size (and
+rotates 90°) over the note's approach rate. The player clicks the circle.
+
+| Click timing (from spawn) | Judgement | Points |
+|---|---|---|
+| Before half the approach time | Brzo (early) | 25 |
+| Before the ring closes | Mid | 50 |
+| Up to 0.3 s after the ring closes | Primo (perfect) | 100 |
+| Not clicked by then | Pozdě (late / miss) | 0 |
+
+### 5.3 Slider (Planned)
+
+The data format already supports sliders (`HitType.Slider`, `sliderPoints`,
+`sliderDuration`), and there are `Slider` and `SliderSegment` prefabs, but the
+`Slider` script is empty, the baker does not export slider data, and the game only
+spawns circles. *(Open: how a slider is played and scored.)*
+
+### 5.4 Scoring and accuracy (Partial)
+
+- Score is the sum of note points.
+- Accuracy = score ÷ number of notes, which gives a percentage (100 per note is 100 %).
+- The best score and best accuracy per song are saved to
+  `SongData.json` in `Application.persistentDataPath` (`SaveSystem`).
+- *(Planned / Open: how the result affects the order, for example payment,
+  item quality, or the customer's reaction.)*
+
+---
+
+## 6. Beatmap authoring (Done)
+
+Songs are made in Unity Timeline, not by hand.
+
+1. Create a `Song` asset (Create → Scriptable Objects → Song). Set title, `songId`, BPM.
+2. In a scene, put a `BeatmapBaker` component on an object with a `PlayableDirector`,
+   assign the target song and the `SpawnArea`.
+3. On the Timeline, add an audio track with the song starting at 0 s, and a
+   `HitNoteTrack`. Each `HitNoteClip` is one note: its start time is the hit time,
+   and it holds the position and approach rate.
+4. Scrub the Timeline. Active notes appear as discs in the Scene view and can be
+   dragged into place.
+5. Press **Bake Timeline** in the BeatmapBaker inspector. Notes and the audio clip
+   are written into the `Song` asset.
+6. Add the song to the item's `songs` list.
+
+---
+
+## 7. The shop (Done)
+
+A small 3D forge: counter where customers stand, anvil, furnace (`Blowen`), torches
+and candles, wood and metal materials, day/night skyboxes available.
+*(Open: whether the time of day changes during play.)*
+
+---
+
+## 8. Backlog and open questions
+
+Not designed yet. Each needs a decision before it goes into the sections above.
+
+- Economy: money, prices, what scores pay out.
+- Progression: unlocking customers, items, songs, upgrades to the forge.
+- Item quality from score, and how customers react to it.
+- Songs for Sekera, Krátký meč and Dlouhý meč.
+- Slider notes: gameplay and scoring.
+- Armor dialogue.
+- Main menu, pause, settings (volume, audio offset).
+- Fail state: is there one?
+
+---
+
+## 9. Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-18 | GDD created from the state of the code on `main` (commit `f99d950`). |
