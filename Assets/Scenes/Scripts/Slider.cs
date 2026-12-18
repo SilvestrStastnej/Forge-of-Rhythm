@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 // Podil 90 %+ = 100, 60 %+ = 50, nad 0 = 25, nic = 0.
 public class Slider : MonoBehaviour
 {
-    private const float FollowNasobek = 2f; // pri drzeni staci byt do 2x polomeru kulicky
+    private const float FollowNasobek = 2.4f; // pri drzeni staci byt do 2.4x polomeru (jako follow circle v osu!)
 
     [SerializeField] private GameObject ApproachCircle;
     [SerializeField] private RectTransform Cube;        // hlava, behem slideru je to kulicka
@@ -200,12 +200,15 @@ public class Slider : MonoBehaviour
             Vyhodnot();
     }
 
-    // polomer tlacitka v souradnicich slideru (Middle je zmenseny, tak se musi prepocitat)
+    // polomer pro chytani v souradnicich slideru: vetsi z tlacitka (Middle je zmenseny)
+    // a pul sirky drahy, aby se dalo chytit vsude, kde je draha videt
     private float PolomerKulicky()
     {
         RectTransform b = Button.GetComponent<RectTransform>();
         float meritko = rootRect.lossyScale.x != 0f ? b.lossyScale.x / rootRect.lossyScale.x : 1f;
-        return b.rect.width * 0.5f * meritko;
+        float tlacitko = b.rect.width * 0.5f * meritko;
+        float draha = segmentPrefab.sizeDelta.y * 0.5f * bodyParent.localScale.y;
+        return Mathf.Max(tlacitko, draha);
     }
 
     private float VzdalenostMysi(Mouse mys)
