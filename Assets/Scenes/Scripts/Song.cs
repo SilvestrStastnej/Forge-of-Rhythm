@@ -25,8 +25,6 @@ public class Song : ScriptableObject
     }
 
     [Header("Informace o skladbě")]
-    public float acuracy;
-    public float score;
     public string songTitle;
     public string songId;
     public AudioClip audioClip;

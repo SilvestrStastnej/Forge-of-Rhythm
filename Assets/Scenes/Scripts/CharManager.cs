@@ -43,7 +43,8 @@ public class CharManager : MonoBehaviour
         Controlz.DeclinePressed -= OnDecline;
     }
 
-    private void OnSmithingComplete()
+    // vysledek se pouzije pro platbu (GDD 5.5), zatim jen konec objednavky
+    private void OnSmithingComplete(VysledekKovani vysledek)
     {
         OrderFinished = true;
     }

@@ -142,14 +142,19 @@ empty list).
 ### 5.2 Hit circle (Done)
 
 An osu!-style circle with an approach ring that shrinks from 3× to 1× size (and
-rotates 90°) over the note's approach rate. The player clicks the circle.
+rotates 90°) over the note's approach rate. The ring closes exactly on the beat.
+The player clicks the circle.
 
-| Click timing (from spawn) | Judgement | Points |
+A click is judged by how far it is from the note's beat (its hit time), measured on
+the audio clock (`AudioSettings.dspTime`), so judging stays in sync with the music.
+
+| Click distance from the beat | Judgement | Points |
 |---|---|---|
-| Before half the approach time | Brzo (early) | 25 |
-| Before the ring closes | Mid | 50 |
-| Up to 0.3 s after the ring closes | Primo (perfect) | 100 |
-| Not clicked by then | Pozdě (late / miss) | 0 |
+| Within 0.10 s, early or late | Primo (perfect) | 100 |
+| Within 0.20 s, early or late | Mid | 50 |
+| 0.20 – 0.35 s early | Brzo (early) | 25 |
+| More than 0.35 s early | Ignored: the click does nothing, the note stays | – |
+| More than 0.20 s late, or never clicked | Pozdě (late / miss) | 0 |
 
 ### 5.3 Slider (Planned)
 
@@ -169,6 +174,10 @@ baker does not export slider data, and the game only spawns circles.
 - The best score and best accuracy per song are saved to
   `SongData.json` in `Application.persistentDataPath` (`SaveSystem`).
 - The accuracy decides payment and the customer's reaction (section 5.5).
+- The result of one forging run (song id, score, number of notes, accuracy) is kept in
+  a runtime object `VysledekKovani`, not in the `Song` asset. `Song` holds only the
+  beatmap. When forging ends, `SmithingManager.SmithEnd` sends this result to its
+  listeners, so the payment (5.5) can read the accuracy when the item is handed over.
 
 ### 5.5 Payment and customer reaction (Planned)
 
@@ -284,8 +293,6 @@ We will come back to these after the roadmap.
 
 **Known rework candidates**
 - Ordering an item with no songs breaks forging (4.2).
-- Hit circle judgement: Brzo / Mid are based on time since spawn, not distance from
-  the beat, so an early click still scores (5.2).
 
 ---
 
@@ -301,3 +308,5 @@ We will come back to these after the roadmap.
 | 2026-12-18 | September reviewed and closed: repo moved to Git LFS, `_Recovery` removed, company name set to ALOFOK INDUSTRIES. |
 | 2026-12-18 | October reviewed and closed: controls locked while forging, E can't restart a song, stray test usings removed. Window and stall described in section 7. |
 | 2026-12-18 | Fixed: Armor's speech bubble now picks its icon on the spawned copy, so playing no longer changes `SpeachBubble_0.prefab`. |
+| 2026-12-18 | Score and accuracy of a run moved out of the `Song` asset into `VysledekKovani`, sent with `SmithEnd` (5.4). |
+| 2026-12-18 | Hit circle judged by distance from the beat on `dspTime` (Primo ±0.10 s, Mid ±0.20 s, Brzo 0.20–0.35 s early, earlier clicks ignored) (5.2). Removed from rework candidates. |

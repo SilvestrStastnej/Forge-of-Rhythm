@@ -47,7 +47,7 @@ public class Controlz : MonoBehaviour
         controls.Dispose();
     }
 
-    private void flip()
+    private void flip(VysledekKovani vysledek)
     {
         isInOrder = false;
         isSmithing = false;
