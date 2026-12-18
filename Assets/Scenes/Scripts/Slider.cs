@@ -42,6 +42,7 @@ public class Slider : MonoBehaviour
     private double drzenoCas = 0;   // kolik sekund mezi dobou a koncem hrac drzel kulicku
     private double brzkyStisk = 0;  // o kolik drive nez doba hrac stiskl hlavu
     private double minulyCas;       // dspTime minuleho snimku
+    private double ztraceno = 0;    // jen pro ladeni: drzel tlacitko, ale byl mimo kulicku
     private bool judged = false;
     private Quaternion angle = Quaternion.identity;
 
@@ -60,7 +61,9 @@ public class Slider : MonoBehaviour
         angle = Quaternion.Euler(0, 0, 90f);
 
         Canvas canvas = GetComponentInParent<Canvas>();
-        canvasCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        canvasCam = null;
+        if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+            canvasCam = canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
 
         // draha: hlava + body ze songu (posun od hlavy)
         draha.Clear();
@@ -182,12 +185,14 @@ public class Slider : MonoBehaviour
         }
 
         // pricist cas drzeni, jen mezi dobou a koncem slideru
-        if (drzi)
+        double od = System.Math.Max(minulyCas, hitDspTime);
+        double doCasu = System.Math.Min(ted, endDspTime);
+        if (doCasu > od)
         {
-            double od = System.Math.Max(minulyCas, hitDspTime);
-            double doCasu = System.Math.Min(ted, endDspTime);
-            if (doCasu > od)
+            if (drzi)
                 drzenoCas += doCasu - od;
+            else if (drzeno)
+                ztraceno += doCasu - od; // drzi tlacitko, ale je mimo kulicku
         }
         minulyCas = ted;
 
@@ -218,6 +223,10 @@ public class Slider : MonoBehaviour
     private void Vyhodnot()
     {
         double podil = System.Math.Max(0.0, (drzenoCas - brzkyStisk) / duration);
+
+        // ladici vypis: proc slider dostal svuj vysledek
+        Debug.Log($"Slider: drzeno {drzenoCas:F2} s z {duration:F2} s, brzky stisk {brzkyStisk:F2} s, " +
+                  $"podil {podil * 100.0:F0} %, polomer kulicky {PolomerKulicky():F0}, mimo kulicku pri drzenem tlacitku {ztraceno:F2} s");
 
         // zaokrouhleni na stupne jako u hit circle (GDD 5.3)
         if (podil >= 0.90)
