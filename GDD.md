@@ -35,8 +35,11 @@ hit on the beat. The better you play, the better the item.
 There is no fail state. The worst outcome of a bad performance is an angry
 customer who does not pay (section 5.5).
 
-*(Open: target audience, session length, and whether the game has an end goal or
-runs endlessly.)*
+**Win conditions** (planned for April, section 9):
+- The game is finished when every song has been completed with more than 70 % accuracy.
+- An extra goal is to complete every song at 100 %.
+
+*(Open: target audience and session length.)*
 
 ---
 
@@ -195,11 +198,13 @@ Songs are made in Unity Timeline, not by hand.
 
 ---
 
-## 7. The shop (Done)
+## 7. The forge (Done)
 
 A small 3D forge: counter where customers stand, anvil, furnace (`Blowen`), torches
 and candles, wood and metal materials, day/night skyboxes available.
 *(Open: whether the time of day changes during play.)*
+
+The gold shop where the player buys products is planned for January (section 9).
 
 ---
 
@@ -207,18 +212,79 @@ and candles, wood and metal materials, day/night skyboxes available.
 
 Not designed yet. Each needs a decision before it goes into the sections above.
 
-- **Shop** (where gold is spent) and item prices. Coming later.
+- **Shop products and prices**: what the shop sells (section 9, January).
+- **The new forging mechanic** for January: what it is. Sliders (5.3) are a likely
+  candidate.
 - **Upgrades**, for example choosing which song to play for an item.
 - **Songs** for Sekera, Krátký meč and Dlouhý meč.
-- **Main menu, pause, settings** (volume, audio offset). Coming later.
-- Progression: unlocking customers, items and songs.
+- **Tutorial**: what it teaches and how (section 9, March).
 
 ---
 
-## 9. Change log
+## 9. Roadmap (zadání)
+
+The required milestones from the project brief (zadávací list). These are the core
+points the project **must** have. September to December are done and listed in
+section 10. The text of each milestone is kept as written in the brief.
+
+| Month | Milestone | Status |
+|---|---|---|
+| **Leden** | 1. Dodělat rytmické sekvence u zbylých předmětů | Not started (no songs for Sekera, Krátký meč, Dlouhý meč) |
+| | 2. Přidat novou mechaniku do procesu kování | Not started (sliders are designed, 5.3) |
+| | 3. Vytvořit měnu a jak ji získat podle % splnění | Designed (5.5), not implemented |
+| | 4. Vytvořit funkční obchod a přidat produkty do obchodu | Not started |
+| | 5. Vytvořit nového zákazníka s novým předmětem a spojit je s jedním produktem v obchodě | Not started |
+| **Únor** | 1. Navrhnout a implementovat UI rozhraní: 1.1 hlavní menu, 1.2 pause menu | Not started |
+| | 2. Zajistit responzivitu UI pro všechna standardní rozlišení obrazovky | Not started |
+| | 3. Přidat zvukové efekty a nastavení hlasitosti audia v menu: 3.1 koupě produktu, 3.2 zvuky postav, 3.3 bezchybné splnění skladby | Not started |
+| **Březen** | 1. Implementovat systém tutoriálu | Not started |
+| | 2. Vytvořit nové zákazníky a spojit jejich příchod se zbylými produkty v obchodě a vytvořit k nim nové předměty | Not started |
+| **Duben** | 1. Připravit finální podmínky pro dohrání hry: 1.1 splnění všech skladeb minimálně nad 70 % | Not started |
+| | 2. Připravit extra podmínku: 2.1 splnění všech skladeb na 100 % | Not started (best accuracy per song is already saved) |
+| | 3. Přidat hudbu do pozadí v mezičase, kdy nehraje hudba z kování | Not started |
+| | 4. Přidat nastavení hudby do menu | Not started |
+| **Květen** | 1. Přidat anglický a český překlad | Not started |
+| | 2. Sestavit finální spustitelný build hry pro PC (Windows) | Not started |
+
+How the shop and new customers connect (from January 5 and March 2): buying a
+product in the shop brings a new customer type, who orders new items.
+*(Open: confirm this reading, and what the products are.)*
+
+---
+
+## 10. Possible reworks
+
+Milestones from September to December. They are done, but may be reworked later.
+We will come back to these after the roadmap.
+
+| Month | Milestone | Status | Notes |
+|---|---|---|---|
+| **Září** | 1. Vytvořit projekt v Unity a GitHubu | Done | |
+| | 2. Vytvořit zadávací list | Done | |
+| **Říjen** | 1. Navrhnout a vytvořit prototyp kovárny: 1.1 obchod, 1.2 kovadlina, 1.3 okno pro zákazníky | Done | Section 7 |
+| | 2. Vytvoření pohybu hráče v kovárně | Done | Grid movement, section 3 |
+| | 3. Připravit, ale nevyplnit 3 typy základních objednávek (podkova, krátký meč, sekera) | Done | Plus Dlouhý meč, section 4.2 |
+| **Listopad** | 1. Systém, kdy zákazník přijde, vyžádá objednávku, počká na dokončení a odejde | Done | Section 2 |
+| | 2. Prototyp rytmické sekvence s trefo-body, od zahájení po dokončení objednávky | Done | Section 5 |
+| | 3. Možnost odmítnout zákazníka | Done | Section 2 |
+| **Prosinec** | 1. Vytvořit skladby pro předměty: 1.1 podkova, 1.2 krátký meč, 1.3 sekera | Partial | Only Podkova has a song |
+| | 2. Dodělat rytmickou sekvenci minimálně jednoho předmětu (trefo-body a vyhodnocení v %) | Done | Podkova, section 5.4 |
+| | 3. Přidat a vytvořit 2D modely zákazníků | Done | PodKon, Drevo, Armor |
+| | 4. Přidat a sehnat 3D modely pro předměty | Done | All four items have models |
+
+**Known rework candidates**
+- Ordering an item with no songs breaks forging (4.2).
+- Hit circle judgement: Brzo / Mid are based on time since spawn, not distance from
+  the beat, so an early click still scores (5.2).
+- Armor's speech bubble picks its icon on the prefab instead of the spawned copy.
+
+---
+
+## 11. Change log
 
 | Date | Change |
 |---|---|
 | 2026-12-18 | GDD created from the state of the code on `main` (commit `f99d950`). |
 | 2026-12-18 | Added gold economy and payment by accuracy (5.5), slider design (5.3), no fail state, Armor never speaks, song-choice upgrade idea. |
 | 2026-12-18 | 81–99 % pays 1.5 ×; sliders score like hit circles. |
+| 2026-12-18 | Added the roadmap from the project brief (9), Possible reworks for Sept–Dec (10), win conditions. |
