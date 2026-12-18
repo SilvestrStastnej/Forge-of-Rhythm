@@ -33,7 +33,7 @@ public static class BeatmapBakerTools
     {
         public HitNoteClip note;
         public float start;
-        public float duration; // delka klipu na Timeline (u slideru = delka slideru)
+        public float duration; // u slideru = sliderDuration z klipu
     }
 
     static BeatmapBakerTools()
@@ -58,7 +58,15 @@ public static class BeatmapBakerTools
             {
                 if (clip.asset is HitNoteClip n)
                 {
-                    list.Add(new Entry { note = n, start = (float)clip.start, duration = (float)clip.duration });
+                    // delka slideru je pole sliderDuration, klip na Timeline se mu prizpusobi
+                    if (n.hitObjectType == Song.HitType.Slider && System.Math.Abs(clip.duration - n.sliderDuration) > 0.0001)
+                    {
+                        clip.duration = n.sliderDuration;
+                        EditorUtility.SetDirty(timeline);
+                    }
+
+                    float delka = n.hitObjectType == Song.HitType.Slider ? n.sliderDuration : 0f;
+                    list.Add(new Entry { note = n, start = (float)clip.start, duration = delka });
                 }
             }
         }

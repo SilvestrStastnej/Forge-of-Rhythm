@@ -5,13 +5,11 @@ using UnityEngine.InputSystem;
 // Slider jako v osu! (GDD 5.3): zacina hlavou jako hit circle, pak hrac drzi klik
 // a sleduje kulicku po draze az do konce. Body jako hit circle (100 / 50 / 25 / 0).
 // Hodnoti se podil casu, kdy hrac drzel kulicku (od doby do konce slideru).
-// Pozdni stisk a predcasne pusteni ubiraji ten cas samy, brzky stisk se odecte.
+// Pozdni stisk a predcasne pusteni ubiraji ten cas samy, brzky stisk se odecte
+// (stisk hlavy kdykoli behem priblizovani se pocita).
 // Podil 90 %+ = 100, 60 %+ = 50, nad 0 = 25, nic = 0.
 public class Slider : MonoBehaviour
 {
-    // okna pro klik na hlavu, stejna jako u HitCircle (GDD 5.2)
-    private const double MidOkno = 0.20;   // nejpozdejsi klik po dobe
-    private const double BrzoOkno = 0.35;  // drivejsi klik se ignoruje
     private const float FollowNasobek = 2f; // pri drzeni staci byt do 2x polomeru kulicky
 
     [SerializeField] private GameObject ApproachCircle;
@@ -38,7 +36,8 @@ public class Slider : MonoBehaviour
     private readonly List<float> delkyDoBodu = new List<float>();
     private float celkovaDelka;
 
-    private bool hlavaVyresena = false;
+    private bool hlavaVyresena = false; // doba uz prisla, priblizovaci kruh je pryc
+    private bool drziPredDobou = false;   // hrac stiskl hlavu pred dobou a porad drzi
     private bool drzi = false; // hrac prave sleduje kulicku
     private double drzenoCas = 0;   // kolik sekund mezi dobou a koncem hrac drzel kulicku
     private double brzkyStisk = 0;  // o kolik drive nez doba hrac stiskl hlavu
@@ -147,35 +146,39 @@ public class Slider : MonoBehaviour
         bool stisk = mys != null && mys.leftButton.wasPressedThisFrame;
         bool drzeno = mys != null && mys.leftButton.isPressed;
         float vzdalenost = VzdalenostMysi(mys);
-        float polomer = Button.GetComponent<RectTransform>().rect.width * 0.5f;
+        float polomer = PolomerKulicky();
 
-        // hlava: klik jako u hit circle
-        if (!hlavaVyresena)
+        if (ted < hitDspTime)
         {
-            double odchylka = -doDobyti; // zaporne = pred dobou
-            if (stisk && vzdalenost <= polomer && odchylka >= -BrzoOkno)
+            // pred dobou: stisk na hlave se pocita, ale jak brzo byl, se odecte
+            if (stisk && vzdalenost <= polomer)
             {
-                hlavaVyresena = true;
-                brzkyStisk = System.Math.Max(0.0, -odchylka);
-                drzi = true;
-                ApproachCircle.SetActive(false);
+                drziPredDobou = true;
+                brzkyStisk = doDobyti;
             }
-            else if (odchylka > MidOkno)
+            else if (!drzeno)
             {
-                hlavaVyresena = true; // hlava minuta, kulicku jde jeste chytit
-                ApproachCircle.SetActive(false);
+                drziPredDobou = false; // pustil pred dobou, brzky stisk se nepocita
+                brzkyStisk = 0;
             }
         }
-
-        // sledovani kulicky (az od doby slideru)
-        if (ted >= hitDspTime)
+        else
         {
+            if (!hlavaVyresena)
+            {
+                hlavaVyresena = true;
+                ApproachCircle.SetActive(false);
+                drzi = drziPredDobou && drzeno;
+            }
+
+            // sledovani jako v osu!: drzet tlacitko a byt na kulicce,
+            // chytit = do 1x polomeru, udrzet = do 2x polomeru. Novy stisk netreba.
             if (!drzeno)
                 drzi = false;
             else if (drzi)
                 drzi = vzdalenost <= polomer * FollowNasobek;
             else
-                drzi = vzdalenost <= polomer; // znovu chytit = byt primo na kulicce
+                drzi = vzdalenost <= polomer;
         }
 
         // pricist cas drzeni, jen mezi dobou a koncem slideru
@@ -190,6 +193,14 @@ public class Slider : MonoBehaviour
 
         if (ted >= endDspTime)
             Vyhodnot();
+    }
+
+    // polomer tlacitka v souradnicich slideru (Middle je zmenseny, tak se musi prepocitat)
+    private float PolomerKulicky()
+    {
+        RectTransform b = Button.GetComponent<RectTransform>();
+        float meritko = rootRect.lossyScale.x != 0f ? b.lossyScale.x / rootRect.lossyScale.x : 1f;
+        return b.rect.width * 0.5f * meritko;
     }
 
     private float VzdalenostMysi(Mouse mys)

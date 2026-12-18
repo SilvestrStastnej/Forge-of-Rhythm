@@ -165,14 +165,16 @@ values differ from osu!: a slider gives the same points as a hit circle
 
 A slider is scored by how long the player held the ball, like timing in osu!:
 
-- **Head**: a press on the head counts if it is no more than 0.35 s early and no more
-  than 0.20 s late (the same window as a hit circle).
+- **Head**: pressing the head at any time while the approach ring is shrinking counts.
+  How early the press was is subtracted from the held time. Releasing before the beat
+  cancels that press.
 - **Held share** = (time held on the ball between the beat and the slider's end,
   minus how early the head was pressed) ÷ the slider's length. A late press loses
-  the time before it, releasing early loses the time after it, and pressing early
-  loses the time it was early.
-- Holding the ball means holding the mouse button with the cursor within 2× the ball's
-  radius. A player who let go or missed the head can catch the ball again by pressing on it.
+  the time before it and releasing early loses the time after it.
+- Holding the ball works like in osu!: hold the mouse button with the cursor on the
+  ball to catch it (1× the ball's radius), and stay within 2× the radius to keep it.
+  No new click is needed, so a player who let go or missed the head can catch the
+  ball again by holding on it.
 
 | Held share | Judgement | Points |
 |---|---|---|
@@ -184,7 +186,8 @@ A slider is scored by how long the player held the ball, like timing in osu!:
 Example: a 1 s slider pressed 0.15 s late and held to the end is 85 % held, so Mid (50).
 
 The path is a line of straight segments through the slider points. In the Timeline a
-slider is a `HitNoteClip` with type Slider: the clip's length is the slider's length,
+slider is a `HitNoteClip` with type Slider: its `sliderDuration` field is the slider's
+length (the clip on the Timeline resizes to match),
 and the slider points are offsets from the head, draggable in the Scene view.
 
 ### 5.4 Scoring and accuracy (Partial)
@@ -332,3 +335,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Hit circle judged by distance from the beat on `dspTime` (Primo ±0.10 s, Mid ±0.20 s, Brzo 0.20–0.35 s early, earlier clicks ignored) (5.2). Removed from rework candidates. |
 | 2026-12-18 | Sliders implemented (5.3): judged by parts caught (head, a tick per beat, end). |
 | 2026-12-18 | Slider scoring changed to time held: share of the slider held (early/late press and early release lose time), snapped to 100 / 50 / 25 / 0 at 90 % / 60 % / above 0 (5.3). |
+| 2026-12-18 | Slider head can be pressed any time during the approach (early time is subtracted); holding on the ball catches it without a new click; length comes from `sliderDuration` (5.3). |
