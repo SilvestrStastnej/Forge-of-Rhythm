@@ -45,6 +45,12 @@ behaviour described in the GDD, update the GDD.
 - Rhythm timing uses `AudioSettings.dspTime`, never `Time.time`, for anything that
   must stay in sync with music.
 
+## Git
+
+- **Do not open pull requests.** Commit to a branch, push it, and tell the developer
+  the branch name. The developer merges branches themselves.
+- Never push to `main` directly.
+
 ## Unity files
 
 - Every new asset or script needs its `.meta` file. Never delete or regenerate
