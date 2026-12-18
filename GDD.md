@@ -146,7 +146,8 @@ rotates 90°) over the note's approach rate. The player clicks the circle.
 
 Sliders work like in osu!: the slider starts with a hit circle, then the player holds
 the click and follows the ball along the slider path until it ends. Only the scoring
-values differ from osu! *(Open: the exact point values.)*
+values differ from osu!: a slider gives the same points as a hit circle
+(25 / 50 / 100, section 5.2).
 
 What exists: the data format (`HitType.Slider`, `sliderPoints`, `sliderDuration`) and
 `Slider` / `SliderSegment` prefabs. What is missing: the `Slider` script is empty, the
@@ -169,7 +170,7 @@ themselves; they will be set once the shop exists.)*
 |---|---|---|
 | 50 % or less | Angry | Nothing |
 | 51 – 80 % | OK | Normal price |
-| 81 – 99 % | Very happy | More than normal *(Open: how much more)* |
+| 81 – 99 % | Very happy | 1.5 × the normal price |
 | 100 % | Super happy | Double the normal price |
 
 There is no fail state: an angry customer is the worst outcome.
@@ -208,8 +209,6 @@ Not designed yet. Each needs a decision before it goes into the sections above.
 
 - **Shop** (where gold is spent) and item prices. Coming later.
 - **Upgrades**, for example choosing which song to play for an item.
-- **Bonus for 81–99 %**: how much more than the normal price.
-- **Slider point values.**
 - **Songs** for Sekera, Krátký meč and Dlouhý meč.
 - **Main menu, pause, settings** (volume, audio offset). Coming later.
 - Progression: unlocking customers, items and songs.
@@ -222,3 +221,4 @@ Not designed yet. Each needs a decision before it goes into the sections above.
 |---|---|
 | 2026-12-18 | GDD created from the state of the code on `main` (commit `f99d950`). |
 | 2026-12-18 | Added gold economy and payment by accuracy (5.5), slider design (5.3), no fail state, Armor never speaks, song-choice upgrade idea. |
+| 2026-12-18 | 81–99 % pays 1.5 ×; sliders score like hit circles. |
