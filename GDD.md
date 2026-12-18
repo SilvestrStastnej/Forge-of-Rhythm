@@ -262,8 +262,8 @@ We will come back to these after the roadmap.
 
 | Month | Milestone | Status | Notes |
 |---|---|---|---|
-| **Září** | 1. Vytvořit projekt v Unity a GitHubu | Done | |
-| | 2. Vytvořit zadávací list | Done | |
+| **Září** | 1. Vytvořit projekt v Unity a GitHubu | Done | Reviewed 2026-12-18: Git LFS for big files, `_Recovery` removed, company name ALOFOK INDUSTRIES |
+| | 2. Vytvořit zadávací list | Done | Reviewed 2026-12-18, brief is in section 9 and 10 |
 | **Říjen** | 1. Navrhnout a vytvořit prototyp kovárny: 1.1 obchod, 1.2 kovadlina, 1.3 okno pro zákazníky | Done | Section 7 |
 | | 2. Vytvoření pohybu hráče v kovárně | Done | Grid movement, section 3 |
 | | 3. Připravit, ale nevyplnit 3 typy základních objednávek (podkova, krátký meč, sekera) | Done | Plus Dlouhý meč, section 4.2 |
@@ -292,3 +292,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | 81–99 % pays 1.5 ×; sliders score like hit circles. |
 | 2026-12-18 | Added the roadmap from the project brief (9), Possible reworks for Sept–Dec (10), win conditions. |
 | 2026-12-18 | Shop products are advertising that unlocks new customers; January's new mechanic is not sliders. |
+| 2026-12-18 | September reviewed and closed: repo moved to Git LFS, `_Recovery` removed, company name set to ALOFOK INDUSTRIES. |
