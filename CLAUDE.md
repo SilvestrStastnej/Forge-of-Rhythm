@@ -13,17 +13,25 @@ Rules for working on Forge of Rhythm. Read this and `GDD.md` before any change.
 
 ## Workflow
 
-1. **Discuss.** The developer talks through features and concepts. During discussion,
-   do not edit `GDD.md` or code. Give opinions, options and trade-offs.
+1. **Discuss.** The developer talks through features and concepts. During
+   discussion, do not edit `GDD.md` or code. Give opinions, options and trade-offs.
 2. **Write to the GDD.** Only when the developer says so (for example
-   "write it into the GDD"), update `GDD.md`: put the feature in the right section,
-   set its status (Done / Partial / Planned / Open), and add a line to the change log.
+   "write it into the GDD"), update `GDD.md`: put the feature in the right
+   section, set its status (Done / Partial / Planned / Open), and add a line
+   to the change log.
 3. **Implement.** Then change the code to match the GDD.
-4. **Sync.** After implementing, update the feature's status in the GDD to match
-   what the code really does, including any known gaps.
+4. **Sync (read-only).** When asked to check a month or section against the
+   project, do not edit `GDD.md`. Reply with a short status list: one line per
+   goal (Done / Partial / Missing) plus one line of evidence. Only for Partial
+   or Missing goals, suggest revised wording or fixes. If something can't be
+   verified from the project files, say so instead of guessing. Changes reach
+   the GDD only through step 2.
 
-A small bug fix that does not change the design can skip step 2, but if it changes
-behaviour described in the GDD, update the GDD.
+**Done means:** implemented, working in the project, and matching the GDD
+description.
+
+A small bug fix that does not change the design can skip step 2, but if it
+changes behaviour described in the GDD, update the GDD.
 
 ## Project facts
 
