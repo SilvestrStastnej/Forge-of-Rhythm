@@ -4,14 +4,13 @@ using UnityEngine.InputSystem;
 
 // Slider jako v osu! (GDD 5.3): zacina hlavou jako hit circle, pak hrac drzi klik
 // a sleduje kulicku po draze az do konce. Body jako hit circle (100 / 50 / 25 / 0).
-// Hodnoceni podle chycenych casti (hlava, tik kazdou dobu, konec):
-// vse = Primo, aspon polovina = Mid, aspon neco = Brzo, nic = Pozde.
+// Body = 100 x podil casu, kdy hrac drzel kulicku (od doby do konce slideru).
+// Pozdni stisk a predcasne pusteni ubiraji ten cas samy, brzky stisk se odecte.
 public class Slider : MonoBehaviour
 {
     // okna pro klik na hlavu, stejna jako u HitCircle (GDD 5.2)
     private const double MidOkno = 0.20;   // nejpozdejsi klik po dobe
     private const double BrzoOkno = 0.35;  // drivejsi klik se ignoruje
-    private const double TikMezeraKonec = 0.10; // tik bliz ke konci se vynecha
     private const float FollowNasobek = 2f; // pri drzeni staci byt do 2x polomeru kulicky
 
     [SerializeField] private GameObject ApproachCircle;
@@ -38,14 +37,11 @@ public class Slider : MonoBehaviour
     private readonly List<float> delkyDoBodu = new List<float>();
     private float celkovaDelka;
 
-    // tiky jako cas od zacatku slideru
-    private readonly List<double> tiky = new List<double>();
-    private int dalsiTik = 0;
-
     private bool hlavaVyresena = false;
     private bool drzi = false; // hrac prave sleduje kulicku
-    private int chyceno = 0;
-    private int castiCelkem = 0;
+    private double drzenoCas = 0;   // kolik sekund mezi dobou a koncem hrac drzel kulicku
+    private double brzkyStisk = 0;  // o kolik drive nez doba hrac stiskl hlavu
+    private double minulyCas;       // dspTime minuleho snimku
     private bool judged = false;
     private Quaternion angle = Quaternion.identity;
 
@@ -55,7 +51,7 @@ public class Slider : MonoBehaviour
         rootRect = GetComponent<RectTransform>();
     }
 
-    public void Init(float rate, double hitDsp, float sliderDuration, List<Vector2> body, float bpm)
+    public void Init(float rate, double hitDsp, float sliderDuration, List<Vector2> body)
     {
         approachRate = Mathf.Max(rate, 0.01f);
         hitDspTime = hitDsp;
@@ -81,13 +77,7 @@ public class Slider : MonoBehaviour
             delkyDoBodu.Add(celkovaDelka);
         }
 
-        // tik kazdou dobu od zacatku slideru
-        tiky.Clear();
-        double doba = 60.0 / Mathf.Max(bpm, 1f);
-        for (double t = doba; t < duration - TikMezeraKonec; t += doba)
-            tiky.Add(t);
-
-        castiCelkem = 1 + tiky.Count + 1; // hlava + tiky + konec
+        minulyCas = AudioSettings.dspTime;
 
         StavDrahy();
         Cube.anchoredPosition = Vector2.zero;
@@ -165,7 +155,7 @@ public class Slider : MonoBehaviour
             if (stisk && vzdalenost <= polomer && odchylka >= -BrzoOkno)
             {
                 hlavaVyresena = true;
-                chyceno++;
+                brzkyStisk = System.Math.Max(0.0, -odchylka);
                 drzi = true;
                 ApproachCircle.SetActive(false);
             }
@@ -187,17 +177,18 @@ public class Slider : MonoBehaviour
                 drzi = vzdalenost <= polomer; // znovu chytit = byt primo na kulicce
         }
 
-        while (dalsiTik < tiky.Count && ted >= hitDspTime + tiky[dalsiTik])
+        // pricist cas drzeni, jen mezi dobou a koncem slideru
+        if (drzi)
         {
-            if (drzi) chyceno++;
-            dalsiTik++;
+            double od = System.Math.Max(minulyCas, hitDspTime);
+            double doCasu = System.Math.Min(ted, endDspTime);
+            if (doCasu > od)
+                drzenoCas += doCasu - od;
         }
+        minulyCas = ted;
 
         if (ted >= endDspTime)
-        {
-            if (drzi) chyceno++;
             Vyhodnot();
-        }
     }
 
     private float VzdalenostMysi(Mouse mys)
@@ -214,25 +205,15 @@ public class Slider : MonoBehaviour
 
     private void Vyhodnot()
     {
-        if (chyceno >= castiCelkem)
-        {
-            Judge(Primo);
-            smithingMan.ScoreAdd(100);
-        }
-        else if (chyceno * 2 >= castiCelkem)
-        {
-            Judge(Mid);
-            smithingMan.ScoreAdd(50);
-        }
-        else if (chyceno > 0)
-        {
-            Judge(Brzo);
-            smithingMan.ScoreAdd(25);
-        }
-        else
-        {
-            Judge(Pozde);
-        }
+        double podil = System.Math.Max(0.0, (drzenoCas - brzkyStisk) / duration);
+        int body = Mathf.Clamp(Mathf.RoundToInt((float)(podil * 100.0)), 0, 100);
+        smithingMan.ScoreAdd(body);
+
+        // napis jen pro hrace, body jsou presne
+        if (body >= 90) Judge(Primo);
+        else if (body >= 50) Judge(Mid);
+        else if (body > 0) Judge(Brzo);
+        else Judge(Pozde);
     }
 
     private void Judge(GameObject result)
