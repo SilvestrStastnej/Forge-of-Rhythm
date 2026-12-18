@@ -24,6 +24,7 @@ public class Controlz : MonoBehaviour
     private bool isMoving = false;
     private bool isRotating = false;
     private bool isLooking = false;
+    private bool isSmithing = false; // behem kovani je ovladani vypnute
     public bool YouGood = false;
     private GameControls controls;
 
@@ -49,6 +50,7 @@ public class Controlz : MonoBehaviour
     private void flip()
     {
         isInOrder = false;
+        isSmithing = false;
     }
 
     IEnumerator SmoothRotation(float angle)
@@ -136,6 +138,9 @@ public class Controlz : MonoBehaviour
     {
         var p = controls.Player;
 
+        if (isSmithing)
+            return;
+
         if (!isRotating && !isMoving && !isLooking)
         {
             if (p.Turn.WasPressedThisFrame())
@@ -155,7 +160,10 @@ public class Controlz : MonoBehaviour
             StartCoroutine(SmoothLook());
 
         if (p.Interact.WasPressedThisFrame() && isInOrder && CheckKovadlina())
+        {
             SmithStart?.Invoke();
+            isSmithing = true; // az po startu, at chyba pri startu hrace nezamkne
+        }
 
         if (YouGood)
         {

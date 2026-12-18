@@ -82,6 +82,10 @@ public class SmithingManager : MonoBehaviour
 
     private void SmithSeqStart()
     {
+        // pojistka: kovani uz bezi, nespoustet znovu
+        if (SongInSession || newFab != null)
+            return;
+
         Chara = FindAnyObjectByType<Character>();
         ItemData RanItem = Chara.RequestedItem;
         newFab = Instantiate(RanItem.model, new Vector3(2.02f, 1.88f, -4.73f), RanItem.model.transform.rotation);

@@ -80,6 +80,12 @@ Defined in `Assets/GameControls.inputactions` (new Input System).
 
 Movement is grid-based and step-by-step, not free movement.
 
+While forging, all player controls except the mouse are off (no moving, turning,
+looking or restarting the song with E). They come back when the result screen closes.
+
+The path tiles west of the forge (x -14 to -33) lead out over open ground so the
+player can look at the forge from outside. A path and grass will be added there later.
+
 ---
 
 ## 4. Customers and items
@@ -200,7 +206,8 @@ Songs are made in Unity Timeline, not by hand.
 
 ## 7. The forge (Done)
 
-A small 3D forge: counter where customers stand, anvil, furnace (`Blowen`), torches
+A small 3D forge: a wooden-framed window in the south wall where customers stand outside,
+a market stall (`Obchod`) north of the room, anvil, furnace (`Blowen`), torches
 and candles, wood and metal materials, day/night skyboxes available.
 *(Open: whether the time of day changes during play.)*
 
@@ -264,9 +271,9 @@ We will come back to these after the roadmap.
 |---|---|---|---|
 | **Září** | 1. Vytvořit projekt v Unity a GitHubu | Done | Reviewed 2026-12-18: Git LFS for big files, `_Recovery` removed, company name ALOFOK INDUSTRIES |
 | | 2. Vytvořit zadávací list | Done | Reviewed 2026-12-18, brief is in section 9 and 10 |
-| **Říjen** | 1. Navrhnout a vytvořit prototyp kovárny: 1.1 obchod, 1.2 kovadlina, 1.3 okno pro zákazníky | Done | Section 7 |
-| | 2. Vytvoření pohybu hráče v kovárně | Done | Grid movement, section 3 |
-| | 3. Připravit, ale nevyplnit 3 typy základních objednávek (podkova, krátký meč, sekera) | Done | Plus Dlouhý meč, section 4.2 |
+| **Říjen** | 1. Navrhnout a vytvořit prototyp kovárny: 1.1 obchod, 1.2 kovadlina, 1.3 okno pro zákazníky | Done | Reviewed 2026-12-18. Obchod is the market stall north of the room; the customer window is the wooden-framed opening in the south wall. Section 7 |
+| | 2. Vytvoření pohybu hráče v kovárně | Done | Reviewed 2026-12-18: controls now locked while forging, E can no longer restart a song. Section 3 |
+| | 3. Připravit, ale nevyplnit 3 typy základních objednávek (podkova, krátký meč, sekera) | Done | Plus Dlouhý meč, section 4.2. Reviewed 2026-12-18: removed test-only usings from `CharacterData.cs` that could break the build |
 | **Listopad** | 1. Systém, kdy zákazník přijde, vyžádá objednávku, počká na dokončení a odejde | Done | Section 2 |
 | | 2. Prototyp rytmické sekvence s trefo-body, od zahájení po dokončení objednávky | Done | Section 5 |
 | | 3. Možnost odmítnout zákazníka | Done | Section 2 |
@@ -293,3 +300,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Added the roadmap from the project brief (9), Possible reworks for Sept–Dec (10), win conditions. |
 | 2026-12-18 | Shop products are advertising that unlocks new customers; January's new mechanic is not sliders. |
 | 2026-12-18 | September reviewed and closed: repo moved to Git LFS, `_Recovery` removed, company name set to ALOFOK INDUSTRIES. |
+| 2026-12-18 | October reviewed and closed: controls locked while forging, E can't restart a song, stray test usings removed. Window and stall described in section 7. |
