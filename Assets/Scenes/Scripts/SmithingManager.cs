@@ -119,7 +119,7 @@ public class SmithingManager : MonoBehaviour
     private void SpawnHC(Song.HitObjectData hit)
     {
         HitCircle newHC = Instantiate(HCprefab, SpawnArea);
-        newHC.Init(hit.ApproachRate);
+        newHC.Init(hit.ApproachRate, StartDspTime + hit.timeInSong); // cas dobyti na DSP hodinach
 
         RectTransform rect = newHC.GetComponentInChildren<RectTransform>();
 

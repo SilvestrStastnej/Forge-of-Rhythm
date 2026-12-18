@@ -7,11 +7,15 @@ using UnityEngine.UIElements;
 
 public class HitCircle : MonoBehaviour
 {
+    // okna hodnoceni v sekundach od dobyti noty (GDD 5.2)
+    private const double PrimoOkno = 0.10;
+    private const double MidOkno = 0.20;
+    private const double BrzoOkno = 0.35; // drivejsi klik se ignoruje
+
     private float approachRate = 1f;
-    private float elapsedTime = 0f;
+    private double hitDspTime; // kdy ma byt nota trefena, v AudioSettings.dspTime
     private bool judged = false;
     [SerializeField] private GameObject button;
-    private float PrimoWindow = 0.3f;
 
     private SmithingManager smithingMan;
 
@@ -28,9 +32,10 @@ public class HitCircle : MonoBehaviour
         smithingMan = FindAnyObjectByType<SmithingManager>();
     }
 
-    public void Init(float rate)
+    public void Init(float rate, double hitDsp)
     {
         approachRate = Mathf.Max(rate, 0.01f);
+        hitDspTime = hitDsp;
         angle = Quaternion.Euler(0, 0, 90f);
     }
 
@@ -38,36 +43,43 @@ public class HitCircle : MonoBehaviour
     {
         if (judged) return;
 
-        elapsedTime += Time.deltaTime;
+        // kladne = dobyti teprve prijde, zaporne = uz bylo
+        double doDobyti = hitDspTime - AudioSettings.dspTime;
 
-        float t = Mathf.Clamp01(elapsedTime / approachRate);
+        float t = Mathf.Clamp01(1f - (float)(doDobyti / approachRate));
         ApproachCircle.transform.localScale = Vector3.one * Mathf.Lerp(3f, 1f, t);
         ApproachCircle.transform.rotation = Quaternion.Slerp(Quaternion.identity, angle, t);
         Dite.transform.rotation = Quaternion.Slerp(Quaternion.identity, angle, t);
         button.transform.rotation = Quaternion.Euler(0, 0, 0);
 
-        if (elapsedTime > approachRate + PrimoWindow)
+        if (doDobyti < -MidOkno)
             Judge(Pozde);
     }
 
     public void Naklik()
     {
         if (judged) return;
-        if (elapsedTime < approachRate / 2f)
-        {
-            Judge(Brzo);
-            smithingMan.ScoreAdd(25);
-        }
-        else if (elapsedTime < approachRate)
-        {
-            Judge(Mid);
-            smithingMan.ScoreAdd(50);
-        }
-        else if (elapsedTime <= approachRate + PrimoWindow)
+
+        // zaporne = kliknuto pred dobou, kladne = po dobe
+        double odchylka = AudioSettings.dspTime - hitDspTime;
+        double vzdalenost = System.Math.Abs(odchylka);
+
+        if (vzdalenost <= PrimoOkno)
         {
             Judge(Primo);
             smithingMan.ScoreAdd(100);
         }
+        else if (vzdalenost <= MidOkno)
+        {
+            Judge(Mid);
+            smithingMan.ScoreAdd(50);
+        }
+        else if (odchylka < 0 && vzdalenost <= BrzoOkno)
+        {
+            Judge(Brzo);
+            smithingMan.ScoreAdd(25);
+        }
+        // jinak moc brzo: klik se ignoruje, pozdni minuti resi Update
     }
 
     private void Judge(GameObject result)
