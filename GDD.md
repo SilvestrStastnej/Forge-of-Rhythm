@@ -156,16 +156,35 @@ the audio clock (`AudioSettings.dspTime`), so judging stays in sync with the mus
 | More than 0.35 s early | Ignored: the click does nothing, the note stays | – |
 | More than 0.20 s late, or never clicked | Pozdě (late / miss) | 0 |
 
-### 5.3 Slider (Planned)
+### 5.3 Slider (Partial: code written, needs editor wiring and a play-test)
 
 Sliders work like in osu!: the slider starts with a hit circle, then the player holds
 the click and follows the ball along the slider path until it ends. Only the scoring
 values differ from osu!: a slider gives the same points as a hit circle
-(25 / 50 / 100, section 5.2).
+(25 / 50 / 100, section 5.2). A slider counts as one note for accuracy.
 
-What exists: the data format (`HitType.Slider`, `sliderPoints`, `sliderDuration`) and
-`Slider` / `SliderSegment` prefabs. What is missing: the `Slider` script is empty, the
-baker does not export slider data, and the game only spawns circles.
+The slider is judged by how many of its parts the player catches, like in osu!:
+
+- **Head**: a click on the head counts if it is no more than 0.35 s early and no more
+  than 0.20 s late (the same window as a hit circle). The exact timing inside the
+  window does not change the result.
+- **Ticks**: one tick on every beat (from the song's BPM) after the head. A tick counts
+  if the player is holding the click on the ball at that moment.
+- **End**: counts if the player is still holding the ball when the slider ends.
+
+Holding the ball means holding the mouse button with the cursor within 2× the ball's
+radius. A player who let go or missed the head can catch the ball again by pressing on it.
+
+| Parts caught | Judgement | Points |
+|---|---|---|
+| All | Primo | 100 |
+| Half or more | Mid | 50 |
+| At least one | Brzo | 25 |
+| None | Pozdě | 0 |
+
+The path is a line of straight segments through the slider points. In the Timeline a
+slider is a `HitNoteClip` with type Slider: the clip's length is the slider's length,
+and the slider points are offsets from the head, draggable in the Scene view.
 
 ### 5.4 Scoring and accuracy (Partial)
 
@@ -310,3 +329,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Fixed: Armor's speech bubble now picks its icon on the spawned copy, so playing no longer changes `SpeachBubble_0.prefab`. |
 | 2026-12-18 | Score and accuracy of a run moved out of the `Song` asset into `VysledekKovani`, sent with `SmithEnd` (5.4). |
 | 2026-12-18 | Hit circle judged by distance from the beat on `dspTime` (Primo ±0.10 s, Mid ±0.20 s, Brzo 0.20–0.35 s early, earlier clicks ignored) (5.2). Removed from rework candidates. |
+| 2026-12-18 | Sliders implemented (5.3): judged by parts caught (head, a tick per beat, end). |

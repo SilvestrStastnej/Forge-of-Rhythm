@@ -33,6 +33,7 @@ public static class BeatmapBakerTools
     {
         public HitNoteClip note;
         public float start;
+        public float duration; // delka klipu na Timeline (u slideru = delka slideru)
     }
 
     static BeatmapBakerTools()
@@ -57,7 +58,7 @@ public static class BeatmapBakerTools
             {
                 if (clip.asset is HitNoteClip n)
                 {
-                    list.Add(new Entry { note = n, start = (float)clip.start });
+                    list.Add(new Entry { note = n, start = (float)clip.start, duration = (float)clip.duration });
                 }
             }
         }
@@ -84,7 +85,9 @@ public static class BeatmapBakerTools
             float start = notes[i].start;
             Vector3 world = area.TransformPoint((Vector3)(center + n.position));
 
-            bool active = now >= (start - n.approachRate - 0.001f) && now <= (start + 0.25f);
+            bool isSlider = n.hitObjectType == Song.HitType.Slider;
+            float konec = isSlider ? start + notes[i].duration : start;
+            bool active = now >= (start - n.approachRate - 0.001f) && now <= (konec + 0.25f);
 
             if (!active)
             {
@@ -109,10 +112,41 @@ public static class BeatmapBakerTools
 
             if (EditorGUI.EndChangeCheck())
             {
+                Undo.RecordObject(n, "Posun noty");
                 Vector3 local = area.InverseTransformPoint(moved);
                 n.position = new Vector2(
                     Mathf.Round(local.x - center.x),
                     Mathf.Round(local.y - center.y));
+                EditorUtility.SetDirty(n);
+            }
+
+            if (isSlider)
+                DrawSlider(n, area, center, radius);
+        }
+    }
+
+    // draha slideru: body jsou posun od hlavy, v souradnicich SpawnArea
+    private static void DrawSlider(HitNoteClip n, RectTransform area, Vector2 center, float radius)
+    {
+        var world = new List<Vector3> { area.TransformPoint((Vector3)(center + n.position)) };
+        foreach (var p in n.sliderPoints)
+            world.Add(area.TransformPoint((Vector3)(center + n.position + p)));
+
+        Handles.color = new Color(1f, 0.6f, 0f, 0.8f);
+        Handles.DrawAAPolyLine(6f, world.ToArray());
+
+        for (int k = 0; k < n.sliderPoints.Count; k++)
+        {
+            Handles.color = new Color(1f, 0.6f, 0f, 1f);
+            EditorGUI.BeginChangeCheck();
+            Vector3 moved = Handles.FreeMoveHandle(world[k + 1], radius * 0.4f, Vector3.zero, Handles.CircleHandleCap);
+            if (EditorGUI.EndChangeCheck())
+            {
+                Undo.RecordObject(n, "Posun bodu slideru");
+                Vector3 local = area.InverseTransformPoint(moved);
+                n.sliderPoints[k] = new Vector2(
+                    Mathf.Round(local.x - center.x - n.position.x),
+                    Mathf.Round(local.y - center.y - n.position.y));
                 EditorUtility.SetDirty(n);
             }
         }
@@ -145,11 +179,15 @@ public static class BeatmapBakerTools
         song.hitObjects.Clear();
         foreach (var e in Collect(director))
         {
+            bool isSlider = e.note.hitObjectType == Song.HitType.Slider;
             song.hitObjects.Add(new Song.HitObjectData
             {
+                type = e.note.hitObjectType,
                 timeInSong = e.start,
                 ApproachRate = e.note.approachRate,
-                position = e.note.position
+                position = e.note.position,
+                sliderPoints = isSlider ? new List<Vector2>(e.note.sliderPoints) : new List<Vector2>(),
+                sliderDuration = isSlider ? e.duration : 0f
             });
         }
 

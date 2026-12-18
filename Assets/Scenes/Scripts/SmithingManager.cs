@@ -13,6 +13,7 @@ public class SmithingManager : MonoBehaviour
     public Camera cam1;
     public Camera cam2;
     public HitCircle HCprefab;
+    public Slider SliderPrefab;
     public Song SongInUse;
     private VysledekKovani vysledek; // skore a presnost tohoto kovani, ne v assetu Song
     private Character Chara;
@@ -47,7 +48,10 @@ public class SmithingManager : MonoBehaviour
 
         while (nextHitIndex < queue.Count && SongPosition >= SpawnTime(queue[nextHitIndex]))
         {
-            SpawnHC(queue[nextHitIndex]);
+            if (queue[nextHitIndex].type == Song.HitType.Slider)
+                SpawnSlider(queue[nextHitIndex]);
+            else
+                SpawnHC(queue[nextHitIndex]);
             nextHitIndex++;
         }
 
@@ -63,10 +67,22 @@ public class SmithingManager : MonoBehaviour
         return h.timeInSong - h.ApproachRate;
     }
 
+    // konec posledni noty v case songu (slider konci az po sve delce)
+    private static float EndTime(Song.HitObjectData h)
+    {
+        return h.type == Song.HitType.Slider ? h.timeInSong + h.sliderDuration : h.timeInSong;
+    }
+
     IEnumerator Cakaj()
     {
-        float lastAR = queue.Count > 0 ? queue[queue.Count - 1].ApproachRate : 0f;
-        yield return new WaitForSeconds(lastAR + 1f);
+        float lastEnd = 0f;
+        foreach (var h in queue)
+            lastEnd = Mathf.Max(lastEnd, EndTime(h));
+
+        // pockat, az se vyhodnoti i posledni nota, pak jeste vterinu
+        double konecDsp = StartDspTime + lastEnd + 1.0;
+        while (AudioSettings.dspTime < konecDsp)
+            yield return null;
         AcuracyCalculation();
         Vyhodnoceni.gameObject.SetActive(true);
         AuSource.Stop();
@@ -129,6 +145,19 @@ public class SmithingManager : MonoBehaviour
         rect.pivot = new Vector2(0.5f, 0.5f);
 
         rect.anchoredPosition = hit.position;
+    }
+
+    private void SpawnSlider(Song.HitObjectData hit)
+    {
+        Slider newSlider = Instantiate(SliderPrefab, SpawnArea);
+
+        RectTransform rect = newSlider.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = hit.position;
+
+        newSlider.Init(hit.ApproachRate, StartDspTime + hit.timeInSong, hit.sliderDuration, hit.sliderPoints, SongInUse.bpm);
     }
 
     public void ScoreAdd(int Score)
