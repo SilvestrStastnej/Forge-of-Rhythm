@@ -150,11 +150,11 @@ the audio clock (`AudioSettings.dspTime`), so judging stays in sync with the mus
 
 | Click distance from the beat | Judgement | Points |
 |---|---|---|
-| Within 0.10 s, early or late | Primo (perfect) | 100 |
-| Within 0.20 s, early or late | Mid | 50 |
-| 0.20 – 0.35 s early | Brzo (early) | 25 |
-| More than 0.35 s early | Ignored: the click does nothing, the note stays | – |
-| More than 0.20 s late, or never clicked | Pozdě (late / miss) | 0 |
+| Within 0.30 s, early or late | Primo (perfect) | 100 |
+| Within 0.40 s, early or late | Mid | 50 |
+| 0.40 – 0.55 s early | Brzo (early) | 25 |
+| More than 0.55 s early | Ignored: the click does nothing, the note stays | – |
+| More than 0.40 s late, or never clicked | Pozdě (late / miss) | 0 |
 
 ### 5.3 Slider (Partial: code written, needs editor wiring and a play-test)
 
@@ -338,3 +338,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Slider scoring changed to time held: share of the slider held (early/late press and early release lose time), snapped to 100 / 50 / 25 / 0 at 90 % / 60 % / above 0 (5.3). |
 | 2026-12-18 | Slider head can be pressed any time during the approach (early time is subtracted); holding on the ball catches it without a new click; length comes from `sliderDuration` (5.3). |
 | 2026-12-18 | Slider catch radius = half the body width, keep radius 2.4× (as osu!'s follow circle), after play-test showed the ball was too small to follow (5.3). |
+| 2026-12-19 | Hit circle windows widened by 0.2 s: Primo ±0.30 s, Mid ±0.40 s, Brzo 0.40–0.55 s early (5.2). |

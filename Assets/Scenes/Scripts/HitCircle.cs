@@ -8,9 +8,9 @@ using UnityEngine.UIElements;
 public class HitCircle : MonoBehaviour
 {
     // okna hodnoceni v sekundach od dobyti noty (GDD 5.2)
-    private const double PrimoOkno = 0.10;
-    private const double MidOkno = 0.20;
-    private const double BrzoOkno = 0.35; // drivejsi klik se ignoruje
+    private const double PrimoOkno = 0.30;
+    private const double MidOkno = 0.40;
+    private const double BrzoOkno = 0.55; // drivejsi klik se ignoruje
 
     private float approachRate = 1f;
     private double hitDspTime; // kdy ma byt nota trefena, v AudioSettings.dspTime
