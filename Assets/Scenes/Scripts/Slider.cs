@@ -22,6 +22,12 @@ public class Slider : MonoBehaviour
     [SerializeField] private GameObject Pozde;
     [SerializeField] private GameObject Button;
 
+    [Header("Vzhled drahy")]
+    [SerializeField] private float sirkaDrahy = 20f;      // ctvrtina puvodnich 80
+    [SerializeField] private float velikostBodu = 30f;    // ctverecky na bodech drahy
+    [SerializeField] private Sprite spriteBodu;           // prazdne = bily ctverec, textura pozdeji
+    [SerializeField] private float polomerChytani = 40f;  // chytit kulicku, nezavisle na sirce drahy
+
     private SmithingManager smithingMan;
     private RectTransform rootRect;
     private Camera canvasCam;
@@ -102,8 +108,26 @@ public class Slider : MonoBehaviour
             seg.anchorMax = new Vector2(0.5f, 0.5f);
             seg.pivot = new Vector2(0.5f, 0.5f);
             seg.anchoredPosition = (a + b) * 0.5f;
-            seg.sizeDelta = new Vector2(smer.magnitude + seg.sizeDelta.y, seg.sizeDelta.y); // presah = kulate spoje
+            seg.sizeDelta = new Vector2(smer.magnitude + sirkaDrahy, sirkaDrahy); // presah = spoje bez der
             seg.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(smer.y, smer.x) * Mathf.Rad2Deg);
+        }
+
+        // ctverecky na kazdem bodu drahy (bez hlavy, ta ma vlastni kruh)
+        for (int i = 1; i < draha.Count; i++)
+        {
+            var bod = new GameObject($"Bod {i}", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            RectTransform r = bod.GetComponent<RectTransform>();
+            r.SetParent(bodyParent, false);
+            r.anchorMin = new Vector2(0.5f, 0.5f);
+            r.anchorMax = new Vector2(0.5f, 0.5f);
+            r.pivot = new Vector2(0.5f, 0.5f);
+            r.anchoredPosition = draha[i];
+            r.sizeDelta = new Vector2(velikostBodu, velikostBodu);
+
+            var img = bod.GetComponent<UnityEngine.UI.Image>();
+            img.sprite = spriteBodu;   // null = bily ctverec
+            img.color = Color.white;
+            img.raycastTarget = false;
         }
     }
 
@@ -201,14 +225,13 @@ public class Slider : MonoBehaviour
     }
 
     // polomer pro chytani v souradnicich slideru: vetsi z tlacitka (Middle je zmenseny)
-    // a pul sirky drahy, aby se dalo chytit vsude, kde je draha videt
+    // a polomerChytani (draha je tenka, chytani zustava stejne)
     private float PolomerKulicky()
     {
         RectTransform b = Button.GetComponent<RectTransform>();
         float meritko = rootRect.lossyScale.x != 0f ? b.lossyScale.x / rootRect.lossyScale.x : 1f;
         float tlacitko = b.rect.width * 0.5f * meritko;
-        float draha = segmentPrefab.sizeDelta.y * 0.5f * bodyParent.localScale.y;
-        return Mathf.Max(tlacitko, draha);
+        return Mathf.Max(tlacitko, polomerChytani);
     }
 
     private float VzdalenostMysi(Mouse mys)
