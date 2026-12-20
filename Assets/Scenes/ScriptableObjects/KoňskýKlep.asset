@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0435f41356aec543afdff6930caf067, type: 3}
   m_Name: "Ko\u0148sk\xFDKlep"
   m_EditorClassIdentifier: Assembly-CSharp::Song
-  acuracy: 100
-  score: 400
   songTitle: "Ko\u0148sk\xFDKlep"
   songId: K0
   audioClip: {fileID: 8300000, guid: 0328188427b94c240ac0fff15dfa86df, type: 3}
@@ -21,18 +19,14 @@ MonoBehaviour:
   offset: 0
   playfieldSize: {x: 1600, y: 900}
   hitObjects:
-  - type: 0
+  - type: 1
     timeInSong: 0.8333333
     ApproachRate: 2
     position: {x: -381, y: -4}
-    sliderPoints: []
-    sliderDuration: 0
-  - type: 0
-    timeInSong: 1.65
-    ApproachRate: 1
-    position: {x: -63, y: 122}
-    sliderPoints: []
-    sliderDuration: 0
+    sliderPoints:
+    - {x: 178, y: -32}
+    - {x: 311, y: 4}
+    sliderDuration: 1
   - type: 0
     timeInSong: 2.3166666
     ApproachRate: 1
@@ -70,21 +64,15 @@ MonoBehaviour:
     sliderPoints: []
     sliderDuration: 0
   - type: 0
-    timeInSong: 8.583333
-    ApproachRate: 4
-    position: {x: -239, y: 13}
-    sliderPoints: []
-    sliderDuration: 0
-  - type: 0
     timeInSong: 9.433333
     ApproachRate: 1
-    position: {x: 21, y: 79}
+    position: {x: -241, y: -8}
     sliderPoints: []
     sliderDuration: 0
   - type: 0
     timeInSong: 9.983334
     ApproachRate: 1
-    position: {x: 21, y: -28}
+    position: {x: 57, y: -19}
     sliderPoints: []
     sliderDuration: 0
   - type: 0
@@ -109,5 +97,95 @@ MonoBehaviour:
     timeInSong: 12.133333
     ApproachRate: 1
     position: {x: 126, y: 76}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 14.9
+    ApproachRate: 1
+    position: {x: 507, y: -135}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 15.383333
+    ApproachRate: 1
+    position: {x: 392, y: -139}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 15.783334
+    ApproachRate: 1
+    position: {x: 274, y: -136}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 16.183332
+    ApproachRate: 1
+    position: {x: 148, y: -133}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 16.583334
+    ApproachRate: 1
+    position: {x: 52, y: -135}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 16.983334
+    ApproachRate: 0.6
+    position: {x: -56, y: -85}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 17.383333
+    ApproachRate: 0.6
+    position: {x: 31, y: -8}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 17.783333
+    ApproachRate: 0.6
+    position: {x: -61, y: 83}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 19.666666
+    ApproachRate: 0.4
+    position: {x: -410, y: -37}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 20.066668
+    ApproachRate: 0.6
+    position: {x: -317, y: -138}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 20.466667
+    ApproachRate: 0.6
+    position: {x: -212, y: -28}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 20.883333
+    ApproachRate: 0.6
+    position: {x: -128, y: 85}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 21.283333
+    ApproachRate: 0.6
+    position: {x: 38, y: -42}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 21.683332
+    ApproachRate: 0.6
+    position: {x: 320, y: -163}
+    sliderPoints: []
+    sliderDuration: 0
+  - type: 0
+    timeInSong: 22.083334
+    ApproachRate: 0.6
+    position: {x: 515, y: -13}
     sliderPoints: []
     sliderDuration: 0

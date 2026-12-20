@@ -828,6 +828,10 @@ MonoBehaviour:
   Primo: {fileID: 7728670660812522606}
   Pozde: {fileID: 2755410127445332755}
   Button: {fileID: 6326320936014293204}
+  sirkaDrahy: 20
+  velikostBodu: 30
+  spriteBodu: {fileID: 21300000, guid: 7ba4bba0c9a6462abf18214727eda547, type: 3}
+  polomerChytani: 40
 --- !u!1 &7728670660812522606
 GameObject:
   m_ObjectHideFlags: 0

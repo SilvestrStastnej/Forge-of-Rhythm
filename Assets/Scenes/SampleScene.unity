@@ -1010,6 +1010,7 @@ MonoBehaviour:
   cam1: {fileID: 330585545}
   cam2: {fileID: 1428092501}
   HCprefab: {fileID: 8539685088004694872, guid: f95e877a8d3c89f418b40bd5c2e2cefb, type: 3}
+  SliderPrefab: {fileID: 585313997360000720, guid: ac54ede7a8561e349838a20f9cf62f79, type: 3}
   SongInUse: {fileID: 0}
   AuSource: {fileID: 296363526}
   SpawnArea: {fileID: 701277166}
