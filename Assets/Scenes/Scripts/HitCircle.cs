@@ -33,6 +33,11 @@ public class HitCircle : MonoBehaviour
     {
         smithingMan = FindAnyObjectByType<SmithingManager>();
 
+        // Approach kruh kreslit nad kruhem (posledni sourozenec). Pod kruhem Out
+        // zmizel presne v dobe dobyti, takze hrac klikal az na jeho zmizeni,
+        // tedy pozde (Mid). Nad kruhem je videt, jak dosedne na okraj.
+        ApproachCircle.transform.SetAsLastSibling();
+
         // Hodnotit pri stisku, ne pri pusteni: Button.onClick se vola az po
         // pusteni mysi, takze klik presne do rytmu vychazel pozde (Mid)
         // a klik o kousek drive jako Primo.
