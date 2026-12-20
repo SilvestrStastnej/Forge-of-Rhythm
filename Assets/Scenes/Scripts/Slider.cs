@@ -16,6 +16,8 @@ public class Slider : MonoBehaviour
     [SerializeField] private RectTransform Cube;        // hlava, behem slideru je to kulicka
     [SerializeField] private RectTransform bodyParent;  // sem se skladaji segmenty drahy
     [SerializeField] private RectTransform segmentPrefab;
+    [SerializeField] private Sprite podbodSprite;          // textura podbodu (SliderPodbod), kresli se na kazdy bod drahy
+    [SerializeField] private float velikostPodbodu = 1f;   // velikost podbodu jako nasobek sirky drahy (1 = zakryje spoje)
     [SerializeField] private GameObject Brzo;
     [SerializeField] private GameObject Mid;
     [SerializeField] private GameObject Primo;
@@ -102,8 +104,31 @@ public class Slider : MonoBehaviour
             seg.anchorMax = new Vector2(0.5f, 0.5f);
             seg.pivot = new Vector2(0.5f, 0.5f);
             seg.anchoredPosition = (a + b) * 0.5f;
-            seg.sizeDelta = new Vector2(smer.magnitude + seg.sizeDelta.y, seg.sizeDelta.y); // presah = kulate spoje
+            // s podbody konci segment presne v bodech (spoje zakryje podbod), bez nich presah pres spoj
+            float presah = podbodSprite != null ? 0f : seg.sizeDelta.y;
+            seg.sizeDelta = new Vector2(smer.magnitude + presah, seg.sizeDelta.y);
             seg.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(smer.y, smer.x) * Mathf.Rad2Deg);
+        }
+
+        // podbody: maly hit point na kazdem bodu drahy, nad segmenty (hlava je jeste nad nimi)
+        if (podbodSprite == null || draha.Count < 2)
+            return;
+
+        float velikost = segmentPrefab.sizeDelta.y * velikostPodbodu;
+        for (int i = 0; i < draha.Count; i++)
+        {
+            GameObject podbod = new GameObject("Podbod", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            RectTransform rt = podbod.GetComponent<RectTransform>();
+            rt.SetParent(bodyParent, false);
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = draha[i];
+            rt.sizeDelta = new Vector2(velikost, velikost);
+
+            UnityEngine.UI.Image obr = podbod.GetComponent<UnityEngine.UI.Image>();
+            obr.sprite = podbodSprite;
+            obr.raycastTarget = false;
         }
     }
 

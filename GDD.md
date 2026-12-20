@@ -191,6 +191,12 @@ slider is a `HitNoteClip` with type Slider: its `sliderDuration` field is the sl
 length (the clip on the Timeline resizes to match),
 and the slider points are offsets from the head, draggable in the Scene view.
 
+Look: the path segments have a dark orange middle and a light orange outline
+(`SliderSegment` sprite, 9-sliced). Every slider point, including the head's start,
+shows a **subpoint**: a square in the same style as the hit circle
+(`SliderPodbod` sprite), as wide as the path, drawn over the segments so it covers
+the joints. The ball (head) is drawn over the subpoints.
+
 ### 5.4 Scoring and accuracy (Partial)
 
 - Score is the sum of note points.
@@ -338,3 +344,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Slider scoring changed to time held: share of the slider held (early/late press and early release lose time), snapped to 100 / 50 / 25 / 0 at 90 % / 60 % / above 0 (5.3). |
 | 2026-12-18 | Slider head can be pressed any time during the approach (early time is subtracted); holding on the ball catches it without a new click; length comes from `sliderDuration` (5.3). |
 | 2026-12-18 | Slider catch radius = half the body width, keep radius 2.4× (as osu!'s follow circle), after play-test showed the ball was too small to follow (5.3). |
+| 2026-12-20 | Slider look: segment texture (dark orange middle, light orange outline) and square subpoints on every slider point, in the hit circle's style (5.3). |
