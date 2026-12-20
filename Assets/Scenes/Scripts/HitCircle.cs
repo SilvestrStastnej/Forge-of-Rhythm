@@ -3,6 +3,8 @@ using System.Diagnostics.CodeAnalysis;
 using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UIElements;
 
 public class HitCircle : MonoBehaviour
@@ -30,6 +32,28 @@ public class HitCircle : MonoBehaviour
     private void Awake()
     {
         smithingMan = FindAnyObjectByType<SmithingManager>();
+
+        // Hodnotit pri stisku, ne pri pusteni: Button.onClick se vola az po
+        // pusteni mysi, takze klik presne do rytmu vychazel pozde (Mid)
+        // a klik o kousek drive jako Primo.
+        var tlacitko = button.GetComponent<UnityEngine.UI.Button>();
+        if (tlacitko != null)
+        {
+            for (int i = 0; i < tlacitko.onClick.GetPersistentEventCount(); i++)
+                tlacitko.onClick.SetPersistentListenerState(i, UnityEventCallState.Off);
+            tlacitko.onClick.RemoveAllListeners();
+        }
+
+        var trigger = button.GetComponent<EventTrigger>();
+        if (trigger == null)
+            trigger = button.AddComponent<EventTrigger>();
+        var stisk = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
+        stisk.callback.AddListener(data =>
+        {
+            if (((PointerEventData)data).button == PointerEventData.InputButton.Left)
+                Naklik();
+        });
+        trigger.triggers.Add(stisk);
     }
 
     public void Init(float rate, double hitDsp)
