@@ -16,13 +16,19 @@ public class Slider : MonoBehaviour
     [SerializeField] private RectTransform Cube;        // hlava, behem slideru je to kulicka
     [SerializeField] private RectTransform bodyParent;  // sem se skladaji segmenty drahy
     [SerializeField] private RectTransform segmentPrefab;
-    [SerializeField] private Sprite podbodSprite;          // textura podbodu (SliderPodbod), kresli se na kazdy bod drahy
-    [SerializeField] private float velikostPodbodu = 1f;   // velikost podbodu jako nasobek sirky drahy (1 = zakryje spoje)
     [SerializeField] private GameObject Brzo;
     [SerializeField] private GameObject Mid;
     [SerializeField] private GameObject Primo;
     [SerializeField] private GameObject Pozde;
     [SerializeField] private GameObject Button;
+
+    [Header("Vzhled drahy")]
+    [SerializeField] private float sirkaDrahy = 20f;      // ctvrtina puvodnich 80
+    [SerializeField] private float velikostBodu = 30f;    // ctverecky na bodech drahy
+    [SerializeField] private Sprite spriteBodu;           // prazdne = bily ctverec, textura pozdeji
+    [SerializeField] private float polomerChytani = 40f;  // chytit kulicku, nezavisle na sirce drahy
+
+    private RectTransform kruhChytani; // viditelny polomer chytani kolem kulicky (textura ApproachCircle)
 
     private SmithingManager smithingMan;
     private RectTransform rootRect;
@@ -87,6 +93,7 @@ public class Slider : MonoBehaviour
         StavDrahy();
         Cube.anchoredPosition = Vector2.zero;
         Cube.SetAsLastSibling(); // kulicka nad drahou
+        VytvorKruhChytani();
     }
 
     private void StavDrahy()
@@ -104,32 +111,52 @@ public class Slider : MonoBehaviour
             seg.anchorMax = new Vector2(0.5f, 0.5f);
             seg.pivot = new Vector2(0.5f, 0.5f);
             seg.anchoredPosition = (a + b) * 0.5f;
-            // s podbody konci segment presne v bodech (spoje zakryje podbod), bez nich presah pres spoj
-            float presah = podbodSprite != null ? 0f : seg.sizeDelta.y;
-            seg.sizeDelta = new Vector2(smer.magnitude + presah, seg.sizeDelta.y);
+            seg.sizeDelta = new Vector2(smer.magnitude + sirkaDrahy, sirkaDrahy); // presah = spoje bez der
             seg.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(smer.y, smer.x) * Mathf.Rad2Deg);
         }
 
-        // podbody: maly hit point na kazdem bodu drahy, nad segmenty (hlava je jeste nad nimi)
-        if (podbodSprite == null || draha.Count < 2)
-            return;
-
-        float velikost = segmentPrefab.sizeDelta.y * velikostPodbodu;
-        for (int i = 0; i < draha.Count; i++)
+        // ctverecky na kazdem bodu drahy (bez hlavy, ta ma vlastni kruh)
+        for (int i = 1; i < draha.Count; i++)
         {
-            GameObject podbod = new GameObject("Podbod", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            RectTransform rt = podbod.GetComponent<RectTransform>();
-            rt.SetParent(bodyParent, false);
-            rt.anchorMin = new Vector2(0.5f, 0.5f);
-            rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = draha[i];
-            rt.sizeDelta = new Vector2(velikost, velikost);
+            var bod = new GameObject($"Bod {i}", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            RectTransform r = bod.GetComponent<RectTransform>();
+            r.SetParent(bodyParent, false);
+            r.anchorMin = new Vector2(0.5f, 0.5f);
+            r.anchorMax = new Vector2(0.5f, 0.5f);
+            r.pivot = new Vector2(0.5f, 0.5f);
+            r.anchoredPosition = draha[i];
+            r.sizeDelta = new Vector2(velikostBodu, velikostBodu);
 
-            UnityEngine.UI.Image obr = podbod.GetComponent<UnityEngine.UI.Image>();
-            obr.sprite = podbodSprite;
-            obr.raycastTarget = false;
+            var img = bod.GetComponent<UnityEngine.UI.Image>();
+            img.sprite = spriteBodu;   // null = bily ctverec
+            img.color = Color.white;
+            img.raycastTarget = false;
         }
+    }
+
+    // kruh kolem kulicky: ukazuje, kde se kulicka chyti (1x) a kde se udrzi (2.4x pri drzeni)
+    private void VytvorKruhChytani()
+    {
+        var go = new GameObject("KruhChytani", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        kruhChytani = go.GetComponent<RectTransform>();
+        kruhChytani.SetParent(rootRect, false);
+        kruhChytani.anchorMin = new Vector2(0.5f, 0.5f);
+        kruhChytani.anchorMax = new Vector2(0.5f, 0.5f);
+        kruhChytani.pivot = new Vector2(0.5f, 0.5f);
+        kruhChytani.SetAsLastSibling();
+
+        var img = go.GetComponent<UnityEngine.UI.Image>();
+        var zdroj = ApproachCircle.GetComponent<UnityEngine.UI.Image>();
+        if (zdroj != null)
+        {
+            img.sprite = zdroj.sprite;
+            img.color = zdroj.color;
+        }
+        img.raycastTarget = false;
+
+        float d = PolomerKulicky() * 2f;
+        kruhChytani.sizeDelta = new Vector2(d, d);
+        go.SetActive(false); // ukaze se az od doby slideru
     }
 
     private Vector2 PoziceNaDraze(float podil)
@@ -209,6 +236,17 @@ public class Slider : MonoBehaviour
                 drzi = vzdalenost <= polomer;
         }
 
+        // viditelny polomer chytani jede s kulickou, pri drzeni se zvetsi
+        if (kruhChytani != null && ted >= hitDspTime)
+        {
+            if (!kruhChytani.gameObject.activeSelf)
+                kruhChytani.gameObject.SetActive(true);
+            kruhChytani.anchoredPosition = Cube.anchoredPosition;
+            float cil = polomer * 2f * (drzi ? FollowNasobek : 1f);
+            float d = Mathf.Lerp(kruhChytani.sizeDelta.x, cil, 1f - Mathf.Exp(-20f * Time.deltaTime));
+            kruhChytani.sizeDelta = new Vector2(d, d);
+        }
+
         // pricist cas drzeni, jen mezi dobou a koncem slideru
         double od = System.Math.Max(minulyCas, hitDspTime);
         double doCasu = System.Math.Min(ted, endDspTime);
@@ -226,14 +264,13 @@ public class Slider : MonoBehaviour
     }
 
     // polomer pro chytani v souradnicich slideru: vetsi z tlacitka (Middle je zmenseny)
-    // a pul sirky drahy, aby se dalo chytit vsude, kde je draha videt
+    // a polomerChytani (draha je tenka, chytani zustava stejne)
     private float PolomerKulicky()
     {
         RectTransform b = Button.GetComponent<RectTransform>();
         float meritko = rootRect.lossyScale.x != 0f ? b.lossyScale.x / rootRect.lossyScale.x : 1f;
         float tlacitko = b.rect.width * 0.5f * meritko;
-        float draha = segmentPrefab.sizeDelta.y * 0.5f * bodyParent.localScale.y;
-        return Mathf.Max(tlacitko, draha);
+        return Mathf.Max(tlacitko, polomerChytani);
     }
 
     private float VzdalenostMysi(Mouse mys)
@@ -288,6 +325,8 @@ public class Slider : MonoBehaviour
         ApproachCircle.SetActive(false);
         Cube.gameObject.SetActive(false);
         bodyParent.gameObject.SetActive(false);
+        if (kruhChytani != null)
+            kruhChytani.gameObject.SetActive(false);
 
         Destroy(gameObject, 0.4f);
     }

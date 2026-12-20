@@ -129,12 +129,12 @@ public static class BeatmapBakerTools
             }
 
             if (isSlider)
-                DrawSlider(n, area, center, radius);
+                DrawSlider(n, area, center, radius, i);
         }
     }
 
     // draha slideru: body jsou posun od hlavy, v souradnicich SpawnArea
-    private static void DrawSlider(HitNoteClip n, RectTransform area, Vector2 center, float radius)
+    private static void DrawSlider(HitNoteClip n, RectTransform area, Vector2 center, float radius, int index)
     {
         var world = new List<Vector3> { area.TransformPoint((Vector3)(center + n.position)) };
         foreach (var p in n.sliderPoints)
@@ -147,7 +147,8 @@ public static class BeatmapBakerTools
         {
             Handles.color = new Color(1f, 0.6f, 0f, 1f);
             EditorGUI.BeginChangeCheck();
-            Vector3 moved = Handles.FreeMoveHandle(world[k + 1], radius * 0.4f, Vector3.zero, Handles.CircleHandleCap);
+            Vector3 moved = Handles.FreeMoveHandle(world[k + 1], radius * 0.4f, Vector3.zero, Handles.RectangleHandleCap);
+            Handles.Label(world[k + 1], $"{index}.{k + 1}", EditorStyles.boldLabel);
             if (EditorGUI.EndChangeCheck())
             {
                 Undo.RecordObject(n, "Posun bodu slideru");

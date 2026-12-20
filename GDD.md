@@ -172,8 +172,10 @@ A slider is scored by how long the player held the ball, like timing in osu!:
   minus how early the head was pressed) ÷ the slider's length. A late press loses
   the time before it and releasing early loses the time after it.
 - Holding the ball works like in osu!: hold the mouse button with the cursor on the
-  ball to catch it (within half the slider body's width), and stay within 2.4× that
-  to keep it (osu!'s follow circle).
+  ball to catch it (within 40 units of its centre), and stay within 2.4× that
+  to keep it (osu!'s follow circle). From the beat to the end, a ring with the approach
+  circle's texture shows this radius around the ball: catch size when not held, growing
+  to keep size while held.
   No new click is needed, so a player who let go or missed the head can catch the
   ball again by holding on it.
 
@@ -186,16 +188,11 @@ A slider is scored by how long the player held the ball, like timing in osu!:
 
 Example: a 1 s slider pressed 0.15 s late and held to the end is 85 % held, so Mid (50).
 
-The path is a line of straight segments through the slider points. In the Timeline a
+The path is a thin line (20 units wide) of straight segments through the slider
+points. Each slider point after the head shows a white square (a texture comes later). In the Timeline a
 slider is a `HitNoteClip` with type Slider: its `sliderDuration` field is the slider's
 length (the clip on the Timeline resizes to match),
 and the slider points are offsets from the head, draggable in the Scene view.
-
-Look: the path segments have a dark orange middle and a light orange outline
-(`SliderSegment` sprite, 9-sliced). Every slider point, including the head's start,
-shows a **subpoint**: a square in the same style as the hit circle
-(`SliderPodbod` sprite), as wide as the path, drawn over the segments so it covers
-the joints. The ball (head) is drawn over the subpoints.
 
 ### 5.4 Scoring and accuracy (Partial)
 
@@ -344,4 +341,5 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Slider scoring changed to time held: share of the slider held (early/late press and early release lose time), snapped to 100 / 50 / 25 / 0 at 90 % / 60 % / above 0 (5.3). |
 | 2026-12-18 | Slider head can be pressed any time during the approach (early time is subtracted); holding on the ball catches it without a new click; length comes from `sliderDuration` (5.3). |
 | 2026-12-18 | Slider catch radius = half the body width, keep radius 2.4× (as osu!'s follow circle), after play-test showed the ball was too small to follow (5.3). |
-| 2026-12-20 | Slider look: segment texture (dark orange middle, light orange outline) and square subpoints on every slider point, in the hit circle's style (5.3). |
+| 2026-12-20 | Slider path a quarter as wide (20 units), white squares on its points, catch radius fixed at 40 units (5.3). |
+| 2026-12-20 | Slider catch radius shown as a ring (approach circle texture) that grows while the ball is held (5.3). |
