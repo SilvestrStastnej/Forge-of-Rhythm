@@ -173,7 +173,9 @@ A slider is scored by how long the player held the ball, like timing in osu!:
   the time before it and releasing early loses the time after it.
 - Holding the ball works like in osu!: hold the mouse button with the cursor on the
   ball to catch it (within 40 units of its centre), and stay within 2.4× that
-  to keep it (osu!'s follow circle).
+  to keep it (osu!'s follow circle). From the beat to the end, a ring with the approach
+  circle's texture shows this radius around the ball: catch size when not held, growing
+  to keep size while held.
   No new click is needed, so a player who let go or missed the head can catch the
   ball again by holding on it.
 
@@ -340,3 +342,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Slider head can be pressed any time during the approach (early time is subtracted); holding on the ball catches it without a new click; length comes from `sliderDuration` (5.3). |
 | 2026-12-18 | Slider catch radius = half the body width, keep radius 2.4× (as osu!'s follow circle), after play-test showed the ball was too small to follow (5.3). |
 | 2026-12-20 | Slider path a quarter as wide (20 units), white squares on its points, catch radius fixed at 40 units (5.3). |
+| 2026-12-20 | Slider catch radius shown as a ring (approach circle texture) that grows while the ball is held (5.3). |

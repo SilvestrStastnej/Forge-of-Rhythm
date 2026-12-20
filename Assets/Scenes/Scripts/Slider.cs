@@ -28,6 +28,8 @@ public class Slider : MonoBehaviour
     [SerializeField] private Sprite spriteBodu;           // prazdne = bily ctverec, textura pozdeji
     [SerializeField] private float polomerChytani = 40f;  // chytit kulicku, nezavisle na sirce drahy
 
+    private RectTransform kruhChytani; // viditelny polomer chytani kolem kulicky (textura ApproachCircle)
+
     private SmithingManager smithingMan;
     private RectTransform rootRect;
     private Camera canvasCam;
@@ -91,6 +93,7 @@ public class Slider : MonoBehaviour
         StavDrahy();
         Cube.anchoredPosition = Vector2.zero;
         Cube.SetAsLastSibling(); // kulicka nad drahou
+        VytvorKruhChytani();
     }
 
     private void StavDrahy()
@@ -129,6 +132,31 @@ public class Slider : MonoBehaviour
             img.color = Color.white;
             img.raycastTarget = false;
         }
+    }
+
+    // kruh kolem kulicky: ukazuje, kde se kulicka chyti (1x) a kde se udrzi (2.4x pri drzeni)
+    private void VytvorKruhChytani()
+    {
+        var go = new GameObject("KruhChytani", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        kruhChytani = go.GetComponent<RectTransform>();
+        kruhChytani.SetParent(rootRect, false);
+        kruhChytani.anchorMin = new Vector2(0.5f, 0.5f);
+        kruhChytani.anchorMax = new Vector2(0.5f, 0.5f);
+        kruhChytani.pivot = new Vector2(0.5f, 0.5f);
+        kruhChytani.SetAsLastSibling();
+
+        var img = go.GetComponent<UnityEngine.UI.Image>();
+        var zdroj = ApproachCircle.GetComponent<UnityEngine.UI.Image>();
+        if (zdroj != null)
+        {
+            img.sprite = zdroj.sprite;
+            img.color = zdroj.color;
+        }
+        img.raycastTarget = false;
+
+        float d = PolomerKulicky() * 2f;
+        kruhChytani.sizeDelta = new Vector2(d, d);
+        go.SetActive(false); // ukaze se az od doby slideru
     }
 
     private Vector2 PoziceNaDraze(float podil)
@@ -206,6 +234,17 @@ public class Slider : MonoBehaviour
                 drzi = vzdalenost <= polomer * FollowNasobek;
             else
                 drzi = vzdalenost <= polomer;
+        }
+
+        // viditelny polomer chytani jede s kulickou, pri drzeni se zvetsi
+        if (kruhChytani != null && ted >= hitDspTime)
+        {
+            if (!kruhChytani.gameObject.activeSelf)
+                kruhChytani.gameObject.SetActive(true);
+            kruhChytani.anchoredPosition = Cube.anchoredPosition;
+            float cil = polomer * 2f * (drzi ? FollowNasobek : 1f);
+            float d = Mathf.Lerp(kruhChytani.sizeDelta.x, cil, 1f - Mathf.Exp(-20f * Time.deltaTime));
+            kruhChytani.sizeDelta = new Vector2(d, d);
         }
 
         // pricist cas drzeni, jen mezi dobou a koncem slideru
@@ -286,6 +325,8 @@ public class Slider : MonoBehaviour
         ApproachCircle.SetActive(false);
         Cube.gameObject.SetActive(false);
         bodyParent.gameObject.SetActive(false);
+        if (kruhChytani != null)
+            kruhChytani.gameObject.SetActive(false);
 
         Destroy(gameObject, 0.4f);
     }
