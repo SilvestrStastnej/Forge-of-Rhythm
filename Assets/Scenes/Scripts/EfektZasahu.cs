@@ -4,11 +4,11 @@ using UnityEngine.UI;
 
 // Efekt po zasahu noty: cislo s body, jiskry, zvuk a male zatreseni kamery.
 // Cim lepsi zasah, tim vic jisker. Vytvari se cely v kodu, v editoru neni co zapojovat.
-// Jiskry se kresli primo do canvasu, protoze Particle System by byl schovany za nim.
-[RequireComponent(typeof(CanvasRenderer))]
-public class EfektZasahu : MaskableGraphic
+// Jiskry jsou obycejne UI obrazky v canvasu, stejne jako cislo. Particle System by byl
+// schovany za canvasem.
+public class EfektZasahu : MonoBehaviour
 {
-    private const float DobaCisla = 0.45f;      // jak dlouho je videt cislo
+    private const float DobaCisla = 0.55f;      // jak dlouho je videt cislo
     private const float VelikostCisla = 150f;   // obrazek ma okraj, cislo je mensi nez hit circle
     private const float DobaTreseni = 0.12f;
     private const float SilaTreseni = 0.012f;   // v metrech
@@ -17,6 +17,7 @@ public class EfektZasahu : MaskableGraphic
 
     private struct Jiskra
     {
+        public Image obrazek;
         public Vector2 pozice;
         public Vector2 rychlost;
         public float zivot;
@@ -26,6 +27,7 @@ public class EfektZasahu : MaskableGraphic
 
     private static readonly Dictionary<int, Sprite> cisla = new Dictionary<int, Sprite>();
     private static readonly Dictionary<int, AudioClip> zvuky = new Dictionary<int, AudioClip>();
+    private static Sprite spriteJiskry;
     private static AudioSource zdrojZvuku;
 
     private Jiskra[] jiskry = new Jiskra[0];
@@ -43,9 +45,11 @@ public class EfektZasahu : MaskableGraphic
         obj.transform.SetAsFirstSibling();
 
         var efekt = obj.AddComponent<EfektZasahu>();
-        efekt.raycastTarget = false;
         efekt.Spust(body, kamera);
         PrehrajZvuk(body);
+
+        // ladici vypis: podle nej je videt, ze efekt opravdu bezi
+        Debug.Log($"EfektZasahu: {body} bodu, jisker {efekt.jiskry.Length}, cislo {(efekt.cislo != null ? "ano" : "CHYBI")}");
     }
 
     private void Spust(int body, Camera cam)
@@ -53,23 +57,23 @@ public class EfektZasahu : MaskableGraphic
         if (body == 100 && cam != null)
             kamera = cam.transform;
 
-        VytvorCislo(body);
-
         switch (body)
         {
             case 100:
-                VytvorJiskry(34, 450f, 1050f, 0.22f, 0.42f, 9f,
+                VytvorJiskry(34, 450f, 1050f, 0.30f, 0.52f, 12f,
                     new Color(1f, 0.97f, 0.80f), new Color(1f, 0.76f, 0.20f));
                 break;
             case 50:
-                VytvorJiskry(16, 300f, 700f, 0.18f, 0.32f, 8f,
+                VytvorJiskry(16, 300f, 700f, 0.24f, 0.40f, 10f,
                     new Color(1f, 0.72f, 0.32f), new Color(0.94f, 0.47f, 0.10f));
                 break;
             case 25:
-                VytvorJiskry(6, 200f, 420f, 0.15f, 0.25f, 7f,
+                VytvorJiskry(6, 200f, 420f, 0.20f, 0.30f, 8f,
                     new Color(0.92f, 0.42f, 0.27f), new Color(0.70f, 0.20f, 0.12f));
                 break;
         }
+
+        VytvorCislo(body); // az po jiskrach, aby bylo nad nimi
     }
 
     private void VytvorCislo(int body)
@@ -90,14 +94,25 @@ public class EfektZasahu : MaskableGraphic
     private void VytvorJiskry(int pocet, float rychlostMin, float rychlostMax,
         float zivotMin, float zivotMax, float sirka, Color svetla, Color tmava)
     {
+        if (spriteJiskry == null)
+            spriteJiskry = Resources.Load<Sprite>("Zasah/Jiskra"); // kdyz chybi, je jiskra obdelnik
+
         jiskry = new Jiskra[pocet];
         for (int i = 0; i < pocet; i++)
         {
             // rovnomerne dokola s malou odchylkou, aby nikde nezustala dira
             float uhel = (i + Random.Range(-0.4f, 0.4f)) / pocet * Mathf.PI * 2f;
             var smer = new Vector2(Mathf.Cos(uhel), Mathf.Sin(uhel));
+
+            var obj = new GameObject("Jiskra", typeof(RectTransform));
+            obj.transform.SetParent(transform, false);
+            var obrazek = obj.AddComponent<Image>();
+            obrazek.sprite = spriteJiskry;
+            obrazek.raycastTarget = false;
+
             jiskry[i] = new Jiskra
             {
+                obrazek = obrazek,
                 pozice = smer * 35f,
                 // trochu nahoru, jako kdyz odletuji od kovadliny
                 rychlost = smer * Random.Range(rychlostMin, rychlostMax) + Vector2.up * 120f,
@@ -105,6 +120,7 @@ public class EfektZasahu : MaskableGraphic
                 sirka = sirka * Random.Range(0.6f, 1f),
                 barva = Color.Lerp(svetla, tmava, Random.value)
             };
+            NakresliJiskru(jiskry[i]);
         }
     }
 
@@ -118,8 +134,8 @@ public class EfektZasahu : MaskableGraphic
             jiskry[i].rychlost *= Mathf.Exp(-Odpor * dt);
             jiskry[i].rychlost += Vector2.down * (Gravitace * dt);
             jiskry[i].pozice += jiskry[i].rychlost * dt;
+            NakresliJiskru(jiskry[i]);
         }
-        SetVerticesDirty();
 
         if (cislo != null)
         {
@@ -145,43 +161,26 @@ public class EfektZasahu : MaskableGraphic
         posunKamery = novy;
     }
 
-    protected override void OnDisable()
+    private void OnDisable()
     {
         PosunKameru(Vector3.zero);
-        base.OnDisable();
     }
 
-    protected override void OnPopulateMesh(VertexHelper vh)
+    private void NakresliJiskru(Jiskra j)
     {
-        vh.Clear();
+        float zbyva = Mathf.Clamp01(1f - cas / j.zivot);
 
-        foreach (Jiskra j in jiskry)
-        {
-            float zbyva = 1f - cas / j.zivot;
-            if (zbyva <= 0f)
-                continue;
+        // protahly obrazek ve smeru letu, zmensi se az tesne pred zhasnutim
+        float velikost = Mathf.Sqrt(zbyva);
+        float delka = Mathf.Clamp(j.rychlost.magnitude * 0.06f, 14f, 55f) * velikost;
+        RectTransform rect = j.obrazek.rectTransform;
+        rect.anchoredPosition = j.pozice;
+        rect.sizeDelta = new Vector2(delka, j.sirka * velikost);
+        rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(j.rychlost.y, j.rychlost.x) * Mathf.Rad2Deg);
 
-            // protahly kosoctverec ve smeru letu, zmensi se az tesne pred zhasnutim
-            float velikost = Mathf.Sqrt(zbyva);
-            Vector2 smer = j.rychlost.normalized;
-            Vector2 bok = new Vector2(-smer.y, smer.x) * (j.sirka * 0.5f * velikost);
-            float delka = Mathf.Clamp(j.rychlost.magnitude * 0.05f, 6f, 42f) * velikost;
-            Color barva = j.barva;
-            barva.a = Mathf.Clamp01(zbyva * 2.5f);
-            Ctyruhelnik(vh, j.pozice + smer * (j.sirka * velikost), j.pozice + bok,
-                j.pozice - smer * delka, j.pozice - bok, barva);
-        }
-    }
-
-    private static void Ctyruhelnik(VertexHelper vh, Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color barva)
-    {
-        int i = vh.currentVertCount;
-        vh.AddVert(a, barva, Vector2.zero);
-        vh.AddVert(b, barva, Vector2.zero);
-        vh.AddVert(c, barva, Vector2.zero);
-        vh.AddVert(d, barva, Vector2.zero);
-        vh.AddTriangle(i, i + 1, i + 2);
-        vh.AddTriangle(i, i + 2, i + 3);
+        Color barva = j.barva;
+        barva.a = Mathf.Clamp01(zbyva * 2.5f);
+        j.obrazek.color = barva;
     }
 
     private static T Nacti<T>(Dictionary<int, T> pamet, string cesta, int kolikBodu) where T : Object
