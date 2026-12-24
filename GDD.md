@@ -194,6 +194,19 @@ slider is a `HitNoteClip` with type Slider: its `sliderDuration` field is the sl
 length (the clip on the Timeline resizes to match),
 and the slider points are offsets from the head, draggable in the Scene view.
 
+**Reverse arrows** (as in osu!): a slider can turn around. The `sliderRepeats` field of
+the `HitNoteClip` says how many times: 0 = there only, 1 = there and back, 2 = there,
+back and there again.
+
+- An arrow on a square in the hit circle style marks the end where the ball will turn
+  and points back along the path. It pulses on every beat of the song.
+- The arrow at the far end is visible from the moment the slider appears. The arrow at
+  the head shows once the ball has left it. An arrow disappears after the last turn at
+  its end.
+- `sliderDuration` is the length of the whole slider including the turns, split evenly
+  between the passes. Scoring does not change: the player keeps holding the ball through
+  the turn and the slider still counts as one note.
+
 ### 5.4 Scoring and accuracy (Partial)
 
 - Score is the sum of note points.
@@ -343,3 +356,4 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Slider catch radius = half the body width, keep radius 2.4× (as osu!'s follow circle), after play-test showed the ball was too small to follow (5.3). |
 | 2026-12-20 | Slider path a quarter as wide (20 units), white squares on its points, catch radius fixed at 40 units (5.3). |
 | 2026-12-20 | Slider catch radius shown as a ring (approach circle texture) that grows while the ball is held (5.3). |
+| 2026-12-24 | Sliders can turn around, marked by reverse arrows as in osu! (`sliderRepeats`) (5.3). |

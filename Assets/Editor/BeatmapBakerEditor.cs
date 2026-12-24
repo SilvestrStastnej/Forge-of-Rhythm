@@ -148,7 +148,10 @@ public static class BeatmapBakerTools
             Handles.color = new Color(1f, 0.6f, 0f, 1f);
             EditorGUI.BeginChangeCheck();
             Vector3 moved = Handles.FreeMoveHandle(world[k + 1], radius * 0.4f, Vector3.zero, Handles.RectangleHandleCap);
-            Handles.Label(world[k + 1], $"{index}.{k + 1}", EditorStyles.boldLabel);
+            // u posledniho bodu ukazat i pocet otocek
+            bool posledni = k == n.sliderPoints.Count - 1;
+            string otocky = posledni && n.sliderRepeats > 0 ? $" (otočky: {n.sliderRepeats})" : "";
+            Handles.Label(world[k + 1], $"{index}.{k + 1}{otocky}", EditorStyles.boldLabel);
             if (EditorGUI.EndChangeCheck())
             {
                 Undo.RecordObject(n, "Posun bodu slideru");
@@ -196,7 +199,8 @@ public static class BeatmapBakerTools
                 ApproachRate = e.note.approachRate,
                 position = e.note.position,
                 sliderPoints = isSlider ? new List<Vector2>(e.note.sliderPoints) : new List<Vector2>(),
-                sliderDuration = isSlider ? e.duration : 0f
+                sliderDuration = isSlider ? e.duration : 0f,
+                sliderRepeats = isSlider ? Mathf.Max(0, e.note.sliderRepeats) : 0
             });
         }
 

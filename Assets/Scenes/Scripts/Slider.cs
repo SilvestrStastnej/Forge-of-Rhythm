@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 // Pozdni stisk a predcasne pusteni ubiraji ten cas samy, brzky stisk se odecte
 // (stisk hlavy kdykoli behem priblizovani se pocita).
 // Podil 90 %+ = 100, 60 %+ = 50, nad 0 = 25, nic = 0.
+// Slider se muze otacet: na konci drahy je sipka a kulicka se vrati zpatky.
 public class Slider : MonoBehaviour
 {
     private const float FollowNasobek = 2.4f; // pri drzeni staci byt do 2.4x polomeru (jako follow circle v osu!)
@@ -28,6 +29,12 @@ public class Slider : MonoBehaviour
     [SerializeField] private Sprite spriteBodu;           // prazdne = bily ctverec, textura pozdeji
     [SerializeField] private float polomerChytani = 40f;  // chytit kulicku, nezavisle na sirce drahy
 
+    [Header("Sipka otoceni")]
+    [SerializeField] private Sprite spriteSipky;          // SliderSipka, miri doprava
+    [SerializeField] private float velikostSipky = 50f;   // ctverec pod sipkou, mensi nez hlava
+
+    private const float PulzSipky = 1.2f; // na dobu se sipka zvetsi a do dalsi doby se vrati na 1x
+
     private RectTransform kruhChytani; // viditelny polomer chytani kolem kulicky (textura ApproachCircle)
 
     private SmithingManager smithingMan;
@@ -43,6 +50,12 @@ public class Slider : MonoBehaviour
     private readonly List<Vector2> draha = new List<Vector2>();
     private readonly List<float> delkyDoBodu = new List<float>();
     private float celkovaDelka;
+
+    private int otocky;          // kolikrat se kulicka otoci (0 = jen tam)
+    private double prvniDobaDsp; // prvni doba skladby na DSP hodinach
+    private double delkaDoby;    // v sekundach
+    private RectTransform sipkaKonec;
+    private RectTransform sipkaHlava;
 
     private bool hlavaVyresena = false; // doba uz prisla, priblizovaci kruh je pryc
     private bool drziPredDobou = false;   // hrac stiskl hlavu pred dobou a porad drzi
@@ -66,12 +79,16 @@ public class Slider : MonoBehaviour
             kruhImg.raycastTarget = false;
     }
 
-    public void Init(float rate, double hitDsp, float sliderDuration, List<Vector2> body)
+    public void Init(float rate, double hitDsp, float sliderDuration, List<Vector2> body,
+        int pocetOtocek, double prvniDoba, float doba)
     {
         approachRate = Mathf.Max(rate, 0.01f);
         hitDspTime = hitDsp;
         duration = Mathf.Max(sliderDuration, 0.1f);
         endDspTime = hitDspTime + duration;
+        otocky = Mathf.Max(0, pocetOtocek);
+        prvniDobaDsp = prvniDoba;
+        delkaDoby = doba;
         angle = Quaternion.Euler(0, 0, 90f);
 
         Canvas canvas = GetComponentInParent<Canvas>();
@@ -97,6 +114,7 @@ public class Slider : MonoBehaviour
         minulyCas = AudioSettings.dspTime;
 
         StavDrahy();
+        VytvorSipky();
         Cube.anchoredPosition = Vector2.zero;
         Cube.SetAsLastSibling(); // kulicka nad drahou
         VytvorKruhChytani();
@@ -140,6 +158,88 @@ public class Slider : MonoBehaviour
         }
     }
 
+    // sipky na koncich drahy, kde se kulicka otoci; miri zpatky po draze
+    private void VytvorSipky()
+    {
+        if (otocky < 1 || celkovaDelka <= 0f)
+            return;
+
+        if (spriteSipky == null)
+        {
+            Debug.LogWarning("Slider: v prefabu chybí Sprite Sipky, otočka se nezobrazí.");
+            return;
+        }
+
+        // body na stejnem miste preskocit, jinak by sipka nemela smer
+        int posledni = draha.Count - 1;
+        int pred = posledni;
+        while (pred > 0 && delkyDoBodu[pred] >= celkovaDelka)
+            pred--;
+        int po = 0;
+        while (po < posledni && delkyDoBodu[po] <= 0f)
+            po++;
+
+        sipkaKonec = VytvorSipku("SipkaKonec", draha[posledni], draha[pred] - draha[posledni]);
+        if (otocky >= 2)
+            sipkaHlava = VytvorSipku("SipkaHlava", draha[0], draha[po] - draha[0]);
+    }
+
+    private RectTransform VytvorSipku(string jmeno, Vector2 pozice, Vector2 smer)
+    {
+        // ctverec zustava rovne jako ostatni body, otaci se jen sipka na nem
+        RectTransform podklad = VytvorObrazek(jmeno, bodyParent, spriteBodu);
+        podklad.anchoredPosition = pozice;
+        podklad.sizeDelta = new Vector2(velikostSipky, velikostSipky);
+
+        RectTransform sipka = VytvorObrazek("Sipka", podklad, spriteSipky);
+        sipka.sizeDelta = podklad.sizeDelta;
+        sipka.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(smer.y, smer.x) * Mathf.Rad2Deg);
+
+        podklad.gameObject.SetActive(false); // zapina AktualizujSipky
+        return podklad;
+    }
+
+    private static RectTransform VytvorObrazek(string jmeno, RectTransform rodic, Sprite sprite)
+    {
+        var go = new GameObject(jmeno, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        RectTransform r = go.GetComponent<RectTransform>();
+        r.SetParent(rodic, false);
+        r.anchorMin = new Vector2(0.5f, 0.5f);
+        r.anchorMax = new Vector2(0.5f, 0.5f);
+        r.pivot = new Vector2(0.5f, 0.5f);
+
+        var img = go.GetComponent<UnityEngine.UI.Image>();
+        img.sprite = sprite;
+        img.raycastTarget = false;
+        return r;
+    }
+
+    // sipka je videt, dokud na jejim konci zbyva otocka, a pulzuje na kazdou dobu
+    private void AktualizujSipky(double ted, float podil)
+    {
+        if (sipkaKonec == null)
+            return;
+
+        // liche otocky jsou na konci drahy, sude u hlavy
+        int hotovo = Mathf.Min((int)(podil * (otocky + 1)), otocky);
+        int zbyvaKonec = (otocky + 1) / 2 - (hotovo + 1) / 2;
+        int zbyvaHlava = otocky / 2 - hotovo / 2;
+
+        double doby = (ted - prvniDobaDsp) / delkaDoby;
+        float faze = (float)(doby - System.Math.Floor(doby));
+        Vector3 meritko = Vector3.one * Mathf.Lerp(PulzSipky, 1f, faze);
+
+        sipkaKonec.gameObject.SetActive(zbyvaKonec > 0);
+        sipkaKonec.localScale = meritko;
+
+        if (sipkaHlava != null)
+        {
+            // pred dobou je na hlave hit circle, sipka az kdyz kulicka odjede
+            sipkaHlava.gameObject.SetActive(ted >= hitDspTime && zbyvaHlava > 0);
+            sipkaHlava.localScale = meritko;
+        }
+    }
+
     // kruh kolem kulicky: ukazuje, kde se kulicka chyti (1x) a kde se udrzi (2.4x pri drzeni)
     private void VytvorKruhChytani()
     {
@@ -163,6 +263,15 @@ public class Slider : MonoBehaviour
         float d = PolomerKulicky() * 2f;
         kruhChytani.sizeDelta = new Vector2(d, d);
         go.SetActive(false); // ukaze se az od doby slideru
+    }
+
+    // podil casu slideru (0 az 1) na podil drahy: pri kazde otocce se smer obrati
+    private float PodilDrahy(float podil)
+    {
+        float useky = podil * (otocky + 1);
+        int usek = Mathf.Min((int)useky, otocky);
+        float t = useky - usek;
+        return usek % 2 == 0 ? t : 1f - t;
     }
 
     private Vector2 PoziceNaDraze(float podil)
@@ -199,8 +308,9 @@ public class Slider : MonoBehaviour
         }
 
         // kulicka jede po draze od doby do konce
-        float podil = (float)((ted - hitDspTime) / duration);
-        Cube.anchoredPosition = PoziceNaDraze(Mathf.Clamp01(podil));
+        float podil = Mathf.Clamp01((float)((ted - hitDspTime) / duration));
+        Cube.anchoredPosition = PoziceNaDraze(PodilDrahy(podil));
+        AktualizujSipky(ted, podil);
         Button.transform.rotation = Quaternion.identity;
 
         Mouse mys = Mouse.current;
