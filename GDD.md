@@ -143,7 +143,8 @@ empty list).
 
 An osu!-style circle with an approach ring that shrinks from 3× to 1× size (and
 rotates 90°) over the note's approach rate. The ring closes exactly on the beat.
-The player clicks the circle.
+The player clicks the circle. It is 100 units wide on the 600-unit-high canvas, about the
+size of a circle on an easier osu! map (circle size 3).
 
 A click is judged by how far it is from the note's beat (its hit time), measured on
 the audio clock (`AudioSettings.dspTime`), so judging stays in sync with the music.
@@ -172,7 +173,7 @@ A slider is scored by how long the player held the ball, like timing in osu!:
   minus how early the head was pressed) ÷ the slider's length. A late press loses
   the time before it and releasing early loses the time after it.
 - Holding the ball works like in osu!: hold the mouse button with the cursor on the
-  ball to catch it (within 40 units of its centre), and stay within 2.4× that
+  ball to catch it (within 50 units of its centre, the head's radius), and stay within 2.4× that
   to keep it (osu!'s follow circle). From the beat to the end, a ring with the approach
   circle's texture shows this radius around the ball: catch size when not held, growing
   to keep size while held.
@@ -188,11 +189,26 @@ A slider is scored by how long the player held the ball, like timing in osu!:
 
 Example: a 1 s slider pressed 0.15 s late and held to the end is 85 % held, so Mid (50).
 
-The path is a thin line (20 units wide) of straight segments through the slider
+The slider's head and ball are the same size as a hit circle (100 units), and so is the
+judgement text. The path is a thin line (20 units wide) of straight segments through the slider
 points. Each slider point after the head shows a white square (a texture comes later). In the Timeline a
 slider is a `HitNoteClip` with type Slider: its `sliderDuration` field is the slider's
 length (the clip on the Timeline resizes to match),
 and the slider points are offsets from the head, draggable in the Scene view.
+
+**Reverse arrows** (as in osu!): a slider can turn around. The `sliderRepeats` field of
+the `HitNoteClip` says how many times: 0 = there only, 1 = there and back, 2 = there,
+back and there again.
+
+- An arrow on a square in the hit circle style (80 units, the size of the circle's inner
+  face) marks the end where the ball will turn
+  and points back along the path. It pulses on every beat of the song.
+- The arrow at the far end is visible from the moment the slider appears. The arrow at
+  the head shows once the ball has left it. An arrow disappears after the last turn at
+  its end.
+- `sliderDuration` is the length of the whole slider including the turns, split evenly
+  between the passes. Scoring does not change: the player keeps holding the ball through
+  the turn and the slider still counts as one note.
 
 ### 5.4 Scoring and accuracy (Partial)
 
@@ -343,3 +359,5 @@ We will come back to these after the roadmap.
 | 2026-12-18 | Slider catch radius = half the body width, keep radius 2.4× (as osu!'s follow circle), after play-test showed the ball was too small to follow (5.3). |
 | 2026-12-20 | Slider path a quarter as wide (20 units), white squares on its points, catch radius fixed at 40 units (5.3). |
 | 2026-12-20 | Slider catch radius shown as a ring (approach circle texture) that grows while the ball is held (5.3). |
+| 2026-12-24 | Sliders can turn around, marked by reverse arrows as in osu! (`sliderRepeats`) (5.3). |
+| 2026-12-24 | Slider head, ball and judgement text are the same size as the hit circle (100 units, was 61); arrow square 80 (was 50); catch radius 50 (was 40) (5.2, 5.3). |

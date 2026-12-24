@@ -36,6 +36,7 @@ public static class BeatmapImporter
         public float y;
         public float delka;      // jen slider, 0 = hit circle
         public List<float[]> body; // jen slider, posun od hlavy
+        public int otocky;       // jen slider, kolikrat se kulicka otoci (nemusi byt v JSON)
     }
 
     [MenuItem("Tools/Importovat beatmapu z JSON")]
@@ -129,6 +130,7 @@ public static class BeatmapImporter
             if (slider)
             {
                 nota.sliderDuration = n.delka;
+                nota.sliderRepeats = Mathf.Max(0, n.otocky);
                 foreach (float[] b in n.body)
                     nota.sliderPoints.Add(new Vector2(b[0], b[1]));
             }

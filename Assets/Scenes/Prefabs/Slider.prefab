@@ -832,6 +832,8 @@ MonoBehaviour:
   velikostBodu: 30
   spriteBodu: {fileID: 21300000, guid: 7ba4bba0c9a6462abf18214727eda547, type: 3}
   polomerChytani: 40
+  spriteSipky: {fileID: 21300000, guid: 985a7f16fac84524ae07e840b33ec1a0, type: 3}
+  velikostSipky: 50
 --- !u!1 &7728670660812522606
 GameObject:
   m_ObjectHideFlags: 0

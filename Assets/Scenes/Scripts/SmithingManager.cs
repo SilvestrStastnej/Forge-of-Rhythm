@@ -157,7 +157,9 @@ public class SmithingManager : MonoBehaviour
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = hit.position;
 
-        newSlider.Init(hit.ApproachRate, StartDspTime + hit.timeInSong, hit.sliderDuration, hit.sliderPoints);
+        // sipky otoceni pulzuji do rytmu, proto slider zna prvni dobu a delku doby
+        newSlider.Init(hit.ApproachRate, StartDspTime + hit.timeInSong, hit.sliderDuration, hit.sliderPoints,
+            hit.sliderRepeats, StartDspTime + SongInUse.offset, 60f / Mathf.Max(SongInUse.bpm, 1f));
     }
 
     public void ScoreAdd(int Score)
