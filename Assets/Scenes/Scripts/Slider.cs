@@ -58,6 +58,12 @@ public class Slider : MonoBehaviour
     {
         smithingMan = FindAnyObjectByType<SmithingManager>();
         rootRect = GetComponent<RectTransform>();
+
+        // priblizovaci kruh nesmi chytat kliky: je az 3x vetsi a prekryval by okolni
+        // noty (u HitCircle je Raycast Target v prefabu taky vypnuty)
+        var kruhImg = ApproachCircle.GetComponent<UnityEngine.UI.Image>();
+        if (kruhImg != null)
+            kruhImg.raycastTarget = false;
     }
 
     public void Init(float rate, double hitDsp, float sliderDuration, List<Vector2> body)
