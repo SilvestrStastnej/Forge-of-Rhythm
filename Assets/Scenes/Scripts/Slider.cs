@@ -15,6 +15,9 @@ public class Slider : MonoBehaviour
     private const double PrimoOkno = 0.10; // stisk hlavy v tomto okne se bere jako presne na dobu
     private const double MidOkno = 0.20;   // do kdy po dobe jde hlava jeste stisknout
 
+    // kratsi prulet nez tohle (s) se mysi neda sledovat, u takoveho slideru s otockami staci drzet hlavu
+    private const float RychlyPrulet = 0.25f;
+
     private const float FollowNasobek = 2.4f; // pri drzeni staci byt do 2.4x polomeru (jako follow circle v osu!)
 
     [SerializeField] private GameObject ApproachCircle;
@@ -374,6 +377,8 @@ public class Slider : MonoBehaviour
             // chytit = do 1x polomeru, udrzet = do 2.4x polomeru. Novy stisk netreba.
             if (!drzeno)
                 drzi = false;
+            else if (RychleOtocky() && VzdalenostMysi(mys, draha[0]) <= polomer)
+                drzi = true; // rychle otocky: mys stoji na hlave, kulicka se k ni vraci
             else if (drzi)
                 drzi = vzdalenost <= polomer * FollowNasobek;
             else
@@ -405,6 +410,11 @@ public class Slider : MonoBehaviour
 
         if (ted >= endDspTime)
             Vyhodnot();
+    }
+
+    private bool RychleOtocky()
+    {
+        return otocky > 0 && duration / (otocky + 1) <= RychlyPrulet;
     }
 
     // polomer pro chytani v souradnicich slideru: cela hlava, jako v osu!
