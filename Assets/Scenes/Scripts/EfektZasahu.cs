@@ -50,15 +50,15 @@ public class EfektZasahu : MonoBehaviour
         switch (body)
         {
             case 100:
-                VytvorJiskry(22, 450f, 1050f, 0.30f, 0.52f, 12f,
+                VytvorJiskry(12, 450f, 1050f, 0.30f, 0.52f, 12f,
                     new Color(1f, 0.97f, 0.80f), new Color(1f, 0.76f, 0.20f));
                 break;
             case 50:
-                VytvorJiskry(11, 300f, 700f, 0.24f, 0.40f, 10f,
+                VytvorJiskry(6, 300f, 700f, 0.24f, 0.40f, 10f,
                     new Color(1f, 0.72f, 0.32f), new Color(0.94f, 0.47f, 0.10f));
                 break;
             case 25:
-                VytvorJiskry(4, 200f, 420f, 0.20f, 0.30f, 8f,
+                VytvorJiskry(3, 200f, 420f, 0.20f, 0.30f, 8f,
                     new Color(0.92f, 0.42f, 0.27f), new Color(0.70f, 0.20f, 0.12f));
                 break;
         }
