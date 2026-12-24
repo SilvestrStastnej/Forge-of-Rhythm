@@ -167,16 +167,19 @@ values differ from osu!: a slider gives the same points as a hit circle
 A slider is scored by how long the player held the ball, like timing in osu!:
 
 - **Head**: pressing the head at any time while the approach ring is shrinking counts.
-  How early the press was is subtracted from the held time. Releasing before the beat
-  cancels that press.
+  A press within 0.10 s of the beat, early or late (the hit circle's Primo window), counts
+  as exactly on time and loses nothing. An earlier press is subtracted from the held time.
+  Releasing before the beat cancels that press. The head can be pressed up to 0.20 s late:
+  the ball has already left, but it is held at once if the cursor is inside its keep area.
 - **Held share** = (time held on the ball between the beat and the slider's end,
-  minus how early the head was pressed) ÷ the slider's length. A late press loses
-  the time before it and releasing early loses the time after it.
+  minus how early the head was pressed) ÷ the slider's length. A press more than 0.10 s
+  late loses the time before it and releasing early loses the time after it.
 - Holding the ball works like in osu!: hold the mouse button with the cursor on the
   ball to catch it (within 50 units of its centre, the head's radius), and stay within 2.4× that
   to keep it (osu!'s follow circle). From the beat to the end, a ring with the approach
   circle's texture shows this radius around the ball: catch size when not held, growing
-  to keep size while held.
+  to keep size while held. The areas are square like the ring, so everything inside the
+  visible ring counts, corners included.
   No new click is needed, so a player who let go or missed the head can catch the
   ball again by holding on it.
 
@@ -209,6 +212,8 @@ back and there again.
 - `sliderDuration` is the length of the whole slider including the turns, split evenly
   between the passes. Scoring does not change: the player keeps holding the ball through
   the turn and the slider still counts as one note.
+- On a fast repeat slider the path should be at most 70 units in x and y, so the player can
+  hold still anywhere on the head and stay inside the ring through every turn.
 
 ### 5.4 Scoring and accuracy (Partial)
 
@@ -361,3 +366,4 @@ We will come back to these after the roadmap.
 | 2026-12-20 | Slider catch radius shown as a ring (approach circle texture) that grows while the ball is held (5.3). |
 | 2026-12-24 | Sliders can turn around, marked by reverse arrows as in osu! (`sliderRepeats`) (5.3). |
 | 2026-12-24 | Slider head, ball and judgement text are the same size as the hit circle (100 units, was 61); arrow square 80 (was 50); catch radius 50 (was 40) (5.2, 5.3). |
+| 2026-12-24 | Sliders: a head press within 0.10 s of the beat loses no hold time; catch and keep areas are square like the visible ring; a late head press holds the ball at once (5.3). |

@@ -5,12 +5,16 @@ using UnityEngine.InputSystem;
 // Slider jako v osu! (GDD 5.3): zacina hlavou jako hit circle, pak hrac drzi klik
 // a sleduje kulicku po draze az do konce. Body jako hit circle (100 / 50 / 25 / 0).
 // Hodnoti se podil casu, kdy hrac drzel kulicku (od doby do konce slideru).
-// Pozdni stisk a predcasne pusteni ubiraji ten cas samy, brzky stisk se odecte
-// (stisk hlavy kdykoli behem priblizovani se pocita).
+// Stisk hlavy do 0.10 s od doby (jako Primo u hit circle) neubira nic. Drivejsi stisk
+// se odecte, pozdejsi stisk a predcasne pusteni ubiraji ten cas samy.
 // Podil 90 %+ = 100, 60 %+ = 50, nad 0 = 25, nic = 0.
 // Slider se muze otacet: na konci drahy je sipka a kulicka se vrati zpatky.
 public class Slider : MonoBehaviour
 {
+    // stejna okna jako HitCircle (GDD 5.2)
+    private const double PrimoOkno = 0.10; // stisk hlavy v tomto okne se bere jako presne na dobu
+    private const double MidOkno = 0.20;   // do kdy po dobe jde hlava jeste stisknout
+
     private const float FollowNasobek = 2.4f; // pri drzeni staci byt do 2.4x polomeru (jako follow circle v osu!)
 
     [SerializeField] private GameObject ApproachCircle;
@@ -61,7 +65,9 @@ public class Slider : MonoBehaviour
     private bool drziPredDobou = false;   // hrac stiskl hlavu pred dobou a porad drzi
     private bool drzi = false; // hrac prave sleduje kulicku
     private double drzenoCas = 0;   // kolik sekund mezi dobou a koncem hrac drzel kulicku
-    private double brzkyStisk = 0;  // o kolik drive nez doba hrac stiskl hlavu
+    private double brzkyStisk = 0;  // o kolik drive nez doba hrac stiskl hlavu (v Primo okne 0)
+    private double pozdniStisk = 0; // o kolik po dobe hrac stiskl hlavu, jen v Primo okne (vrati se mu)
+    private bool hlavaStisknuta = false; // hlavu uz hrac trefil, podruhe se nepocita
     private double minulyCas;       // dspTime minuleho snimku
     private double ztraceno = 0;    // jen pro ladeni: drzel tlacitko, ale byl mimo kulicku
     private bool judged = false;
@@ -325,7 +331,7 @@ public class Slider : MonoBehaviour
         Mouse mys = Mouse.current;
         bool stisk = mys != null && mys.leftButton.wasPressedThisFrame;
         bool drzeno = mys != null && mys.leftButton.isPressed;
-        float vzdalenost = VzdalenostMysi(mys);
+        float vzdalenost = VzdalenostMysi(mys, Cube.anchoredPosition);
         float polomer = PolomerKulicky();
 
         if (ted < hitDspTime)
@@ -334,7 +340,7 @@ public class Slider : MonoBehaviour
             if (stisk && vzdalenost <= polomer)
             {
                 drziPredDobou = true;
-                brzkyStisk = doDobyti;
+                brzkyStisk = doDobyti > PrimoOkno ? doDobyti : 0;
             }
             else if (!drzeno)
             {
@@ -349,10 +355,23 @@ public class Slider : MonoBehaviour
                 hlavaVyresena = true;
                 ApproachCircle.SetActive(false);
                 drzi = drziPredDobou && drzeno;
+                hlavaStisknuta = drzi;
+            }
+
+            // pozdni stisk hlavy: kulicka uz odjela, ale hrac trefil hlavu, tak ji hned
+            // drzi, pokud je v kruhu drzeni kolem kulicky (jako v osu!)
+            double pozde = ted - hitDspTime;
+            if (stisk && !drzi && !hlavaStisknuta && pozde <= MidOkno
+                && VzdalenostMysi(mys, draha[0]) <= polomer)
+            {
+                hlavaStisknuta = true;
+                drzi = true;
+                if (pozde <= PrimoOkno)
+                    pozdniStisk = pozde;
             }
 
             // sledovani jako v osu!: drzet tlacitko a byt na kulicce,
-            // chytit = do 1x polomeru, udrzet = do 2x polomeru. Novy stisk netreba.
+            // chytit = do 1x polomeru, udrzet = do 2.4x polomeru. Novy stisk netreba.
             if (!drzeno)
                 drzi = false;
             else if (drzi)
@@ -389,12 +408,15 @@ public class Slider : MonoBehaviour
     }
 
     // polomer pro chytani v souradnicich slideru: cela hlava, jako v osu!
+    // (pul strany ctverce, viz VzdalenostMysi)
     private float PolomerKulicky()
     {
         return velikostHlavy * 0.5f;
     }
 
-    private float VzdalenostMysi(Mouse mys)
+    // vzdalenost ve ctverci, ne v kruhu: hlava i kruh chytani jsou ctvercove, takze
+    // se pocita cela plocha, kterou hrac vidi, i s rohy
+    private float VzdalenostMysi(Mouse mys, Vector2 odkud)
     {
         if (mys == null)
             return float.MaxValue;
@@ -403,15 +425,16 @@ public class Slider : MonoBehaviour
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rootRect, mysPos, canvasCam, out Vector2 lokal))
             return float.MaxValue;
 
-        return Vector2.Distance(lokal, Cube.anchoredPosition);
+        Vector2 d = lokal - odkud;
+        return Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y));
     }
 
     private void Vyhodnot()
     {
-        double podil = System.Math.Max(0.0, (drzenoCas - brzkyStisk) / duration);
+        double podil = System.Math.Max(0.0, (drzenoCas + pozdniStisk - brzkyStisk) / duration);
 
         // ladici vypis: proc slider dostal svuj vysledek
-        Debug.Log($"Slider: drzeno {drzenoCas:F2} s z {duration:F2} s, brzky stisk {brzkyStisk:F2} s, " +
+        Debug.Log($"Slider: drzeno {drzenoCas:F2} s z {duration:F2} s, brzky stisk {brzkyStisk:F2} s, pozdni stisk vracen {pozdniStisk:F2} s, " +
                   $"podil {podil * 100.0:F0} %, polomer kulicky {PolomerKulicky():F0}, mimo kulicku pri drzenem tlacitku {ztraceno:F2} s");
 
         // zaokrouhleni na stupne jako u hit circle (GDD 5.3)
