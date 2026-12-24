@@ -118,7 +118,7 @@ public class HitCircle : MonoBehaviour
         RectTransform circleRect = GetComponentInChildren<RectTransform>();
 
         // cislo, jiskry a zvuk misto napisu Brzo / Mid / Primo / Pozde
-        EfektZasahu.Ukaz(body, transform.parent, circleRect.position, smithingMan.cam2);
+        EfektZasahu.Ukaz(body, transform.parent, circleRect.position);
 
         ApproachCircle.SetActive(false);
         Dite.SetActive(false);

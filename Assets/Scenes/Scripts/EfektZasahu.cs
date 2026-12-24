@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Efekt po zasahu noty: cislo s body, jiskry, zvuk a male zatreseni kamery.
+// Efekt po zasahu noty: cislo s body, jiskry a zvuk.
 // Cim lepsi zasah, tim vic jisker. Vytvari se cely v kodu, v editoru neni co zapojovat.
 // Jiskry jsou obycejne UI obrazky v canvasu, stejne jako cislo. Particle System by byl
 // schovany za canvasem.
@@ -10,8 +10,6 @@ public class EfektZasahu : MonoBehaviour
 {
     private const float DobaCisla = 0.55f;      // jak dlouho je videt cislo
     private const float VelikostCisla = 150f;   // obrazek ma okraj, cislo je mensi nez hit circle
-    private const float DobaTreseni = 0.12f;
-    private const float SilaTreseni = 0.012f;   // v metrech
     private const float Gravitace = 900f;       // jednotky canvasu / s^2
     private const float Odpor = 3.5f;           // jak rychle se jiskry brzdi
 
@@ -33,10 +31,8 @@ public class EfektZasahu : MonoBehaviour
     private Jiskra[] jiskry = new Jiskra[0];
     private float cas = 0f;
     private Image cislo;
-    private Transform kamera;
-    private Vector3 posunKamery = Vector3.zero;
 
-    public static void Ukaz(int body, Transform rodic, Vector3 pozice, Camera kamera)
+    public static void Ukaz(int body, Transform rodic, Vector3 pozice)
     {
         var obj = new GameObject("EfektZasahu", typeof(RectTransform));
         obj.transform.SetParent(rodic, false);
@@ -45,30 +41,24 @@ public class EfektZasahu : MonoBehaviour
         obj.transform.SetAsFirstSibling();
 
         var efekt = obj.AddComponent<EfektZasahu>();
-        efekt.Spust(body, kamera);
+        efekt.Spust(body);
         PrehrajZvuk(body);
-
-        // ladici vypis: podle nej je videt, ze efekt opravdu bezi
-        Debug.Log($"EfektZasahu: {body} bodu, jisker {efekt.jiskry.Length}, cislo {(efekt.cislo != null ? "ano" : "CHYBI")}");
     }
 
-    private void Spust(int body, Camera cam)
+    private void Spust(int body)
     {
-        if (body == 100 && cam != null)
-            kamera = cam.transform;
-
         switch (body)
         {
             case 100:
-                VytvorJiskry(34, 450f, 1050f, 0.30f, 0.52f, 12f,
+                VytvorJiskry(22, 450f, 1050f, 0.30f, 0.52f, 12f,
                     new Color(1f, 0.97f, 0.80f), new Color(1f, 0.76f, 0.20f));
                 break;
             case 50:
-                VytvorJiskry(16, 300f, 700f, 0.24f, 0.40f, 10f,
+                VytvorJiskry(11, 300f, 700f, 0.24f, 0.40f, 10f,
                     new Color(1f, 0.72f, 0.32f), new Color(0.94f, 0.47f, 0.10f));
                 break;
             case 25:
-                VytvorJiskry(6, 200f, 420f, 0.20f, 0.30f, 8f,
+                VytvorJiskry(4, 200f, 420f, 0.20f, 0.30f, 8f,
                     new Color(0.92f, 0.42f, 0.27f), new Color(0.70f, 0.20f, 0.12f));
                 break;
         }
@@ -144,26 +134,8 @@ public class EfektZasahu : MonoBehaviour
             cislo.color = new Color(1f, 1f, 1f, Mathf.Clamp01((DobaCisla - cas) / 0.15f));
         }
 
-        PosunKameru(cas < DobaTreseni
-            ? (Vector3)(Random.insideUnitCircle * (SilaTreseni * (1f - cas / DobaTreseni)))
-            : Vector3.zero);
-
         if (cas >= DobaCisla)
             Destroy(gameObject);
-    }
-
-    // posun se vzdy vrati zpatky, takze se dve zatreseni po sobe nesectou natrvalo
-    private void PosunKameru(Vector3 novy)
-    {
-        if (kamera == null)
-            return;
-        kamera.position += novy - posunKamery;
-        posunKamery = novy;
-    }
-
-    private void OnDisable()
-    {
-        PosunKameru(Vector3.zero);
     }
 
     private void NakresliJiskru(Jiskra j)

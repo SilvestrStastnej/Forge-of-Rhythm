@@ -474,7 +474,7 @@ public class Slider : MonoBehaviour
         judged = true;
 
         // cislo, jiskry a zvuk misto napisu Brzo / Mid / Primo / Pozde
-        EfektZasahu.Ukaz(body, transform.parent, Cube.position, smithingMan.cam2);
+        EfektZasahu.Ukaz(body, transform.parent, Cube.position);
 
         ApproachCircle.SetActive(false);
         Cube.gameObject.SetActive(false);
