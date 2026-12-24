@@ -21,7 +21,8 @@ public class Song : ScriptableObject
 
         // jen pro slider
         public List<Vector2> sliderPoints;
-        public float sliderDuration;
+        public float sliderDuration; // cely slider vcetne otocek
+        public int sliderRepeats;    // kolikrat se kulicka otoci (0 = jen tam)
     }
 
     [Header("Informace o skladbě")]

@@ -11,7 +11,10 @@ public class HitNoteClip : PlayableAsset, ITimelineClipAsset
 
     // jen pro slider
     public List<Vector2> sliderPoints = new List<Vector2>();
+    [Tooltip("Délka celého slideru v sekundách, včetně otoček.")]
     [Min(0.1f)] public float sliderDuration = 1f;
+    [Tooltip("Kolikrát se kulička otočí: 0 = jen tam, 1 = tam a zpět, 2 = tam, zpět a tam.")]
+    [Min(0)] public int sliderRepeats = 0;
 
     public ClipCaps clipCaps => ClipCaps.None;
 
