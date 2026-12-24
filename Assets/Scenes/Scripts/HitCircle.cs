@@ -82,7 +82,7 @@ public class HitCircle : MonoBehaviour
         button.transform.rotation = Quaternion.Euler(0, 0, 0);
 
         if (doDobyti < -MidOkno)
-            Judge(Pozde);
+            Judge(0);
     }
 
     public void Naklik()
@@ -95,30 +95,30 @@ public class HitCircle : MonoBehaviour
 
         if (vzdalenost <= PrimoOkno)
         {
-            Judge(Primo);
+            Judge(100);
             smithingMan.ScoreAdd(100);
         }
         else if (vzdalenost <= MidOkno)
         {
-            Judge(Mid);
+            Judge(50);
             smithingMan.ScoreAdd(50);
         }
         else if (odchylka < 0 && vzdalenost <= BrzoOkno)
         {
-            Judge(Brzo);
+            Judge(25);
             smithingMan.ScoreAdd(25);
         }
         // jinak moc brzo: klik se ignoruje, pozdni minuti resi Update
     }
 
-    private void Judge(GameObject result)
+    private void Judge(int body)
     {
         judged = true;
 
         RectTransform circleRect = GetComponentInChildren<RectTransform>();
 
-        result.GetComponent<RectTransform>().position = circleRect.position;
-        result.SetActive(true);
+        // cislo, jiskry a zvuk misto napisu Brzo / Mid / Primo / Pozde
+        EfektZasahu.Ukaz(body, transform.parent, circleRect.position, smithingMan.cam2);
 
         ApproachCircle.SetActive(false);
         Dite.SetActive(false);

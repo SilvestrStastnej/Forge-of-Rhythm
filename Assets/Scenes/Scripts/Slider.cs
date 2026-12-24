@@ -450,31 +450,31 @@ public class Slider : MonoBehaviour
         // zaokrouhleni na stupne jako u hit circle (GDD 5.3)
         if (podil >= 0.90)
         {
-            Judge(Primo);
+            Judge(100);
             smithingMan.ScoreAdd(100);
         }
         else if (podil >= 0.60)
         {
-            Judge(Mid);
+            Judge(50);
             smithingMan.ScoreAdd(50);
         }
         else if (podil > 0.0)
         {
-            Judge(Brzo);
+            Judge(25);
             smithingMan.ScoreAdd(25);
         }
         else
         {
-            Judge(Pozde);
+            Judge(0);
         }
     }
 
-    private void Judge(GameObject result)
+    private void Judge(int body)
     {
         judged = true;
 
-        result.GetComponent<RectTransform>().position = Cube.position;
-        result.SetActive(true);
+        // cislo, jiskry a zvuk misto napisu Brzo / Mid / Primo / Pozde
+        EfektZasahu.Ukaz(body, transform.parent, Cube.position, smithingMan.cam2);
 
         ApproachCircle.SetActive(false);
         Cube.gameObject.SetActive(false);
