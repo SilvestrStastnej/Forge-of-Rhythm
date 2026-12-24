@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Sekera
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   model: {fileID: 2539587738752431346, guid: 2cb2da0d53ef0f14e97fcac75090e9b2, type: 3}
-  songs: []
+  songs:
+  - {fileID: 11400000, guid: fa8c69a29aa61754c9fa2b313aef39b5, type: 2}
