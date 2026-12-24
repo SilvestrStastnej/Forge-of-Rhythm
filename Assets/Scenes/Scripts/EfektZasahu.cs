@@ -5,6 +5,7 @@ using UnityEngine.UI;
 // Efekt po zasahu noty: cislo s body, jiskry, zvuk a male zatreseni kamery.
 // Cim lepsi zasah, tim vic jisker. Vytvari se cely v kodu, v editoru neni co zapojovat.
 // Jiskry se kresli primo do canvasu, protoze Particle System by byl schovany za nim.
+[RequireComponent(typeof(CanvasRenderer))]
 public class EfektZasahu : MaskableGraphic
 {
     private const float DobaCisla = 0.45f;      // jak dlouho je videt cislo
