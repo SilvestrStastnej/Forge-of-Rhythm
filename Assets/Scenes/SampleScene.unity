@@ -5207,7 +5207,7 @@ PlayableDirector:
   m_GameObject: {fileID: 1836039399}
   m_Enabled: 1
   serializedVersion: 3
-  m_PlayableAsset: {fileID: 11400000, guid: 9971581ad46bbe34db130e7473780c37, type: 2}
+  m_PlayableAsset: {fileID: 11400000, guid: 4b8efdd2f682c28449ed38367a25965d, type: 2}
   m_InitialState: 0
   m_WrapMode: 2
   m_DirectorUpdateMode: 1
@@ -5216,6 +5216,8 @@ PlayableDirector:
   - key: {fileID: -8353147050252354754, guid: b2da653952c49c1479a0fbff9df4fc67, type: 2}
     value: {fileID: 296363526}
   - key: {fileID: -8971556208146972182, guid: 9971581ad46bbe34db130e7473780c37, type: 2}
+    value: {fileID: 296363526}
+  - key: {fileID: -6268882384994363054, guid: 4b8efdd2f682c28449ed38367a25965d, type: 2}
     value: {fileID: 296363526}
   m_ExposedReferences:
     m_References: []
@@ -5246,7 +5248,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 235c2be19a3e54a40bb69e796e0e663d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BeatmapBaker
-  targetSong: {fileID: 11400000, guid: fa8c69a29aa61754c9fa2b313aef39b5, type: 2}
+  targetSong: {fileID: 11400000, guid: a1b73073f5549ff409aab2d408ca7bd6, type: 2}
   spawnArea: {fileID: 701277166}
 --- !u!1 &1863936493
 GameObject:
