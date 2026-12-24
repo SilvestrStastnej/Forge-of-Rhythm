@@ -27,12 +27,12 @@ public class Slider : MonoBehaviour
     [SerializeField] private float sirkaDrahy = 20f;      // ctvrtina puvodnich 80
     [SerializeField] private float velikostBodu = 30f;    // ctverecky na bodech drahy
     [SerializeField] private Sprite spriteBodu;           // prazdne = bily ctverec, textura pozdeji
-    [SerializeField] private float polomerChytani = 40f;  // chytit kulicku, nezavisle na sirce drahy
+    [SerializeField] private float velikostHlavy = 100f;  // stejna jako hit circle (100 z vysky 600 = zhruba CS 3 v osu!), ridi i sipku a chytani
 
     [Header("Sipka otoceni")]
     [SerializeField] private Sprite spriteSipky;          // SliderSipka, miri doprava
-    [SerializeField] private float velikostSipky = 50f;   // ctverec pod sipkou, mensi nez hlava
 
+    private const float PodilSipky = 0.8f; // ctverec pod sipkou = vnitrek hlavy (tlacitko 80 ze 100)
     private const float PulzSipky = 1.2f; // na dobu se sipka zvetsi a do dalsi doby se vrati na 1x
 
     private RectTransform kruhChytani; // viditelny polomer chytani kolem kulicky (textura ApproachCircle)
@@ -77,6 +77,15 @@ public class Slider : MonoBehaviour
         var kruhImg = ApproachCircle.GetComponent<UnityEngine.UI.Image>();
         if (kruhImg != null)
             kruhImg.raycastTarget = false;
+
+        // hlava stejne velka jako hit circle: v prefabu je Middle zmenseny na 0.61
+        float zaklad = ApproachCircle.GetComponent<RectTransform>().rect.width;
+        if (zaklad > 0f)
+            Cube.localScale = Vector3.one * (velikostHlavy / zaklad);
+
+        // i napisy hodnoceni stejne velke jako u hit circle
+        foreach (GameObject napis in new[] { Brzo, Mid, Primo, Pozde })
+            napis.transform.localScale = Vector3.one;
     }
 
     public void Init(float rate, double hitDsp, float sliderDuration, List<Vector2> body,
@@ -189,7 +198,7 @@ public class Slider : MonoBehaviour
         // ctverec zustava rovne jako ostatni body, otaci se jen sipka na nem
         RectTransform podklad = VytvorObrazek(jmeno, bodyParent, spriteBodu);
         podklad.anchoredPosition = pozice;
-        podklad.sizeDelta = new Vector2(velikostSipky, velikostSipky);
+        podklad.sizeDelta = Vector2.one * (velikostHlavy * PodilSipky);
 
         RectTransform sipka = VytvorObrazek("Sipka", podklad, spriteSipky);
         sipka.sizeDelta = podklad.sizeDelta;
@@ -379,14 +388,10 @@ public class Slider : MonoBehaviour
             Vyhodnot();
     }
 
-    // polomer pro chytani v souradnicich slideru: vetsi z tlacitka (Middle je zmenseny)
-    // a polomerChytani (draha je tenka, chytani zustava stejne)
+    // polomer pro chytani v souradnicich slideru: cela hlava, jako v osu!
     private float PolomerKulicky()
     {
-        RectTransform b = Button.GetComponent<RectTransform>();
-        float meritko = rootRect.lossyScale.x != 0f ? b.lossyScale.x / rootRect.lossyScale.x : 1f;
-        float tlacitko = b.rect.width * 0.5f * meritko;
-        return Mathf.Max(tlacitko, polomerChytani);
+        return velikostHlavy * 0.5f;
     }
 
     private float VzdalenostMysi(Mouse mys)
