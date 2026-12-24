@@ -212,8 +212,9 @@ back and there again.
 - `sliderDuration` is the length of the whole slider including the turns, split evenly
   between the passes. Scoring does not change: the player keeps holding the ball through
   the turn and the slider still counts as one note.
-- On a fast repeat slider the path should be at most 70 units in x and y, so the player can
-  hold still anywhere on the head and stay inside the ring through every turn.
+- On a fast repeat slider (0.25 s or less per pass) nobody can follow the ball with the
+  mouse, so holding still anywhere on the head counts as holding the ball. Its path should
+  be about 140 units long, so the line between the head and the arrow can be seen.
 
 ### 5.4 Scoring and accuracy (Partial)
 
@@ -367,3 +368,4 @@ We will come back to these after the roadmap.
 | 2026-12-24 | Sliders can turn around, marked by reverse arrows as in osu! (`sliderRepeats`) (5.3). |
 | 2026-12-24 | Slider head, ball and judgement text are the same size as the hit circle (100 units, was 61); arrow square 80 (was 50); catch radius 50 (was 40) (5.2, 5.3). |
 | 2026-12-24 | Sliders: a head press within 0.10 s of the beat loses no hold time; catch and keep areas are square like the visible ring; a late head press holds the ball at once (5.3). |
+| 2026-12-24 | Fast repeat sliders (0.25 s or less per pass): holding still on the head counts as holding the ball, so their paths can be longer and the line is visible (5.3). |
