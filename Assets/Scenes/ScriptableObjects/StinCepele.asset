@@ -1,0 +1,1275 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0435f41356aec543afdff6930caf067, type: 3}
+  m_Name: StinCepele
+  m_EditorClassIdentifier: Assembly-CSharp::Song
+  songTitle: "St\xEDn \u010Depele"
+  songId: M0
+  audioClip: {fileID: 8300000, guid: f3f43e465d19486eb39f33d6ec417553, type: 3}
+  bpm: 140
+  offset: 0
+  playfieldSize: {x: 1600, y: 900}
+  hitObjects:
+  - type: 0
+    timeInSong: 1.7143
+    ApproachRate: 1.1
+    position: {x: -170, y: 30}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 2.1429
+    ApproachRate: 1.1
+    position: {x: -49, y: -58}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 2.5714
+    ApproachRate: 1.1
+    position: {x: 55, y: 57}
+    sliderPoints:
+    - {x: 103, y: 44}
+    - {x: 209, y: 9}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 3.8571
+    ApproachRate: 1.1
+    position: {x: 231, y: -87}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 4.2857
+    ApproachRate: 1.1
+    position: {x: 89, y: -106}
+    sliderPoints:
+    - {x: -95, y: -59}
+    - {x: -206, y: -70}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 5.5714
+    ApproachRate: 1.1
+    position: {x: -201, y: -47}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 6
+    ApproachRate: 1.1
+    position: {x: -215, y: 99}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 6.8571
+    ApproachRate: 1.1
+    position: {x: -39, y: 135}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 7.2857
+    ApproachRate: 1.1
+    position: {x: 10, y: -11}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 7.7143
+    ApproachRate: 1.1
+    position: {x: 122, y: -121}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 8.1429
+    ApproachRate: 1.1
+    position: {x: 257, y: -173}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 8.5714
+    ApproachRate: 1.1
+    position: {x: 210, y: -34}
+    sliderPoints:
+    - {x: -59, y: 91}
+    - {x: -157, y: 137}
+    - {x: -264, y: 125}
+    sliderDuration: 1.2857
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 10.2857
+    ApproachRate: 1.1
+    position: {x: -128, y: -42}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 10.7143
+    ApproachRate: 1.1
+    position: {x: -9, y: -121}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 11.1429
+    ApproachRate: 1.1
+    position: {x: 143, y: -161}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 11.5714
+    ApproachRate: 1.1
+    position: {x: 224, y: -33}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 12.4286
+    ApproachRate: 1.1
+    position: {x: 148, y: 117}
+    sliderPoints:
+    - {x: -87, y: 70}
+    - {x: -199, y: 66}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 13.7143
+    ApproachRate: 1.1
+    position: {x: -191, y: 116}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 14.1429
+    ApproachRate: 1.1
+    position: {x: -138, y: -31}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 14.5714
+    ApproachRate: 1.1
+    position: {x: -202, y: -159}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 15
+    ApproachRate: 1.1
+    position: {x: -319, y: -68}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 15.4286
+    ApproachRate: 1.1
+    position: {x: -329, y: 77}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 15.8571
+    ApproachRate: 1.1
+    position: {x: -183, y: 102}
+    sliderPoints:
+    - {x: 104, y: -41}
+    - {x: 184, y: -120}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 17.1429
+    ApproachRate: 1.1
+    position: {x: -18, y: -173}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 17.7857
+    ApproachRate: 1.1
+    position: {x: -182, y: -165}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 18
+    ApproachRate: 1.1
+    position: {x: -308, y: -165}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 18.4286
+    ApproachRate: 1.1
+    position: {x: -255, y: -18}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 18.8571
+    ApproachRate: 1.1
+    position: {x: -148, y: 97}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 19.2857
+    ApproachRate: 1.1
+    position: {x: -5, y: 71}
+    sliderPoints:
+    - {x: 111, y: -15}
+    - {x: 201, y: 51}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 20.5714
+    ApproachRate: 1.1
+    position: {x: 323, y: 53}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 21
+    ApproachRate: 1.1
+    position: {x: 264, y: -78}
+    sliderPoints:
+    - {x: -99, y: -52}
+    - {x: -208, y: -25}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 22.2857
+    ApproachRate: 1.1
+    position: {x: -72, y: -175}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 22.7143
+    ApproachRate: 1.1
+    position: {x: -213, y: -134}
+    sliderPoints:
+    - {x: -82, y: 76}
+    - {x: -103, y: 186}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 24
+    ApproachRate: 1.1
+    position: {x: -214, y: 155}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 24.4286
+    ApproachRate: 1.1
+    position: {x: -77, y: 78}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 24.6429
+    ApproachRate: 1.1
+    position: {x: 42, y: 36}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 24.8571
+    ApproachRate: 1.1
+    position: {x: 129, y: -48}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 25.2857
+    ApproachRate: 1.1
+    position: {x: 279, y: -40}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 25.7143
+    ApproachRate: 1.1
+    position: {x: 299, y: 102}
+    sliderPoints:
+    - {x: -140, y: 43}
+    sliderDuration: 1.2857
+    sliderRepeats: 5
+  - type: 1
+    timeInSong: 27.4286
+    ApproachRate: 1.1
+    position: {x: 196, y: -16}
+    sliderPoints:
+    - {x: -99, y: -53}
+    - {x: -209, y: -34}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 28.7143
+    ApproachRate: 1.1
+    position: {x: -139, y: 39}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 28.9286
+    ApproachRate: 1.1
+    position: {x: -234, y: 107}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 29.1429
+    ApproachRate: 1.1
+    position: {x: -319, y: 187}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 29.7857
+    ApproachRate: 1.1
+    position: {x: -154, y: 190}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 30
+    ApproachRate: 1.1
+    position: {x: -37, y: 156}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 30.4286
+    ApproachRate: 1.1
+    position: {x: -25, y: 13}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 30.8571
+    ApproachRate: 1.1
+    position: {x: -116, y: -108}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 31.2857
+    ApproachRate: 1.1
+    position: {x: -244, y: -185}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 31.7143
+    ApproachRate: 1.1
+    position: {x: -314, y: -45}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 32.1429
+    ApproachRate: 1.1
+    position: {x: -254, y: 86}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 32.3571
+    ApproachRate: 1.1
+    position: {x: -155, y: 161}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 32.5714
+    ApproachRate: 1.1
+    position: {x: -31, y: 180}
+    sliderPoints:
+    - {x: 105, y: -39}
+    - {x: 217, y: -33}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 33.8571
+    ApproachRate: 1.1
+    position: {x: 289, y: 44}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 34.0714
+    ApproachRate: 1.1
+    position: {x: 323, y: -70}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 34.2857
+    ApproachRate: 1.1
+    position: {x: 309, y: -187}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 34.9286
+    ApproachRate: 1.1
+    position: {x: 144, y: -189}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 35.1429
+    ApproachRate: 1.1
+    position: {x: 31, y: -149}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 35.5714
+    ApproachRate: 1.1
+    position: {x: -123, y: -183}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 36
+    ApproachRate: 1.1
+    position: {x: -248, y: -102}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 36.4286
+    ApproachRate: 1.1
+    position: {x: -284, y: 42}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 36.8571
+    ApproachRate: 1.1
+    position: {x: -218, y: 179}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 37.5
+    ApproachRate: 1.1
+    position: {x: -52, y: 155}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 37.7143
+    ApproachRate: 1.1
+    position: {x: 70, y: 129}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 38.1429
+    ApproachRate: 1.1
+    position: {x: 222, y: 156}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 38.5714
+    ApproachRate: 1.1
+    position: {x: 265, y: 6}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 39
+    ApproachRate: 1.1
+    position: {x: 141, y: -73}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 39.4286
+    ApproachRate: 1.1
+    position: {x: 24, y: 20}
+    sliderPoints:
+    - {x: -57, y: 92}
+    - {x: -154, y: 139}
+    - {x: -261, y: 126}
+    sliderDuration: 1.2857
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 41.1429
+    ApproachRate: 1.1
+    position: {x: -248, y: -8}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 41.5714
+    ApproachRate: 1.1
+    position: {x: -132, y: -110}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 42
+    ApproachRate: 1.1
+    position: {x: 13, y: -147}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 42.2143
+    ApproachRate: 1.1
+    position: {x: 120, y: -190}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 42.4286
+    ApproachRate: 1.1
+    position: {x: 238, y: -183}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 42.8571
+    ApproachRate: 1.1
+    position: {x: 301, y: -51}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 43.2857
+    ApproachRate: 1.1
+    position: {x: 188, y: 40}
+    sliderPoints:
+    - {x: -88, y: 69}
+    - {x: -197, y: 97}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 44.5714
+    ApproachRate: 1.1
+    position: {x: -158, y: 92}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 45
+    ApproachRate: 1.1
+    position: {x: -159, y: -56}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 45.4286
+    ApproachRate: 1.1
+    position: {x: -23, y: -121}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 45.6429
+    ApproachRate: 1.1
+    position: {x: 94, y: -166}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 45.8571
+    ApproachRate: 1.1
+    position: {x: 211, y: -185}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 46.2857
+    ApproachRate: 1.1
+    position: {x: 300, y: -60}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 46.7143
+    ApproachRate: 1.1
+    position: {x: 242, y: 71}
+    sliderPoints:
+    - {x: -101, y: 48}
+    - {x: -207, y: 12}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 48
+    ApproachRate: 1.1
+    position: {x: -76, y: -11}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 48.2143
+    ApproachRate: 1.1
+    position: {x: -167, y: -94}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 48.4286
+    ApproachRate: 1.1
+    position: {x: -249, y: -179}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 48.8571
+    ApproachRate: 1.1
+    position: {x: -95, y: -185}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 49.2857
+    ApproachRate: 1.1
+    position: {x: 50, y: -133}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 49.7143
+    ApproachRate: 1.1
+    position: {x: 161, y: -35}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 50.3571
+    ApproachRate: 1.1
+    position: {x: 65, y: 101}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 50.5714
+    ApproachRate: 1.1
+    position: {x: -37, y: 154}
+    sliderPoints:
+    - {x: -109, y: -26}
+    - {x: -202, y: -88}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 51.8571
+    ApproachRate: 1.1
+    position: {x: -172, y: -62}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 52.2857
+    ApproachRate: 1.1
+    position: {x: -36, y: -11}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 52.5
+    ApproachRate: 1.1
+    position: {x: 75, y: 37}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 52.7143
+    ApproachRate: 1.1
+    position: {x: 154, y: 130}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 53.1429
+    ApproachRate: 1.1
+    position: {x: 12, y: 150}
+    sliderPoints:
+    - {x: -106, y: 19}
+    - {x: -213, y: 2}
+    - {x: -308, y: -49}
+    sliderDuration: 1.2857
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 54.8571
+    ApproachRate: 1.1
+    position: {x: -273, y: -46}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 55.2857
+    ApproachRate: 1.1
+    position: {x: -138, y: -107}
+    sliderPoints:
+    - {x: 108, y: 30}
+    - {x: 164, y: 127}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 56.5714
+    ApproachRate: 1.1
+    position: {x: 145, y: 106}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 57
+    ApproachRate: 1.1
+    position: {x: 281, y: 35}
+    sliderPoints:
+    - {x: 45, y: -103}
+    - {x: 9, y: -209}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 58.2857
+    ApproachRate: 1.1
+    position: {x: 143, y: -136}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 58.5
+    ApproachRate: 1.1
+    position: {x: 27, y: -138}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 58.7143
+    ApproachRate: 1.1
+    position: {x: -87, y: -108}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 58.9286
+    ApproachRate: 1.1
+    position: {x: -201, y: -65}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 59.1429
+    ApproachRate: 1.1
+    position: {x: -316, y: -35}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 59.5714
+    ApproachRate: 1.1
+    position: {x: -322, y: 116}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 60
+    ApproachRate: 1.1
+    position: {x: -183, y: 150}
+    sliderPoints:
+    - {x: 140, y: 34}
+    sliderDuration: 1.2857
+    sliderRepeats: 5
+  - type: 1
+    timeInSong: 61.7143
+    ApproachRate: 1.1
+    position: {x: -103, y: 23}
+    sliderPoints:
+    - {x: 101, y: -48}
+    - {x: 179, y: -128}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 63
+    ApproachRate: 1.1
+    position: {x: 202, y: -10}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 63.2143
+    ApproachRate: 1.1
+    position: {x: 289, y: 70}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 63.4286
+    ApproachRate: 1.1
+    position: {x: 329, y: 189}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 64.0714
+    ApproachRate: 1.1
+    position: {x: 155, y: 152}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 64.2857
+    ApproachRate: 1.1
+    position: {x: 33, y: 168}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 64.7143
+    ApproachRate: 1.1
+    position: {x: -1, y: 27}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 65.1429
+    ApproachRate: 1.1
+    position: {x: 76, y: -97}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 65.5714
+    ApproachRate: 1.1
+    position: {x: 229, y: -77}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 66
+    ApproachRate: 1.1
+    position: {x: 245, y: 76}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 66.4286
+    ApproachRate: 1.1
+    position: {x: 117, y: 140}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 66.6429
+    ApproachRate: 1.1
+    position: {x: -3, y: 176}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 66.8571
+    ApproachRate: 1.1
+    position: {x: -127, y: 182}
+    sliderPoints:
+    - {x: -102, y: -45}
+    - {x: -143, y: -149}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 68.1429
+    ApproachRate: 1.1
+    position: {x: -199, y: -92}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 68.3571
+    ApproachRate: 1.1
+    position: {x: -102, y: -165}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 68.5714
+    ApproachRate: 1.1
+    position: {x: 16, y: -183}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 69.2143
+    ApproachRate: 1.1
+    position: {x: 168, y: -99}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 69.4286
+    ApproachRate: 1.1
+    position: {x: 243, y: 0}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 69.8571
+    ApproachRate: 1.1
+    position: {x: 217, y: 145}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 70.2857
+    ApproachRate: 1.1
+    position: {x: 72, y: 166}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 70.7143
+    ApproachRate: 1.1
+    position: {x: -46, y: 80}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 71.1429
+    ApproachRate: 1.1
+    position: {x: -165, y: 169}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 71.7857
+    ApproachRate: 1.1
+    position: {x: -277, y: 39}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 72
+    ApproachRate: 1.1
+    position: {x: -327, y: -67}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 72.4286
+    ApproachRate: 1.1
+    position: {x: -223, y: -179}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 72.8571
+    ApproachRate: 1.1
+    position: {x: -76, y: -134}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 73.2857
+    ApproachRate: 1.1
+    position: {x: 67, y: -171}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 73.7143
+    ApproachRate: 1.1
+    position: {x: 184, y: -88}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 74.1429
+    ApproachRate: 1.1
+    position: {x: 185, y: 55}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 74.5714
+    ApproachRate: 1.1
+    position: {x: 78, y: 153}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 74.7857
+    ApproachRate: 1.1
+    position: {x: -40, y: 188}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 75
+    ApproachRate: 1.1
+    position: {x: -158, y: 173}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 75.4286
+    ApproachRate: 1.1
+    position: {x: -223, y: 29}
+    sliderPoints:
+    - {x: -14, y: -111}
+    - {x: -88, y: -195}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 76.7143
+    ApproachRate: 1.1
+    position: {x: -168, y: -179}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 76.9286
+    ApproachRate: 1.1
+    position: {x: -51, y: -165}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 77.1429
+    ApproachRate: 1.1
+    position: {x: 73, y: -164}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 77.5714
+    ApproachRate: 1.1
+    position: {x: 119, y: -19}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 78
+    ApproachRate: 1.1
+    position: {x: -14, y: 42}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 78.2143
+    ApproachRate: 1.1
+    position: {x: -129, y: 70}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 78.4286
+    ApproachRate: 1.1
+    position: {x: -234, y: 132}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 78.8571
+    ApproachRate: 1.1
+    position: {x: -311, y: 2}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 79.2857
+    ApproachRate: 1.1
+    position: {x: -274, y: -146}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 79.7143
+    ApproachRate: 1.1
+    position: {x: -124, y: -164}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 80.1429
+    ApproachRate: 1.1
+    position: {x: -80, y: -28}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 80.5714
+    ApproachRate: 1.1
+    position: {x: 63, y: 30}
+    sliderPoints:
+    - {x: 103, y: 44}
+    - {x: 154, y: 144}
+    sliderDuration: 0.8571
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 81.8571
+    ApproachRate: 1.1
+    position: {x: 70, y: 187}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 82.0714
+    ApproachRate: 1.1
+    position: {x: -49, y: 150}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 82.2857
+    ApproachRate: 1.1
+    position: {x: -137, y: 60}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 82.7143
+    ApproachRate: 1.1
+    position: {x: -53, y: -72}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 82.9286
+    ApproachRate: 1.1
+    position: {x: 44, y: -139}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 83.1429
+    ApproachRate: 1.1
+    position: {x: 159, y: -188}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 83.5714
+    ApproachRate: 1.1
+    position: {x: 288, y: -124}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 84
+    ApproachRate: 1.1
+    position: {x: 281, y: 25}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 84.4286
+    ApproachRate: 1.1
+    position: {x: 130, y: 62}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 84.8571
+    ApproachRate: 1.1
+    position: {x: 17, y: 149}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 85.0714
+    ApproachRate: 1.1
+    position: {x: -100, y: 186}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 85.2857
+    ApproachRate: 1.1
+    position: {x: -216, y: 173}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 85.7143
+    ApproachRate: 1.1
+    position: {x: -280, y: 45}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 86.1429
+    ApproachRate: 1.1
+    position: {x: -225, y: -87}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 86.5714
+    ApproachRate: 1.1
+    position: {x: -78, y: -143}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 87
+    ApproachRate: 1.1
+    position: {x: 71, y: -129}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 87.2143
+    ApproachRate: 1.1
+    position: {x: 193, y: -153}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 87.4286
+    ApproachRate: 1.1
+    position: {x: 314, y: -150}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 87.8571
+    ApproachRate: 1.1
+    position: {x: 330, y: 5}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 88.2857
+    ApproachRate: 1.1
+    position: {x: 228, y: 119}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 0
+    timeInSong: 88.7143
+    ApproachRate: 1.1
+    position: {x: 74, y: 126}
+    sliderPoints: []
+    sliderDuration: 0
+    sliderRepeats: 0
+  - type: 1
+    timeInSong: 89.1429
+    ApproachRate: 1.1
+    position: {x: 23, y: -20}
+    sliderPoints:
+    - {x: -68, y: -84}
+    - {x: -165, y: -131}
+    - {x: -273, y: -132}
+    sliderDuration: 1.2857
+    sliderRepeats: 0

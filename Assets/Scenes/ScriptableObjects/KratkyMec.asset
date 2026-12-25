@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: KratkyMec
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   model: {fileID: 7685669582949262569, guid: 3d0529384ad6bf84cbc69f3cfb82704f, type: 3}
-  songs: []
+  songs:
+  - {fileID: 11400000, guid: 9941ea8e634b3cb4dbbbae4d3e7573ae, type: 2}
