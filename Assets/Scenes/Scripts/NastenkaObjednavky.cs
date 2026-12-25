@@ -13,9 +13,9 @@ public class NastenkaObjednavky : MonoBehaviour
     private const float Sirka = 1120f;
     private const float Vyska = 1440f;
 
-    // kde deska visi: vpravo od zakaznika, ve stejne hloubce jako on
-    private static readonly Vector3 Pozice = new Vector3(-10.05f, 6.47f, -15.71f);
-    private const float SirkaVeSvete = 6.59f;
+    // kde deska visi: tesne za pultem vpravo od zakaznika, pred prkennou zastenou
+    private static readonly Vector3 Pozice = new Vector3(-7.91f, 5.62f, -11.31f);
+    private const float SirkaVeSvete = 3.95f;
 
     private const float SchovanaVys = Vyska; // o tolik vys uz deska neni z pultu videt
     private const float DobaPadu = 0.55f;
