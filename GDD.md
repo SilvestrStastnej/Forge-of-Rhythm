@@ -134,8 +134,8 @@ empty list).
 A worn wooden board with a parchment notice pinned to it stands in the world,
 to the right of the customer. It shows only while the player stands at the counter,
 faces the customer and isn't looking down. It drops in from above with a
-small bounce, and jumps back up when it goes away. It replaces the customer's spoken
-greeting.
+small bounce, and jumps back up when it goes away. Its chains run up behind the roof, so
+their ends are never seen. It replaces the customer's spoken greeting.
 
 - **Order**: the item's name, a dark ink drawing of it, the customer's demands, and
   the two choices on their own paper slips.
@@ -441,3 +441,4 @@ We will come back to these after the roadmap.
 | 2026-12-25 | The order board is back in the world, not stuck to the screen; it still shows only at the counter (4.3). |
 | 2026-12-25 | Yard around the customer: plank screen, fence and ground now, clutter and trees later; customers no longer turn to the camera (3, 4.1, 7.1). |
 | 2026-12-25 | Yard: added grass, flowers, bushes, trees, clutter, a dirt trail and a torch (3, 7.1). |
+| 2026-12-25 | The order board's chains reach up behind the roof, and the board hides fully above it (4.3). |

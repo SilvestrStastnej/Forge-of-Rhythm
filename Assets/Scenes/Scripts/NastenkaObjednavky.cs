@@ -17,9 +17,16 @@ public class NastenkaObjednavky : MonoBehaviour
     private static readonly Vector3 Pozice = new Vector3(-7.91f, 5.62f, -11.31f);
     private const float SirkaVeSvete = 3.95f;
 
-    private const float SchovanaVys = Vyska; // o tolik vys uz deska neni z pultu videt
-    private const float DobaPadu = 0.55f;
-    private const float DobaOdskoku = 0.35f;
+    // retezy pokracuji nad obrazek desky az nad strechu, at neni videt jejich konec.
+    // Spodek obrazku retezu se prolina do retezu, ktere uz na desce jsou.
+    private const float SirkaRetezu = 80f;
+    private const float VyskaRetezu = 1544f;
+    private const float PresahRetezu = 64f;
+    private static readonly float[] RetezyX = { 250f, 906f };
+
+    private const float SchovanaVys = 2350f; // o tolik vys je deska cela schovana nad strechou
+    private const float DobaPadu = 0.7f;
+    private const float DobaOdskoku = 0.42f;
 
     private static readonly Color Inkoust = new Color32(30, 14, 8, 255);
     private static readonly Color Cervena = new Color32(128, 20, 14, 255);
@@ -105,21 +112,21 @@ public class NastenkaObjednavky : MonoBehaviour
         if (t < 2f / dil)
         {
             t -= 1.5f / dil;
-            return 1f - (1f - (sila * t * t + 0.75f)) * 0.4f;
+            return 1f - (1f - (sila * t * t + 0.75f)) * 0.25f;
         }
         if (t < 2.5f / dil)
         {
             t -= 2.25f / dil;
-            return 1f - (1f - (sila * t * t + 0.9375f)) * 0.4f;
+            return 1f - (1f - (sila * t * t + 0.9375f)) * 0.25f;
         }
         t -= 2.625f / dil;
-        return 1f - (1f - (sila * t * t + 0.984375f)) * 0.4f;
+        return 1f - (1f - (sila * t * t + 0.984375f)) * 0.25f;
     }
 
     // 0 az 1: nejdriv kousek zpatky (deska poklesne), pak rychle pryc
     private static float Rozmach(float t)
     {
-        return t * t * (2.7f * t - 1.7f);
+        return t * t * (2.35f * t - 1.35f);
     }
 
     // nova objednavka: nazev, obrazek, pozadavky a volby prijmout / odmitnout.
@@ -193,6 +200,16 @@ public class NastenkaObjednavky : MonoBehaviour
         deska = Obrazek("Deska");
         deska.rectTransform.sizeDelta = new Vector2(Sirka, Vyska);
         deska.rectTransform.anchoredPosition = new Vector2(Sirka / 2f, -Vyska / 2f);
+
+        Texture2D retez = NactiObrazek("Nastenka/Retez");
+        foreach (float x in RetezyX)
+        {
+            RawImage obrazek = Obrazek("Retez");
+            obrazek.texture = retez;
+            obrazek.enabled = retez != null;
+            obrazek.rectTransform.sizeDelta = new Vector2(SirkaRetezu, VyskaRetezu);
+            obrazek.rectTransform.anchoredPosition = new Vector2(x, VyskaRetezu / 2f - PresahRetezu);
+        }
 
         predmet = Obrazek("Predmet");
 
