@@ -20,6 +20,10 @@ public static class PismoHry
     private static TMP_FontAsset pismoTextu;
     private static TMP_FontAsset pismoNadpisu;
 
+    // pro texty vytvorene v kodu az po nacteni sceny (ty se nevymeni samy)
+    public static TMP_FontAsset Text => pismoTextu;
+    public static TMP_FontAsset Nadpis => pismoNadpisu;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Priprav()
     {

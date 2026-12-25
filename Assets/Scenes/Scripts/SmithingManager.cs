@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -20,7 +19,8 @@ public class SmithingManager : MonoBehaviour
     public AudioSource AuSource;
     public RectTransform SpawnArea;
     private GameObject newFab;
-    [SerializeField] private TextMeshProUGUI Vyhodnoceni;
+    private const float DobaVysledku = 5f; // jak dlouho jde vysledky cist
+    private SvitekVysledku svitek;
 
     private double StartDspTime;
     private double SongPosition;
@@ -28,6 +28,12 @@ public class SmithingManager : MonoBehaviour
 
     private readonly List<Song.HitObjectData> queue = new List<Song.HitObjectData>();
     private int nextHitIndex = 0;
+
+    private void Awake()
+    {
+        // uz pri startu, aby se obrazky nenacitaly az pri vysledku
+        svitek = SvitekVysledku.Vytvor();
+    }
 
     private void OnEnable()
     {
@@ -83,17 +89,15 @@ public class SmithingManager : MonoBehaviour
         double konecDsp = StartDspTime + lastEnd + 1.0;
         while (AudioSettings.dspTime < konecDsp)
             yield return null;
-        AcuracyCalculation();
-        Vyhodnoceni.gameObject.SetActive(true);
         AuSource.Stop();
-        yield return new WaitForSeconds(5f);
+        BestResult best = UlozVysledek();
+        yield return svitek.Ukaz(SongInUse.songTitle, vysledek, best, DobaVysledku);
         queue.Clear();
         nextHitIndex = 0;
         cam1.gameObject.SetActive(true);
         cam2.gameObject.SetActive(false);
         SmithEnd?.Invoke(vysledek);
         Cursor.lockState = CursorLockMode.Locked;
-        Vyhodnoceni.gameObject.SetActive(false);
         Destroy(newFab);
     }
 
@@ -168,13 +172,9 @@ public class SmithingManager : MonoBehaviour
             vysledek.score += Score;
     }
 
-    private void AcuracyCalculation()
+    private BestResult UlozVysledek()
     {
         SaveSystem.Instance.SaveResult(vysledek.songId, vysledek.score, vysledek.Acuracy);
-        BestResult best = SaveSystem.Instance.GetBest(vysledek.songId);
-
-        Vyhodnoceni.text =
-            $"Score: {vysledek.score} Accuracy: {vysledek.Acuracy:F1} %\n\n" +
-            $"BEST Score: {best.bestScore} BEST Accuracy: {best.bestAccuracy:F1} %";
+        return SaveSystem.Instance.GetBest(vysledek.songId);
     }
 }

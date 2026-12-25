@@ -1,0 +1,15 @@
+Sources of the scroll pictures (Svitek.png, SvitekOtevreni.png, SvitekZavreni.png)
+
+All pictures are from Smithsonian Open Access and are marked CC0 (free to use, no credit required).
+The roller wood uses the texture Wood006 already in the game project.
+
+- horseshoe, CC0, NMAH-AHB2011q39755: https://n2t.net/ark:/65665/ng49ca746a4-e79a-704b-e053-15f76fa0b4fa
+- Pipe Tongs, CC0, NMAH-AHB2014q069128: https://n2t.net/ark:/65665/ng49ca746b3-c109-704b-e053-15f76fa0b4fa
+- Fireplace Bellows, CC0, NMAH-AHB2014q069994: https://n2t.net/ark:/65665/ng49ca746b3-17f7-704b-e053-15f76fa0b4fa
+- An Elegy by Alex Smith (Copp Family), CC0, NMAH-AHB2014q066254: https://n2t.net/ark:/65665/ng49ca746aa-a721-704b-e053-15f76fa0b4fa
+- hammer, cobbler's, CC0, NMAH-AHB2011q39757: https://n2t.net/ark:/65665/ng49ca746a4-f1d1-704b-e053-15f76fa0b4fa
+- Scots Two-Handed Sword, CC0, NMAH-AHB2015q115065: https://n2t.net/ark:/65665/ng49ca746a2-6e32-704b-e053-15f76fa0b4fa
+- Music Manuscript Title Sheet, CC0, NMAH-AHB2014q066333: https://n2t.net/ark:/65665/ng49ca746aa-ada6-704b-e053-15f76fa0b4fa
+- The Blacksmith's Shop (J. Alden Weir, born West Point, NY 1852-died New York City 1919), CC0, SAAM-1972.84.74_1: https://americanart.si.edu/collections/search/artwork/?id=27339
+- Fire Axe (unknown), CC0, NMAH-AHB2020q036340: https://n2t.net/ark:/65665/ng49ca746ac-c461-704b-e053-15f76fa0b4fa
+- Burning Oil Well at Night, near Rouseville, Pennsylvania (James Hamilton, born near Belfast, Ireland 1819-died San Francisco, CA 1878), CC0, SAAM-1977.50_1: https://americanart.si.edu/collections/search/artwork/?id=9887

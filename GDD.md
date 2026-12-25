@@ -10,7 +10,7 @@
 | Main scene | `Assets/Scenes/SampleScene.unity` |
 | In-game language | Czech |
 | Platform | PC, keyboard and mouse |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-25 |
 
 Each feature below carries a status:
 
@@ -52,7 +52,8 @@ customer who does not pay (section 5.5).
 4. **Accept**: the order starts. The customer waits ("Čekám na dokončení mé objednávky.").
 5. The player walks to the anvil, looks at it and presses **E** to start forging.
 6. The rhythm minigame plays one song for the ordered item (section 5).
-7. The result screen shows score and accuracy, plus the best score for that song.
+7. The result screen (a scroll, section 5.6) shows the song's name, score and accuracy,
+   plus the best score and accuracy for that song.
 8. The player returns to the customer and presses **1** to hand over the item.
 9. The customer says goodbye and leaves, and the next customer arrives.
 
@@ -136,8 +137,8 @@ empty list).
 - The song plays through an `AudioSource`, scheduled on the DSP clock so notes stay
   in sync with the audio.
 - Notes appear inside the `SpawnArea` UI rectangle at the positions from the beatmap.
-- When the last note has been handled, the result screen shows for 5 seconds, then
-  the game returns to the shop camera.
+- When the last note has been handled, the result screen opens (section 5.6). Its results
+  can be read for 5 seconds, then it closes and the game returns to the shop camera.
 
 ### 5.2 Hit circle (Done)
 
@@ -241,6 +242,31 @@ themselves; they will be set once the shop exists.)*
 | 100 % | Super happy | Double the normal price |
 
 There is no fail state: an angry customer is the worst outcome.
+
+### 5.6 Result screen (Partial: code written, needs a play-test)
+
+The result of a forging run is shown on an old parchment scroll in the middle of the
+screen, almost as tall as the screen. The scroll is worn, torn and burnt at the edges,
+with old prints of a blacksmith at his forge, a sword, an axe, a hammer, a horseshoe,
+tongs and bellows.
+
+In Czech, from top to bottom, it shows:
+
+- the song's name,
+- Skóre (score) and Přesnost (accuracy) of this run,
+- Nejlepší skóre and Nejlepší přesnost (best score and best accuracy) for the song.
+  The best results already include this run.
+
+The scroll opens and closes like choppy stop-motion paper, at 12 frames per second:
+
+1. **Opening** (12 frames, 1 s): the rolled-up scroll pops in, then unrolls in jerks as
+   crumpled paper and flattens out.
+2. The results pop in once the paper is flat and stay for 5 seconds.
+3. **Closing** (8 frames, about 0.7 s): the results disappear, the paper crumples, rolls
+   up and shrinks away. Then the game returns to the shop camera.
+
+The pictures come from the Smithsonian's open collection (CC0, free to use). Their list is
+in `Assets/Scenes/Resources/Svitek/Zdroje.txt`.
 
 ---
 
@@ -369,3 +395,4 @@ We will come back to these after the roadmap.
 | 2026-12-24 | Slider head, ball and judgement text are the same size as the hit circle (100 units, was 61); arrow square 80 (was 50); catch radius 50 (was 40) (5.2, 5.3). |
 | 2026-12-24 | Sliders: a head press within 0.10 s of the beat loses no hold time; catch and keep areas are square like the visible ring; a late head press holds the ball at once (5.3). |
 | 2026-12-24 | Fast repeat sliders (0.25 s or less per pass): holding still on the head counts as holding the ball, so their paths can be longer and the line is visible (5.3). |
+| 2026-12-25 | Result screen is a worn parchment scroll with the song's name, results and best results, and a choppy opening and closing animation (5.6). |
