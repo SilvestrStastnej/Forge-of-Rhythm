@@ -28,6 +28,10 @@ public class Controlz : MonoBehaviour
     public bool YouGood = false;
     private GameControls controls;
 
+    // hrac stoji u pultu, je otoceny k zakaznikovi a nediva se dolu (kvuli nastence)
+    public bool DivaSeNaZakaznika =>
+        YouGood && !isSmithing && !isLooking && Vector3.Dot(transform.forward, Vector3.back) > 0.7f;
+
 
 
     private void OnEnable()

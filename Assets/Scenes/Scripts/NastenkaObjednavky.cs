@@ -4,7 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Nastenka s objednavkou zakaznika (GDD 4.3): drevena deska s pergamenem a listecky s volbami.
-// Stoji ve svete za pultem. Vytvari se cela v kodu, v editoru neni co zapojovat.
+// Kresli se na obrazovku, jen kdyz hrac stoji u pultu a diva se na zakaznika.
+// Vytvari se cela v kodu, v editoru neni co zapojovat.
 // Obrazky jsou v Resources/Nastenka, obrazek predmetu se jmenuje stejne jako ItemData.
 public class NastenkaObjednavky : MonoBehaviour
 {
@@ -12,9 +13,9 @@ public class NastenkaObjednavky : MonoBehaviour
     private const float Sirka = 1120f;
     private const float Vyska = 1440f;
 
-    // kde deska stoji: vpravo od zakaznika, ve stejne hloubce jako on
-    private static readonly Vector3 Pozice = new Vector3(-10.05f, 6.47f, -15.71f);
-    private const float SirkaVeSvete = 6.59f;
+    // kde je deska na obrazovce 1920 x 1080: stred vpravo nahore od stredu obrazovky, vpravo od zakaznika
+    private static readonly Vector2 Pozice = new Vector2(454f, 180f);
+    private const float Meritko = 0.5f;
 
     private static readonly Color Inkoust = new Color32(30, 14, 8, 255);
     private static readonly Color Cervena = new Color32(128, 20, 14, 255);
@@ -26,6 +27,11 @@ public class NastenkaObjednavky : MonoBehaviour
         { "KratkyMec", "Krátký meč" },
         { "DlouhyMec", "Dlouhý meč" }
     };
+
+    private Canvas canvas;
+    private Controlz hrac;
+    private RectTransform plocha; // sem patri vsechny obrazky a texty desky
+    private bool maObsah;
 
     private RawImage deska;
     private RawImage predmet;
@@ -43,18 +49,26 @@ public class NastenkaObjednavky : MonoBehaviour
     {
         var obj = new GameObject("NastenkaObjednavky", typeof(RectTransform));
         var canvas = obj.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 5; // pod svitkem s vysledky
+        canvas.enabled = false;
 
-        var rect = (RectTransform)obj.transform;
-        rect.sizeDelta = new Vector2(Sirka, Vyska);
-        rect.position = Pozice;
-        rect.rotation = Quaternion.Euler(0f, 180f, 0f); // lícem k hraci, stejne jako text ve scene
-        rect.localScale = Vector3.one * (SirkaVeSvete / Sirka);
+        // Expand: na uzsi obrazovce se deska zmensi, ale neuteze mimo ni
+        var meritko = obj.AddComponent<CanvasScaler>();
+        meritko.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        meritko.referenceResolution = new Vector2(1920f, 1080f);
+        meritko.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         var nastenka = obj.AddComponent<NastenkaObjednavky>();
+        nastenka.canvas = canvas;
+        nastenka.hrac = FindAnyObjectByType<Controlz>();
         nastenka.Postav();
-        obj.SetActive(false);
         return nastenka;
+    }
+
+    private void LateUpdate()
+    {
+        canvas.enabled = maObsah && hrac != null && hrac.DivaSeNaZakaznika;
     }
 
     // nova objednavka: nazev, obrazek, pozadavky a volby prijmout / odmitnout.
@@ -79,7 +93,7 @@ public class NastenkaObjednavky : MonoBehaviour
             predmet.rectTransform.anchoredPosition = new Vector2(582f, maPozadavky ? -595f : -625f);
         }
 
-        gameObject.SetActive(true);
+        maObsah = true;
     }
 
     // objednavka prijata: papir zustava, zbyde jen listecek s predanim
@@ -106,12 +120,12 @@ public class NastenkaObjednavky : MonoBehaviour
         rozlouceni.text = text;
         predmet.enabled = false;
         deska.texture = bezListecku;
-        gameObject.SetActive(true);
+        maObsah = true;
     }
 
     public void Skryj()
     {
-        gameObject.SetActive(false);
+        maObsah = false;
     }
 
     private void Postav()
@@ -119,6 +133,12 @@ public class NastenkaObjednavky : MonoBehaviour
         bezListecku = NactiObrazek("Nastenka/Nastenka");
         jedenListecek = NactiObrazek("Nastenka/Nastenka1");
         dvaListecky = NactiObrazek("Nastenka/Nastenka2");
+
+        plocha = new GameObject("Plocha", typeof(RectTransform)).GetComponent<RectTransform>();
+        plocha.SetParent(transform, false);
+        plocha.sizeDelta = new Vector2(Sirka, Vyska);
+        plocha.anchoredPosition = Pozice;
+        plocha.localScale = Vector3.one * Meritko;
 
         deska = Obrazek("Deska");
         deska.rectTransform.sizeDelta = new Vector2(Sirka, Vyska);
@@ -138,7 +158,7 @@ public class NastenkaObjednavky : MonoBehaviour
     private RectTransform Prvek(string jmeno)
     {
         var obj = new GameObject(jmeno, typeof(RectTransform));
-        obj.transform.SetParent(transform, false);
+        obj.transform.SetParent(plocha, false);
         var rect = (RectTransform)obj.transform;
         rect.anchorMin = new Vector2(0f, 1f);
         rect.anchorMax = new Vector2(0f, 1f);

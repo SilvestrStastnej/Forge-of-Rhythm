@@ -23,6 +23,14 @@ public abstract class Character : MonoBehaviour
         RollItem();
     }
 
+    // obrazek zakaznika je plochy, proto se natacime za kamerou, at neni z boku splacly
+    private void LateUpdate()
+    {
+        Camera kamera = Camera.main;
+        if (kamera != null)
+            transform.rotation = Quaternion.Euler(0f, kamera.transform.eulerAngles.y - 180f, 0f);
+    }
+
     private void RollItem()
     {
         RequestedItem = CharData.items[UnityEngine.Random.Range(0, CharData.items.Count)];

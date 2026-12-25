@@ -95,7 +95,8 @@ player can look at the forge from outside. A path and grass will be added there 
 
 Each customer type is a prefab with a `Character` subclass and a `CharacterData`
 asset (`Assets/Scenes/ScriptableObjects/`). The customer picks one random item from
-their list when they arrive.
+their list when they arrive. The customer's flat picture always turns to face the
+camera, so it never looks squashed from the side.
 
 | Customer | Prefab / script | Orders | Texts | Status |
 |---|---|---|---|---|
@@ -129,8 +130,9 @@ empty list).
 
 ### 4.3 Order board (Partial: code written, needs a play-test)
 
-A worn wooden board with a parchment notice pinned to it stands to the right of the
-customer. It replaces the customer's spoken greeting.
+A worn wooden board with a parchment notice pinned to it is drawn flat on the screen,
+to the right of the customer. It shows only while the player stands at the counter,
+faces the customer and isn't looking down. It replaces the customer's spoken greeting.
 
 - **Order**: the item's name, a dark ink drawing of it, the customer's demands, and
   the two choices on their own paper slips.
@@ -414,3 +416,4 @@ We will come back to these after the roadmap.
 | 2026-12-25 | Result screen is a worn parchment scroll with the song's name, results and best results, and a choppy opening and closing animation (5.6). |
 | 2026-12-25 | The result scroll closes on a left click instead of after 5 seconds, with a hint on the scroll (5.1, 5.6). |
 | 2026-12-25 | Order board: a wooden board with a pinned parchment shows the item, its picture, the customer's demands and the choices; it replaces greetings and Armor's speech bubble (2, 4.1, 4.3). |
+| 2026-12-25 | The order board is drawn on the screen, only at the counter; customers turn to face the camera (4.1, 4.3). |
