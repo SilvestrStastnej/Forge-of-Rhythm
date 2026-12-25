@@ -19,7 +19,6 @@ public class SmithingManager : MonoBehaviour
     public AudioSource AuSource;
     public RectTransform SpawnArea;
     private GameObject newFab;
-    private const float DobaVysledku = 5f; // jak dlouho jde vysledky cist
     private SvitekVysledku svitek;
 
     private double StartDspTime;
@@ -91,7 +90,7 @@ public class SmithingManager : MonoBehaviour
             yield return null;
         AuSource.Stop();
         BestResult best = UlozVysledek();
-        yield return svitek.Ukaz(SongInUse.songTitle, vysledek, best, DobaVysledku);
+        yield return svitek.Ukaz(SongInUse.songTitle, vysledek, best);
         queue.Clear();
         nextHitIndex = 0;
         cam1.gameObject.SetActive(true);

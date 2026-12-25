@@ -77,7 +77,7 @@ Defined in `Assets/GameControls.inputactions` (new Input System).
 | E | Interact | Starts forging, only during an order and when looking at the anvil. |
 | 1 / Numpad 1 | Accept | Accept an order, or hand over a finished item. |
 | 2 / Numpad 2 | Decline | Decline an order. |
-| Mouse click | Hit note | During the rhythm minigame. Cursor is unlocked only then. |
+| Mouse click | Hit note, close the results | During the rhythm minigame and on the result screen (left button). Cursor is unlocked only then. |
 
 Movement is grid-based and step-by-step, not free movement.
 
@@ -137,8 +137,8 @@ empty list).
 - The song plays through an `AudioSource`, scheduled on the DSP clock so notes stay
   in sync with the audio.
 - Notes appear inside the `SpawnArea` UI rectangle at the positions from the beatmap.
-- When the last note has been handled, the result screen opens (section 5.6). Its results
-  can be read for 5 seconds, then it closes and the game returns to the shop camera.
+- When the last note has been handled, the result screen opens (section 5.6). It stays
+  open until the player clicks, then it closes and the game returns to the shop camera.
 
 ### 5.2 Hit circle (Done)
 
@@ -256,12 +256,15 @@ In Czech, from top to bottom, it shows:
 - Skóre (score) and Přesnost (accuracy) of this run,
 - Nejlepší skóre and Nejlepší přesnost (best score and best accuracy) for the song.
   The best results already include this run.
+- on the bottom roller, the hint "Klikni levým tlačítkem myši" (click the left mouse
+  button), slowly blinking.
 
 The scroll opens and closes like choppy stop-motion paper, at 12 frames per second:
 
 1. **Opening** (12 frames, 1 s): the rolled-up scroll pops in, then unrolls in jerks as
    crumpled paper and flattens out.
-2. The results pop in once the paper is flat and stay for 5 seconds.
+2. The results pop in once the paper is flat and stay until the player clicks the left
+   mouse button anywhere. There is no time limit. Clicks during the opening do nothing.
 3. **Closing** (8 frames, about 0.7 s): the results disappear, the paper crumples, rolls
    up and shrinks away. Then the game returns to the shop camera.
 
@@ -396,3 +399,4 @@ We will come back to these after the roadmap.
 | 2026-12-24 | Sliders: a head press within 0.10 s of the beat loses no hold time; catch and keep areas are square like the visible ring; a late head press holds the ball at once (5.3). |
 | 2026-12-24 | Fast repeat sliders (0.25 s or less per pass): holding still on the head counts as holding the ball, so their paths can be longer and the line is visible (5.3). |
 | 2026-12-25 | Result screen is a worn parchment scroll with the song's name, results and best results, and a choppy opening and closing animation (5.6). |
+| 2026-12-25 | The result scroll closes on a left click instead of after 5 seconds, with a hint on the scroll (5.1, 5.6). |

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Obrazovka s vysledkem kovani: stary pergamenovy svitek (GDD 5.6).
@@ -12,6 +13,7 @@ public class SvitekVysledku : MonoBehaviour
     private const float SnimkuZaVterinu = 12f;
     private const int SnimkuOtevreni = 12;
     private const int SnimkuZavreni = 8;
+    private const float BlikaniNapovedy = 0.5f; // po kolika sekundach se zmeni jas napovedy
     private const int SloupcuArchu = 4;      // snimky jsou v archu po ctyrech vedle sebe
 
     // rozmery obrazku Svitek.png, podle nich se umistuji texty
@@ -39,6 +41,7 @@ public class SvitekVysledku : MonoBehaviour
     private TextMeshProUGUI skore;
     private TextMeshProUGUI presnost;
     private TextMeshProUGUI nejlepsi;
+    private TextMeshProUGUI napoveda;
 
     public static SvitekVysledku Vytvor()
     {
@@ -58,8 +61,8 @@ public class SvitekVysledku : MonoBehaviour
         return vysledky;
     }
 
-    // otevre svitek, necha vysledky precist a zase ho zavre
-    public IEnumerator Ukaz(string nazevSkladby, VysledekKovani vysledek, BestResult best, float dobaCteni)
+    // otevre svitek, pocka na kliknuti levym tlacitkem a zase ho zavre
+    public IEnumerator Ukaz(string nazevSkladby, VysledekKovani vysledek, BestResult best)
     {
         nazev.text = nazevSkladby;
         skore.text = vysledek.score.ToString("N0", CeskaCisla);
@@ -82,7 +85,15 @@ public class SvitekVysledku : MonoBehaviour
         yield return snimek;
         texty.localScale = Vector3.one;
 
-        yield return new WaitForSeconds(dobaCteni);
+        // kliknuti behem otevirani se nepocita, treba kdyz hrac jeste dohrava posledni notu
+        yield return null;
+        float cas = 0f;
+        while (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            cas += Time.deltaTime;
+            napoveda.alpha = Mathf.FloorToInt(cas / BlikaniNapovedy) % 2 == 0 ? 1f : 0.45f;
+            yield return null;
+        }
 
         texty.gameObject.SetActive(false);
         yield return Prehraj(archZavreni, SnimkuZavreni);
@@ -142,6 +153,10 @@ public class SvitekVysledku : MonoBehaviour
         presnost = Text("Presnost", new Rect(755f, 770f, 500f, 160f), PismoHry.Nadpis, 118f, Cervena, TextAlignmentOptions.Right);
 
         nejlepsi = Text("Nejlepsi", new Rect(480f, 1030f, 800f, 150f), PismoHry.Text, 54f, Inkoust, TextAlignmentOptions.Center);
+
+        // napoveda je na spodni rolce, kde pod ni neni zadna kresba
+        napoveda = Text("Napoveda", new Rect(330f, 1874f, 1100f, 96f), PismoHry.Text, 64f, Inkoust, TextAlignmentOptions.Center);
+        napoveda.text = "Klikni levým tlačítkem myši";
 
         texty.gameObject.SetActive(false);
     }
