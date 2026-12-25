@@ -13,9 +13,13 @@ public class NastenkaObjednavky : MonoBehaviour
     private const float Sirka = 1120f;
     private const float Vyska = 1440f;
 
-    // kde je deska na obrazovce 1920 x 1080: stred vpravo nahore od stredu obrazovky, vpravo od zakaznika
-    private static readonly Vector2 Pozice = new Vector2(454f, 180f);
+    // kde visi deska na obrazovce 1920 x 1080: stred desky od stredu horniho okraje, vpravo od zakaznika
+    private static readonly Vector2 Pozice = new Vector2(454f, -360f);
     private const float Meritko = 0.5f;
+
+    private const float SchovanaVys = 720f; // o tolik vys uz deska neni videt
+    private const float DobaPadu = 0.55f;
+    private const float DobaOdskoku = 0.35f;
 
     private static readonly Color Inkoust = new Color32(30, 14, 8, 255);
     private static readonly Color Cervena = new Color32(128, 20, 14, 255);
@@ -32,6 +36,10 @@ public class NastenkaObjednavky : MonoBehaviour
     private Controlz hrac;
     private RectTransform plocha; // sem patri vsechny obrazky a texty desky
     private bool maObsah;
+    private bool dole;              // deska pada dolu nebo uz visi
+    private float vys = SchovanaVys; // o kolik je deska prave vys, nez kde visi
+    private float odkud;            // vyska na zacatku pohybu
+    private float cas;
 
     private RawImage deska;
     private RawImage predmet;
@@ -66,9 +74,53 @@ public class NastenkaObjednavky : MonoBehaviour
         return nastenka;
     }
 
+    // deska shora spadne a odrazi se, pri odchodu se trochu zhoupne a vyskoci zpatky nahoru
     private void LateUpdate()
     {
-        canvas.enabled = maObsah && hrac != null && hrac.DivaSeNaZakaznika;
+        bool chci = maObsah && hrac != null && hrac.DivaSeNaZakaznika;
+        if (chci != dole)
+        {
+            // pohyb navaze tam, kde deska prave je, i kdyz se hrac otoci v pulce
+            dole = chci;
+            odkud = vys;
+            cas = 0f;
+        }
+
+        cas += Time.deltaTime;
+        if (dole)
+            vys = odkud * (1f - Odraz(Mathf.Clamp01(cas / DobaPadu)));
+        else
+            vys = Mathf.LerpUnclamped(odkud, SchovanaVys, Rozmach(Mathf.Clamp01(cas / DobaOdskoku)));
+
+        plocha.anchoredPosition = Pozice + new Vector2(0f, vys);
+        canvas.enabled = dole || vys < SchovanaVys;
+    }
+
+    // 0 az 1: zrychluje jako pad, dole dvakrat mensim odrazem poskoci
+    private static float Odraz(float t)
+    {
+        const float sila = 7.5625f;
+        const float dil = 2.75f;
+        if (t < 1f / dil)
+            return sila * t * t;
+        if (t < 2f / dil)
+        {
+            t -= 1.5f / dil;
+            return 1f - (1f - (sila * t * t + 0.75f)) * 0.4f;
+        }
+        if (t < 2.5f / dil)
+        {
+            t -= 2.25f / dil;
+            return 1f - (1f - (sila * t * t + 0.9375f)) * 0.4f;
+        }
+        t -= 2.625f / dil;
+        return 1f - (1f - (sila * t * t + 0.984375f)) * 0.4f;
+    }
+
+    // 0 az 1: nejdriv kousek zpatky (deska poklesne), pak rychle pryc
+    private static float Rozmach(float t)
+    {
+        return t * t * (2.7f * t - 1.7f);
     }
 
     // nova objednavka: nazev, obrazek, pozadavky a volby prijmout / odmitnout.
@@ -137,7 +189,9 @@ public class NastenkaObjednavky : MonoBehaviour
         plocha = new GameObject("Plocha", typeof(RectTransform)).GetComponent<RectTransform>();
         plocha.SetParent(transform, false);
         plocha.sizeDelta = new Vector2(Sirka, Vyska);
-        plocha.anchoredPosition = Pozice;
+        plocha.anchorMin = new Vector2(0.5f, 1f); // od horniho okraje, at retezy nekonci ve vzduchu
+        plocha.anchorMax = new Vector2(0.5f, 1f);
+        plocha.anchoredPosition = Pozice + new Vector2(0f, vys);
         plocha.localScale = Vector3.one * Meritko;
 
         deska = Obrazek("Deska");
