@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 public class CharManager : MonoBehaviour
@@ -20,11 +19,15 @@ public class CharManager : MonoBehaviour
     [SerializeField] private Transform CharacterPoint2;
     [SerializeField] private Transform CharacterSpawn;
     [SerializeField] private List<GameObject> CharPrefabs;
-    public TextMeshProUGUI Moznosti;
-    public TextMeshProUGUI Obsah;
+    public NastenkaObjednavky Nastenka { get; private set; }
 
     public GameObject newFab;
 
+
+    private void Awake()
+    {
+        Nastenka = NastenkaObjednavky.Vytvor();
+    }
 
     private void OnEnable()
     {

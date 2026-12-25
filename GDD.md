@@ -46,10 +46,10 @@ customer who does not pay (section 5.5).
 ## 2. Core loop (Done, with gaps)
 
 1. A random customer walks in from the door to the counter.
-2. They greet you and say what they want. The player is offered
-   `1. prijmout` (accept) or `2. odmitnout` (decline).
+2. Their order appears on the order board (section 4.3). The player is offered
+   `1. Přijmout` (accept) or `2. Odmítnout` (decline).
 3. **Decline**: the customer says goodbye and leaves. A new customer arrives.
-4. **Accept**: the order starts. The customer waits ("Čekám na dokončení mé objednávky.").
+4. **Accept**: the order starts. The order stays on the board while the customer waits.
 5. The player walks to the anvil, looks at it and presses **E** to start forging.
 6. The rhythm minigame plays one song for the ordered item (section 5).
 7. The result screen (a scroll, section 5.6) shows the song's name, score and accuracy,
@@ -97,15 +97,16 @@ Each customer type is a prefab with a `Character` subclass and a `CharacterData`
 asset (`Assets/Scenes/ScriptableObjects/`). The customer picks one random item from
 their list when they arrive.
 
-| Customer | Prefab / script | Orders | Dialogue | Status |
+| Customer | Prefab / script | Orders | Texts | Status |
 |---|---|---|---|---|
 | PodKon (horse) | `PodKon` | Podkova (horseshoe) | Written | Done |
 | Drevo (woodcutter) | `Drevo` | Sekera (axe) | Written | Done, but the axe has no song |
-| Armor (knight) | `Armor` | Krátký meč, Dlouhý meč | None by design | Done: he never speaks, only shows the sword he wants in a speech bubble |
+| Armor (knight) | `Armor` | Krátký meč, Dlouhý meč | None by design | Done: he never speaks, his order on the board is only a picture of the sword |
 
-Dialogue lives in `Assets/Resources/Text.json` (Czech). For each customer the first
-two lines are greetings and the rest are goodbyes. Armor's entries are intentionally
-empty.
+Customer texts live in `Assets/Scenes/Resources/Text.json` (Czech). Each customer has
+`pozadavky` (the demands listed on the order board) and `rozlouceni` (goodbye lines,
+one is picked at random). Customers don't greet. Armor's lists are intentionally empty.
+The current demands are placeholders; they are flavour only and don't affect forging.
 
 ### 4.2 Items (Partial)
 
@@ -125,6 +126,18 @@ See section 8.)*
 
 **Known issue**: ordering an item with no songs breaks forging (random pick from an
 empty list).
+
+### 4.3 Order board (Partial: code written, needs a play-test)
+
+A worn wooden board with a parchment notice pinned to it stands to the right of the
+customer. It replaces the customer's spoken greeting.
+
+- **Order**: the item's name, a dark ink drawing of it, the customer's demands, and
+  the two choices on their own paper slips.
+- **Armor**: only the drawing of the sword.
+- **Waiting**: after accepting, the notice stays and one slip remains, `1. Předat zboží`.
+- **Goodbye**: the notice shows only the goodbye line for 2 seconds, then the board
+  disappears. A customer without goodbye lines (Armor) has no board at this point.
 
 ---
 
@@ -400,3 +413,4 @@ We will come back to these after the roadmap.
 | 2026-12-24 | Fast repeat sliders (0.25 s or less per pass): holding still on the head counts as holding the ball, so their paths can be longer and the line is visible (5.3). |
 | 2026-12-25 | Result screen is a worn parchment scroll with the song's name, results and best results, and a choppy opening and closing animation (5.6). |
 | 2026-12-25 | The result scroll closes on a left click instead of after 5 seconds, with a hint on the scroll (5.1, 5.6). |
+| 2026-12-25 | Order board: a wooden board with a pinned parchment shows the item, its picture, the customer's demands and the choices; it replaces greetings and Armor's speech bubble (2, 4.1, 4.3). |

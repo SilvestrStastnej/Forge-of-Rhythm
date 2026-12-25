@@ -1,17 +1,24 @@
 {
-    "PodKon": [
-      "Navštivuji vaší instituci za účelem získání podkovy.",
-      "Podkova.",
-      "Nazdar "
-  ],
-    "Drevo": [
-      "Jednu sekyru chlape!",
-      "*Zvuky tukani do dreva*",
-      "Ka-Kaw"
-    ],
-    "Armor": [
-      "",
-      "",
-      ""
-    ]
+    "PodKon": {
+        "pozadavky": [
+            "pevná a poctivá",
+            "sedne na kopyto"
+        ],
+        "rozlouceni": [
+            "Nazdar "
+        ]
+    },
+    "Drevo": {
+        "pozadavky": [
+            "ostrá jako zobák",
+            "na tvrdé dřevo"
+        ],
+        "rozlouceni": [
+            "Ka-Kaw"
+        ]
+    },
+    "Armor": {
+        "pozadavky": [],
+        "rozlouceni": []
+    }
 }

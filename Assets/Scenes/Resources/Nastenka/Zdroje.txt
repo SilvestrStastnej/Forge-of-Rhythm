@@ -1,0 +1,3 @@
+Obrazky slozene z fotek Smithsonian Open Access (CC0, NMAH: AHB2014q066254, AHB2014q069146,
+AHB2011q39755, AHB2020q036340) a textur drevo/kov z projektu. Mece jsou prekreslene
+Sprites/KratkyMecUI a Sprites/LongSword.
