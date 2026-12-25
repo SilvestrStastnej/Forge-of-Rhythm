@@ -130,9 +130,9 @@ empty list).
 
 ### 4.3 Order board (Partial: code written, needs a play-test)
 
-A worn wooden board with a parchment notice pinned to it is drawn flat on the screen,
+A worn wooden board with a parchment notice pinned to it stands in the world,
 to the right of the customer. It shows only while the player stands at the counter,
-faces the customer and isn't looking down. It drops in from the top of the screen with a
+faces the customer and isn't looking down. It drops in from above with a
 small bounce, and jumps back up when it goes away. It replaces the customer's spoken
 greeting.
 
@@ -420,3 +420,4 @@ We will come back to these after the roadmap.
 | 2026-12-25 | Order board: a wooden board with a pinned parchment shows the item, its picture, the customer's demands and the choices; it replaces greetings and Armor's speech bubble (2, 4.1, 4.3). |
 | 2026-12-25 | The order board is drawn on the screen, only at the counter; customers turn to face the camera (4.1, 4.3). |
 | 2026-12-25 | The order board drops in from the top with a bounce and jumps back up when the player leaves (4.3). |
+| 2026-12-25 | The order board is back in the world, not stuck to the screen; it still shows only at the counter (4.3). |

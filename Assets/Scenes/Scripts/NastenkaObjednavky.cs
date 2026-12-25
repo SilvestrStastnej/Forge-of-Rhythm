@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Nastenka s objednavkou zakaznika (GDD 4.3): drevena deska s pergamenem a listecky s volbami.
-// Kresli se na obrazovku, jen kdyz hrac stoji u pultu a diva se na zakaznika.
+// Stoji ve svete za pultem, ale je videt jen kdyz hrac stoji u pultu a diva se na zakaznika.
 // Vytvari se cela v kodu, v editoru neni co zapojovat.
 // Obrazky jsou v Resources/Nastenka, obrazek predmetu se jmenuje stejne jako ItemData.
 public class NastenkaObjednavky : MonoBehaviour
@@ -13,11 +13,11 @@ public class NastenkaObjednavky : MonoBehaviour
     private const float Sirka = 1120f;
     private const float Vyska = 1440f;
 
-    // kde visi deska na obrazovce 1920 x 1080: stred desky od stredu horniho okraje, vpravo od zakaznika
-    private static readonly Vector2 Pozice = new Vector2(454f, -360f);
-    private const float Meritko = 0.5f;
+    // kde deska visi: vpravo od zakaznika, ve stejne hloubce jako on
+    private static readonly Vector3 Pozice = new Vector3(-10.05f, 6.47f, -15.71f);
+    private const float SirkaVeSvete = 6.59f;
 
-    private const float SchovanaVys = 720f; // o tolik vys uz deska neni videt
+    private const float SchovanaVys = Vyska; // o tolik vys uz deska neni z pultu videt
     private const float DobaPadu = 0.55f;
     private const float DobaOdskoku = 0.35f;
 
@@ -57,15 +57,14 @@ public class NastenkaObjednavky : MonoBehaviour
     {
         var obj = new GameObject("NastenkaObjednavky", typeof(RectTransform));
         var canvas = obj.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 5; // pod svitkem s vysledky
+        canvas.renderMode = RenderMode.WorldSpace;
         canvas.enabled = false;
 
-        // Expand: na uzsi obrazovce se deska zmensi, ale neuteze mimo ni
-        var meritko = obj.AddComponent<CanvasScaler>();
-        meritko.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        meritko.referenceResolution = new Vector2(1920f, 1080f);
-        meritko.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        var rect = (RectTransform)obj.transform;
+        rect.sizeDelta = new Vector2(Sirka, Vyska);
+        rect.position = Pozice;
+        rect.rotation = Quaternion.Euler(0f, 180f, 0f); // licem k hraci
+        rect.localScale = Vector3.one * (SirkaVeSvete / Sirka);
 
         var nastenka = obj.AddComponent<NastenkaObjednavky>();
         nastenka.canvas = canvas;
@@ -92,7 +91,7 @@ public class NastenkaObjednavky : MonoBehaviour
         else
             vys = Mathf.LerpUnclamped(odkud, SchovanaVys, Rozmach(Mathf.Clamp01(cas / DobaOdskoku)));
 
-        plocha.anchoredPosition = Pozice + new Vector2(0f, vys);
+        plocha.anchoredPosition = new Vector2(0f, vys);
         canvas.enabled = dole || vys < SchovanaVys;
     }
 
@@ -189,10 +188,7 @@ public class NastenkaObjednavky : MonoBehaviour
         plocha = new GameObject("Plocha", typeof(RectTransform)).GetComponent<RectTransform>();
         plocha.SetParent(transform, false);
         plocha.sizeDelta = new Vector2(Sirka, Vyska);
-        plocha.anchorMin = new Vector2(0.5f, 1f); // od horniho okraje, at retezy nekonci ve vzduchu
-        plocha.anchorMax = new Vector2(0.5f, 1f);
-        plocha.anchoredPosition = Pozice + new Vector2(0f, vys);
-        plocha.localScale = Vector3.one * Meritko;
+        plocha.anchoredPosition = new Vector2(0f, vys);
 
         deska = Obrazek("Deska");
         deska.rectTransform.sizeDelta = new Vector2(Sirka, Vyska);
