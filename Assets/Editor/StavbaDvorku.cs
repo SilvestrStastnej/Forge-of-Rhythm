@@ -5,12 +5,13 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // Postavi ve scene dvorek kolem mista pro zakaznika (GDD 7.1): prkennou zastenu, plot,
-// hlinu a kameny. Vznikne objekt "Dvorek", ktery se da normalne posouvat a upravovat.
+// zem s travou a kvetinami, stromy, sudy, kolo, naradi a pochoden. Vznikne objekt "Dvorek", ktery se da normalne posouvat a upravovat.
 // Nove spusteni ho postavi cely znovu, rucni upravy uvnitr se tim ztrati.
 public static class StavbaDvorku
 {
     private const string Jmeno = "Dvorek";
     private const string SlozkaMaterialu = "Assets/Scenes/Materials/Dvorek";
+    private const string Pochoden = "Assets/Scenes/Prefabs/Torch1.prefab";
     private const string SlozkaModelu = "Assets/Scenes/models/Dvorek";
 
     [MenuItem("Tools/Postavit dvorek")]
@@ -27,8 +28,12 @@ public static class StavbaDvorku
 
         Material drevo = VytvorMaterial("Prkna");
         Material hlina = VytvorMaterial("Hlina");
+        Material trava = VytvorMaterial("Trava");
         Material kamen = VytvorMaterial("Kamen");
-        if (drevo == null || hlina == null || kamen == null)
+        Material kov = VytvorMaterial("Kov");
+        Material rostliny = VytvorMaterial("Rostliny", true);
+        Material stromy = VytvorMaterial("Stromy", true);
+        if (!drevo || !hlina || !trava || !kamen || !kov || !rostliny || !stromy)
             return;
 
         GameObject stary = GameObject.Find(Jmeno);
@@ -40,8 +45,14 @@ public static class StavbaDvorku
 
         Pridej(dvorek, "Zastena", GeometrieDvorku.Zastena(), drevo);
         Pridej(dvorek, "Plot", GeometrieDvorku.Plot(), drevo);
-        Pridej(dvorek, "Zem", GeometrieDvorku.Zem(), hlina);
+        Pridej(dvorek, "Zem", GeometrieDvorku.Zem(false), hlina, false);
+        Pridej(dvorek, "Trava", GeometrieDvorku.Zem(true), trava, false);
         Pridej(dvorek, "Kameny", GeometrieDvorku.Kameny(), kamen);
+        Pridej(dvorek, "VeciDrevo", GeometrieDvorku.VeciDrevo(), drevo);
+        Pridej(dvorek, "VeciKov", GeometrieDvorku.VeciKov(), kov);
+        Pridej(dvorek, "Rostliny", GeometrieDvorku.Rostliny(), rostliny, false);
+        Pridej(dvorek, "Stromy", GeometrieDvorku.Stromy(), stromy, false);
+        PridejPochoden(dvorek);
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(dvorek.scene);
@@ -49,7 +60,7 @@ public static class StavbaDvorku
         Debug.Log("Dvorek je postavený. Ulož scénu (Ctrl+S).");
     }
 
-    private static void Pridej(GameObject rodic, string jmeno, GeometrieDvorku tvar, Material material)
+    private static void Pridej(GameObject rodic, string jmeno, GeometrieDvorku tvar, Material material, bool stin = true)
     {
         string cesta = $"{SlozkaModelu}/{jmeno}.asset";
         var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(cesta);
@@ -76,11 +87,26 @@ public static class StavbaDvorku
         obj.AddComponent<MeshFilter>().sharedMesh = mesh;
         var renderer = obj.AddComponent<MeshRenderer>();
         renderer.sharedMaterial = material;
-        renderer.shadowCastingMode = jmeno == "Zem" ? ShadowCastingMode.Off : ShadowCastingMode.On;
+        renderer.shadowCastingMode = stin ? ShadowCastingMode.On : ShadowCastingMode.Off;
+    }
+
+    // stejna pochoden jako v kovarne, na vnejsi strane zasteny, at je dvorek videt
+    private static void PridejPochoden(GameObject rodic)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Pochoden);
+        if (prefab == null)
+        {
+            Debug.LogWarning($"StavbaDvorku: chybí {Pochoden}, dvorek je bez pochodně.");
+            return;
+        }
+
+        var pochoden = (GameObject)PrefabUtility.InstantiatePrefab(prefab, rodic.transform);
+        pochoden.transform.localPosition = new Vector3(-10.5f, 4.96f, -12.6f);
+        pochoden.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
     }
 
     // material se vytvori jen poprve, pozdejsi rucni zmeny barvy zustanou
-    private static Material VytvorMaterial(string jmeno)
+    private static Material VytvorMaterial(string jmeno, bool vystrizeny = false)
     {
         string cesta = $"{SlozkaMaterialu}/{jmeno}.mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(cesta);
@@ -98,6 +124,17 @@ public static class StavbaDvorku
         material = new Material(shader);
         material.SetTexture("_BaseMap", textura);
         material.SetFloat("_Smoothness", 0f);
+        if (vystrizeny)
+        {
+            // pruhledna mista textury se nekresli a obrazek je videt z obou stran
+            material.SetFloat("_AlphaClip", 1f);
+            material.SetFloat("_Cutoff", 0.4f);
+            material.SetFloat("_Cull", (float)CullMode.Off);
+            material.EnableKeyword("_ALPHATEST_ON");
+            material.SetOverrideTag("RenderType", "TransparentCutout");
+            material.renderQueue = (int)RenderQueue.AlphaTest;
+            material.doubleSidedGI = true;
+        }
         AssetDatabase.CreateAsset(material, cesta);
         return material;
     }

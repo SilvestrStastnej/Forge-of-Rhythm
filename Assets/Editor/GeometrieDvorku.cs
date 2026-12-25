@@ -95,18 +95,19 @@ public class GeometrieDvorku
         }
     }
 
-    // hlina kolem kovarny, tesne pod jeji podlahou
-    public static GeometrieDvorku Zem()
+    // zem kolem kovarny, tesne pod jeji podlahou. Hlina a trava jsou dve casti jedne site:
+    // travnate trojuhelniky ma jedna, zbytek druha. Hranici mezi nimi zakryvaji trsy travy.
+    public static GeometrieDvorku Zem(bool travnata)
     {
-        var g = new GeometrieDvorku(17);
-        const int dilku = 60;
+        var g = new GeometrieDvorku(17); // stejne seminko pro obe casti, at na sebe navazuji
+        const int dilku = 120;
         const float pul = 90f;
         for (int i = 0; i <= dilku; i++)
             for (int k = 0; k <= dilku; k++)
             {
                 float x = -10f + Rozlozeni(i / (float)dilku) * pul;
                 float z = Rozlozeni(k / (float)dilku) * pul;
-                g.Body.Add(new Vector3(x, -0.05f - g.Mezi(0f, 0.12f), z));
+                g.Body.Add(new Vector3(x, -0.05f - g.Mezi(0f, 0.1f), z));
                 g.Normaly.Add(Vector3.up);
                 g.Uv.Add(new Vector2(x / 7f, z / 7f));
             }
@@ -116,9 +117,325 @@ public class GeometrieDvorku
             {
                 int a = i * (dilku + 1) + k;
                 int b = a + dilku + 1;
-                g.Trojuhelniky.AddRange(new[] { a, a + 1, b + 1, a, b + 1, b });
+                g.DilekZeme(a, a + 1, b + 1, travnata);
+                g.DilekZeme(a, b + 1, b, travnata);
             }
         return g;
+    }
+
+    private void DilekZeme(int a, int b, int c, bool travnata)
+    {
+        Vector3 stred = (Body[a] + Body[b] + Body[c]) * (1f / 3f);
+        if (Travnatost(stred.x, stred.z) > 0f == travnata)
+            Trojuhelniky.AddRange(new[] { a, b, c });
+    }
+
+    // kladne cislo = trava, zaporne = vyslapana hlina
+    private static float Travnatost(float x, float z)
+    {
+        float predKovarnou = OdUsecky(x, z, -12.5f, -13f, -12.5f, 10f) - 3.2f;
+        float zakaznik = OdUsecky(x, z, -3.7f, -12f, -3.7f, -32f) - 2.4f;
+        float cesta = Mathf.Min(OdUsecky(x, z, -9f, 14.13f, -32.97f, 14.13f), OdUsecky(x, z, -32.97f, 14.13f, -32.97f, 0f)) - 2.2f;
+        float vlneni = Mathf.Sin(x * 0.9f + 1.3f * Mathf.Sin(z * 0.6f)) * 0.6f + Mathf.Sin(z * 1.7f + x * 0.5f) * 0.4f;
+        return Mathf.Min(predKovarnou, Mathf.Min(zakaznik, cesta)) + vlneni;
+    }
+
+    private static float OdUsecky(float x, float z, float ax, float az, float bx, float bz)
+    {
+        float dx = bx - ax, dz = bz - az;
+        float t = Mathf.Clamp01(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz));
+        float ox = x - ax - dx * t, oz = z - az - dz * t;
+        return Mathf.Sqrt(ox * ox + oz * oz);
+    }
+
+    // podlaha kovarny a trziste, tam nic neroste
+    private static bool Uvnitr(float x, float z)
+    {
+        return x > -11.1f && x < 11f && z > -11.2f && z < 31f;
+    }
+
+    // Rostliny.png, 4 x 2 obrazky: 0 trava, 1 vysoka trava, 2 kopretiny, 3 zlute kvety,
+    // 4 siroke listy, 5 kapradi, 6 trava s klasy, 7 fialove kvety
+    public static GeometrieDvorku Rostliny()
+    {
+        var g = new GeometrieDvorku(31);
+        int zasazeno = 0;
+        for (int pokus = 0; pokus < 20000 && zasazeno < 3000; pokus++)
+        {
+            float x = g.Mezi(-48f, 13f);
+            float z = g.Mezi(-30f, 32f);
+            float travnatost = Travnatost(x, z);
+            if (Uvnitr(x, z) || travnatost < -0.25f)
+                continue;
+
+            // u pesiny husteji, dal od ni ridce
+            if (g.Mezi(0f, 1f) > 1.15f - travnatost * 0.07f)
+                continue;
+
+            double los = g.nahoda.NextDouble();
+            int druh = los < 0.58 ? 0 : los < 0.8 ? 1 : los < 0.825 ? 2 : los < 0.85 ? 3 : los < 0.89 ? 4 : los < 0.98 ? 6 : 7;
+            float velikost = druh == 0 ? g.Mezi(0.9f, 1.5f) : g.Mezi(1.2f, 1.9f);
+            if (travnatost < 0.6f)
+            {
+                druh = 0;
+                velikost *= 0.75f;
+            }
+            g.Kriz(x, -0.12f, z, velikost * 1.15f, velikost, druh % 4, druh / 4, 4, 2);
+            zasazeno++;
+        }
+
+        // vyssi porost u paty zasteny a plotu
+        for (float z = ZastenaOd - 0.4f; z > ZastenaDo; z -= g.Mezi(0.5f, 0.9f))
+            g.Vysoka(-10.9f - g.Mezi(0f, 0.35f), z);
+        for (float x = PlotZapad; x < PlotVychod; x += g.Mezi(0.7f, 1.3f))
+            if (x < MezeraOd || x > MezeraDo)
+                g.Vysoka(x, PlotZ + g.Mezi(0.3f, 0.8f));
+        return g;
+    }
+
+    private void Vysoka(float x, float z)
+    {
+        int druh = new[] { 1, 1, 6, 4, 5, 2 }[nahoda.Next(6)];
+        float v = Mezi(1.4f, 2.4f);
+        Kriz(x, -0.12f, z, v * 1.1f, v, druh % 4, druh / 4, 4, 2);
+    }
+
+    // Stromy.png, 2 x 2 obrazky: 0 dub, 1 briza, 2 smrk, 3 liska
+    public static GeometrieDvorku Stromy()
+    {
+        var g = new GeometrieDvorku(43);
+
+        // lisky, za kterymi zakaznik prichazi; jsou natocene k pultu
+        g.Platno(-6.6f, -24.6f, 10.5f, 9.6f, 0.15f, 3);
+        g.Platno(-1.2f, -25f, 10f, 9.2f, -0.2f, 3);
+        g.Platno(-3.9f, -25.6f, 10.5f, 10f, 0f, 3);
+
+        // mensi kere podel plotu
+        for (float x = -58f; x < 12f; x += g.Mezi(4f, 8f))
+            if (x < -9.5f || x > 2f)
+            {
+                float v = g.Mezi(4f, 6.5f);
+                g.Kriz(x, -0.3f, PlotZ - g.Mezi(2.5f, 4f), v * 1.1f, v, 1, 1, 2, 2);
+            }
+
+        // les za plotem, na zapade za cestou a na severu
+        for (float x = -70f; x < 30f; x += g.Mezi(3.5f, 6f))
+            g.Strom(x, g.Mezi(-42f, -29f));
+        for (float z = -30f; z < 50f; z += g.Mezi(3.5f, 6f))
+            g.Strom(g.Mezi(-64f, -46f), z);
+        for (float x = -50f; x < 30f; x += g.Mezi(4f, 7f))
+            g.Strom(x, g.Mezi(40f, 54f));
+        return g;
+    }
+
+    private void Strom(float x, float z)
+    {
+        int druh = new[] { 0, 0, 1, 2, 2 }[nahoda.Next(5)];
+        float v = druh == 2 ? Mezi(17f, 25f) : Mezi(14f, 20f);
+        Kriz(x, -0.3f, z, v, v, druh % 2, druh / 2, 2, 2);
+    }
+
+    // dva zkrizene obrazky, at je rostlina videt ze vsech stran
+    private void Kriz(float x, float y, float z, float sirka, float vyska, int sloupec, int radek, int sloupcu, int radku)
+    {
+        float uhel = Mezi(0.45f, 1.1f);
+        Obrazek(x, y, z, sirka, vyska, uhel, sloupec, radek, sloupcu, radku);
+        Obrazek(x, y, z, sirka, vyska, uhel + Mathf.PI / 2f, sloupec, radek, sloupcu, radku);
+    }
+
+    private void Platno(float x, float z, float sirka, float vyska, float uhel, int druh)
+    {
+        Obrazek(x, -0.3f, z, sirka, vyska, uhel, druh % 2, druh / 2, 2, 2);
+    }
+
+    // stojici obdelnik s obrazkem; material je oboustranny a normala miri nahoru,
+    // aby byly rostliny osvetlene stejne jako zem
+    private void Obrazek(float x, float y, float z, float sirka, float vyska, float uhel, int sloupec, int radek, int sloupcu, int radku)
+    {
+        var pul = new Vector3(Mathf.Cos(uhel), 0f, Mathf.Sin(uhel)) * (sirka / 2f);
+        var dole = new Vector3(x, y, z);
+        Vector3 nahoru = Vector3.up * vyska;
+
+        const float okraj = 0.004f;
+        float u0 = (float)sloupec / sloupcu + okraj, u1 = (sloupec + 1f) / sloupcu - okraj;
+        float v0 = 1f - (radek + 1f) / radku + okraj, v1 = 1f - (float)radek / radku - okraj;
+        if (nahoda.Next(2) == 0)
+            (u0, u1) = (u1, u0);
+
+        int i = Body.Count;
+        Body.AddRange(new[] { dole - pul, dole + pul, dole + pul + nahoru, dole - pul + nahoru });
+        Uv.AddRange(new[] { new Vector2(u0, v0), new Vector2(u1, v0), new Vector2(u1, v1), new Vector2(u0, v1) });
+        Normaly.AddRange(new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
+        Trojuhelniky.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+    }
+
+    // sudy, kolo od vozu, naradi a drevo u zasteny (drevene casti)
+    public static GeometrieDvorku VeciDrevo()
+    {
+        var g = new GeometrieDvorku(53);
+        foreach (Vector3 s in Sudy)
+            g.Sud(s.x, s.z, s.y, false);
+
+        g.Kolo(false);
+
+        // naradi oprene o zastenu
+        foreach (float z in Naradi)
+            g.Klada(new Vector3(-11.75f, -0.05f, z), new Vector3(-10.68f, 5.1f, z - 0.25f), 0.07f, 0.055f);
+
+        // hranicka polen
+        for (int rada = 0; rada < 4; rada++)
+            for (int i = 0; i < 6 - rada; i++)
+            {
+                float r = g.Mezi(0.2f, 0.25f);
+                float z = -17.9f + 0.47f * (i + rada * 0.5f);
+                float y = 0.18f + rada * 0.41f;
+                float x = -13f + g.Mezi(-0.12f, 0.12f);
+                g.Klada(new Vector3(x, y, z), new Vector3(x + 1.9f, y, z + g.Mezi(-0.04f, 0.04f)), r, r * 0.95f);
+            }
+        return g;
+    }
+
+    // obruce, kovani, hroty a retezy
+    public static GeometrieDvorku VeciKov()
+    {
+        var g = new GeometrieDvorku(59);
+        foreach (Vector3 s in Sudy)
+            g.Sud(s.x, s.z, s.y, true);
+
+        g.Kolo(true);
+
+        // vidle a lopata
+        Vector3 vidle = new Vector3(-10.68f, 5.1f, Naradi[0] - 0.25f);
+        g.Klada(vidle + new Vector3(0f, 0f, -0.32f), vidle + new Vector3(0f, 0f, 0.32f), 0.045f, 0.045f);
+        for (int i = -1; i <= 1; i++)
+            g.Klada(vidle + new Vector3(0f, 0f, i * 0.3f), vidle + new Vector3(0.05f, 1.1f, i * 0.26f), 0.04f, 0.012f);
+        Vector3 lopata = new Vector3(-10.7f, 4.9f, Naradi[1] - 0.25f);
+        g.Prkno(lopata, lopata + new Vector3(0.06f, 1.15f, 0f), Vector3.forward, 0.52f, 0.05f, 0f);
+
+        // retezy povesene na zastene
+        g.Retez(new Vector3(-10.68f, 6.9f, -14.7f), 2.6f);
+        g.Retez(new Vector3(-10.68f, 6.7f, -15.15f), 1.8f);
+        return g;
+    }
+
+    // x, vyska, z
+    private static readonly Vector3[] Sudy =
+    {
+        new Vector3(-12f, 2.5f, -12.1f), new Vector3(-13.6f, 2.2f, -13.4f), new Vector3(-12.2f, 1.6f, -14.3f)
+    };
+    private static readonly float[] Naradi = { -13.2f, -14.05f };
+
+    private void Sud(float x, float z, float vyska, bool obruce)
+    {
+        const int hran = 16;
+        float r = vyska * 0.36f;
+        float[] vysky = obruce ? new[] { 0.06f, 0.14f, 0.3f, 0.38f, 0.62f, 0.7f, 0.86f, 0.94f }
+            : new[] { 0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f };
+        float pridat = obruce ? 0.025f : 0f;
+        float u0 = Mezi(0f, 1f);
+
+        for (int k = 0; k < vysky.Length - 1; k += obruce ? 2 : 1)
+            for (int i = 0; i < hran; i++)
+            {
+                float t0 = i * 2f * Mathf.PI / hran, t1 = (i + 1) * 2f * Mathf.PI / hran;
+                Vector3 s0 = new Vector3(Mathf.Cos(t0), 0f, Mathf.Sin(t0)), s1 = new Vector3(Mathf.Cos(t1), 0f, Mathf.Sin(t1));
+                float ha = vysky[k], hb = vysky[k + 1];
+                float ra = r * Bricho(ha) + pridat, rb = r * Bricho(hb) + pridat;
+                Vector3 da = new Vector3(x, ha * vyska - 0.05f, z), db = new Vector3(x, hb * vyska - 0.05f, z);
+
+                Vector2 ua, ub, uc, ud;
+                if (obruce)
+                {
+                    ua = new Vector2(i * 0.12f, 0f);
+                    ub = ua + new Vector2(0.12f, 0f);
+                    uc = ua + new Vector2(0.12f, 0.08f);
+                    ud = ua + new Vector2(0f, 0.08f);
+                }
+                else
+                {
+                    int radek = i * 5 % Prken; // kazda duzina je jine prkno
+                    float du = u0 + i * 0.13f;
+                    ua = new Vector2(du + ha * 0.25f, V(radek, 0.04f));
+                    ub = new Vector2(du + ha * 0.25f, V(radek, 0.96f));
+                    uc = new Vector2(du + hb * 0.25f, V(radek, 0.96f));
+                    ud = new Vector2(du + hb * 0.25f, V(radek, 0.04f));
+                }
+                Stena(da + s0 * ra, da + s1 * ra, db + s1 * rb, db + s0 * rb, s0 + s1, ua, ub, uc, ud);
+            }
+
+        if (obruce)
+            return;
+
+        // viko kousek pod okrajem a vnitrek okraje
+        float rv = r * Bricho(1f);
+        for (int i = 0; i < hran; i++)
+        {
+            float t0 = i * 2f * Mathf.PI / hran, t1 = (i + 1) * 2f * Mathf.PI / hran;
+            Vector3 s0 = new Vector3(Mathf.Cos(t0), 0f, Mathf.Sin(t0)) * rv, s1 = new Vector3(Mathf.Cos(t1), 0f, Mathf.Sin(t1)) * rv;
+            Vector3 okraj = new Vector3(x, vyska - 0.05f, z), viko = new Vector3(x, vyska - 0.2f, z);
+            Vector2 us = new Vector2(u0, V(2, 0.5f));
+            Trojuhelnik(viko, viko + s0, viko + s1, Vector3.up, us,
+                us + new Vector2(s0.x * 0.1f, s0.z * 0.05f), us + new Vector2(s1.x * 0.1f, s1.z * 0.05f));
+            Stena(okraj + s0, okraj + s1, viko + s1, viko + s0, -(s0 + s1), us, us + new Vector2(0.03f, 0f), us + new Vector2(0.03f, 0.02f), us + new Vector2(0f, 0.02f));
+        }
+    }
+
+    private static float Bricho(float t)
+    {
+        return 0.82f + 0.18f * Mathf.Sin(t * Mathf.PI);
+    }
+
+    // kolo od vozu oprene o zastenu
+    private void Kolo(bool obruc)
+    {
+        const int dilku = 18;
+        const float r = 1.75f;
+        Vector3 stred = new Vector3(-11.2f, 1.68f, -16.6f);
+        Vector3 e1 = Vector3.forward;
+        Vector3 e2 = new Vector3(0.3f, 0.954f, 0f); // nahore se opira o prkna
+        Vector3 osa = new Vector3(-0.954f, 0.3f, 0f);
+
+        for (int i = 0; i < dilku; i++)
+        {
+            float t0 = i * 2f * Mathf.PI / dilku, t1 = (i + 1) * 2f * Mathf.PI / dilku;
+            Vector3 s0 = e1 * Mathf.Cos(t0) + e2 * Mathf.Sin(t0), s1 = e1 * Mathf.Cos(t1) + e2 * Mathf.Sin(t1);
+            if (obruc)
+                Prkno(stred + s0 * (r + 0.02f), stred + s1 * (r + 0.02f), osa, 0.24f, 0.05f, 0f);
+            else
+                Prkno(stred + s0 * (r - 0.13f), stred + s1 * (r - 0.13f), osa, 0.2f, 0.25f, 0f);
+        }
+
+        if (obruc)
+        {
+            Klada(stred + osa * 0.32f, stred + osa * 0.37f, 0.2f, 0.2f);
+            return;
+        }
+
+        Klada(stred - osa * 0.25f, stred + osa * 0.33f, 0.28f, 0.22f);
+        for (int i = 0; i < 9; i++)
+        {
+            float t = i * 2f * Mathf.PI / 9f + 0.2f;
+            Vector3 s = e1 * Mathf.Cos(t) + e2 * Mathf.Sin(t);
+            Klada(stred + s * 0.2f, stred + s * (r - 0.2f), 0.075f, 0.06f);
+        }
+    }
+
+    // svisly retez, clanky jsou stridave otocene
+    private void Retez(Vector3 nahore, float delka)
+    {
+        const float roztec = 0.24f;
+        int clanku = Mathf.RoundToInt(delka / roztec);
+        for (int i = 0; i < clanku; i++)
+        {
+            Vector3 stred = nahore + Vector3.down * (roztec * i);
+            Vector3 bok = i % 2 == 0 ? Vector3.forward : Vector3.right;
+            for (int k = 0; k < 8; k++)
+            {
+                float t0 = k * 2f * Mathf.PI / 8f, t1 = (k + 1) * 2f * Mathf.PI / 8f;
+                Klada(stred + bok * (Mathf.Cos(t0) * 0.09f) + Vector3.up * (Mathf.Sin(t0) * 0.16f),
+                    stred + bok * (Mathf.Cos(t1) * 0.09f) + Vector3.up * (Mathf.Sin(t1) * 0.16f), 0.028f, 0.028f);
+            }
+        }
     }
 
     // -1 az 1, uprostred huste a na krajich ridce

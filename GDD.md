@@ -85,8 +85,8 @@ While forging, all player controls except the mouse are off (no moving, turning,
 looking or restarting the song with E). They come back when the result screen closes.
 
 The path tiles west of the forge (x -14 to -33) lead out over open ground so the
-player can look at the forge from outside. The ground there is dirt (section 7.1); a path
-and grass will be added later.
+player can look at the forge from outside. A worn dirt trail through
+grass follows the tiles (section 7.1).
 
 ---
 
@@ -319,20 +319,22 @@ and candles, wood and metal materials, day/night skyboxes available.
 The gold shop is planned for January (section 9). It sells advertising products
 (posters, a bigger sign and so on) that bring new customer types.
 
-### 7.1 The yard (Partial: first part written, needs building in the editor and a check)
+### 7.1 The yard (Partial: written, needs building in the editor and a check)
 
 The forge is an open timber workshop in a yard, inspired by the forges in Kingdom Come:
 Deliverance. No closed rooms, doors or hallways around the customers.
 
-- **Plank screen** (first part): a tall wall of weathered boards from the forge's
-  south-west corner post. It hides the customer from the outside path.
-- **Fence** (first part): a low picket fence behind the customer, with a gap they come through.
-- **Ground** (first part): dirt with flat stones around the forge.
-- **Clutter** (Planned): barrels, a cart wheel, leaning tools and chains by the screen.
-- **Trees and bushes** (Planned): flat cut-out pictures behind the fence. Customers walk
-  in from behind them.
+- **Plank screen**: a tall wall of weathered boards from the forge's south-west corner
+  post. It hides the customer from most of the outside path. A torch hangs on it.
+- **Fence**: a low picket fence behind the customer, with a gap they come through.
+- **Ground**: grass with tufts, ferns and wild flowers. Dirt with flat stones is worn in
+  front of the forge, at the customer spot and along the outside path.
+- **Clutter**: barrels, a cart wheel, a pitchfork, a shovel, firewood and chains by the
+  screen.
+- **Trees and bushes**: flat cut-out pictures (oaks, birches, spruces, hazels) around the
+  yard. Customers walk in from behind the hazels.
 
-The first part is built by the editor tool **Tools > Postavit dvorek**.
+The yard is built by the editor tool **Tools > Postavit dvorek**.
 
 ---
 
@@ -438,3 +440,4 @@ We will come back to these after the roadmap.
 | 2026-12-25 | The order board drops in from the top with a bounce and jumps back up when the player leaves (4.3). |
 | 2026-12-25 | The order board is back in the world, not stuck to the screen; it still shows only at the counter (4.3). |
 | 2026-12-25 | Yard around the customer: plank screen, fence and ground now, clutter and trees later; customers no longer turn to the camera (3, 4.1, 7.1). |
+| 2026-12-25 | Yard: added grass, flowers, bushes, trees, clutter, a dirt trail and a torch (3, 7.1). |
