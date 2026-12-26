@@ -103,8 +103,7 @@ Customers are collages: stitched together from photos and old prints, and meant 
 that way. The pieces share one warm torch light, cast soft shadows on each other and
 have clean edges. PodKon's candle stays a black and white print; its flame is a separate
 picture (`Resources/Zakaznici/Plamen`) that sways and changes height. The knight is small
-enough that his whole helmet is visible from the counter (`Armor` prefab scale 1.435;
-Partial until set in the editor).
+enough that his whole helmet is visible from the counter (`Armor` prefab scale 1.435).
 
 Each customer walks in their own way, both arriving and leaving:
 - **PodKon**: tiny. Rapid little hopping steps (about 1 s), then two hops at the counter
@@ -113,6 +112,15 @@ Each customer walks in their own way, both arriving and leaving:
 - **Armor**: heavy and ominous. Four slow steps (about 4 s): he lifts his foot, slams it
   down and stands for a moment. Each landing has a deep thud and shakes the camera, stronger
   the closer he is to the counter.
+
+Each customer talks when the order board appears and when saying goodbye. The mouth and
+beak are cut out of the picture and open with the loudness of the recording:
+- **PodKon**: his jaw drops like a puppet's and shows gold false teeth. He babbles in a tiny
+  voice and ends the order with a horse's whinny. At goodbye he blows out his own candle by
+  accident and leaves in the dark.
+- **Drevo**: chirps and calls like a woodpecker with quick jerks of the head, then leans over
+  and pecks the order board, which shakes. At goodbye a shorter call and a few pecks.
+- **Armor**: never speaks and makes no sound but his steps.
 
 | Customer | Prefab / script | Orders | Texts | Status |
 |---|---|---|---|---|
@@ -463,3 +471,4 @@ We will come back to these after the roadmap.
 | 2026-12-26 | December reviewed: all four items have songs and beatmaps, so December 1 and January 1 are Done (4.1, 4.2, 8, 9, 10). |
 | 2026-12-26 | Customer collages share one torch light with soft shadows and clean edges; PodKon's black and white candle flickers; the knight is 80 % of his size (4.1). |
 | 2026-12-26 | Every customer has their own walk: PodKon scurries and hops, Drevo bobs, Armor stomps with thuds and a camera shake (4.1). |
+| 2026-12-26 | Talking: PodKon has a puppet jaw with gold teeth, whinnies and blows out his candle; Drevo chirps and pecks the order board; Armor stays silent (4.1). |

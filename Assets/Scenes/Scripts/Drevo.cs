@@ -1,5 +1,36 @@
+using System.Collections;
+using UnityEngine;
+
+// Datel: mluvi ptaci reci a klepe zobakem do nastenky s objednavkou.
 public class Drevo : Character
 {
+    // klouby na obrazku Drevo.png, v jednotkach od stredu obrazku
+    private static readonly Vector3 Krk = new Vector3(-0.0333f, 1.9567f, 0f);
+    private static readonly Vector3 KloubZobaku = new Vector3(-0.4667f, -0.0733f, 0f); // od krku
+
+    private const float ZobakMax = 15f;     // stupne
+    private const float NaklonKNastence = 12f;
+    private const float DobaNaklonu = 0.16f;
+    private const float DobaKlepnuti = 0.075f;
+
+    private Transform hlava;
+    private Transform zobak;
+    private AudioClip tuk;
+
+    private float uhelHlavy;
+    private float cilHlavy;
+    private float doZmeny;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        PridejHlas();
+        tuk = Resources.Load<AudioClip>("Zakaznici/Tuk");
+        hlava = PridejCast("DrevoHlava", transform, Krk, 2);
+        if (hlava != null)
+            zobak = PridejCast("DrevoZobak", hlava, KloubZobaku, 1);
+    }
+
     // Obycejna klidna chuze.
     protected override ChuzeZakaznika VytvorChuzi() => new ChuzeZakaznika
     {
@@ -10,4 +41,102 @@ public class Drevo : Character
         Stlaceni = 0.012f,
         Chodidla = 3.69f
     };
+
+    protected override IEnumerator Mluv(bool pozdrav)
+    {
+        if (pozdrav)
+        {
+            yield return Svitor("DrevoPozdrav");
+            yield return Klepej(9);
+            yield return new WaitForSeconds(0.12f);
+            yield return Klepej(3);
+            yield return Svitor("DrevoKuk");
+        }
+        else
+        {
+            yield return Svitor("DrevoSbohem");
+            yield return Klepej(4);
+        }
+    }
+
+    protected override void DomluvVse()
+    {
+        uhelHlavy = 0f;
+        cilHlavy = 0f;
+        Nastav(0f, 0f);
+    }
+
+    // Ptak hlavou nehybe plynule: skubne s ni, chvili ji drzi a skubne jinam.
+    private IEnumerator Svitor(string nahravka)
+    {
+        float delka = Hlas.Rekni(nahravka);
+        doZmeny = 0f;
+
+        for (float cas = 0f; cas < delka; cas += Time.deltaTime)
+        {
+            doZmeny -= Time.deltaTime;
+            if (doZmeny <= 0f)
+            {
+                cilHlavy = cilHlavy > 0f ? Random.Range(-10f, -3f) : Random.Range(3f, 10f);
+                doZmeny = Random.Range(0.12f, 0.3f);
+            }
+
+            uhelHlavy = Mathf.Lerp(uhelHlavy, cilHlavy, 1f - Mathf.Exp(-30f * Time.deltaTime));
+            Nastav(uhelHlavy, Hlas.Otevreni);
+            yield return null;
+        }
+    }
+
+    // Nakloni se k nastence, rychle do ni klepe a zase se narovna.
+    private IEnumerator Klepej(int kolikrat)
+    {
+        float odkudHlava = uhelHlavy;
+        for (float cas = 0f; cas < DobaNaklonu; cas += Time.deltaTime)
+        {
+            float t = Mathf.SmoothStep(0f, 1f, cas / DobaNaklonu);
+            Nakloni(NaklonKNastence * t);
+            Nastav(Mathf.Lerp(odkudHlava, -10f, t), 0f);
+            yield return null;
+        }
+
+        int klepnuto = 0;
+        for (float cas = 0f; cas < kolikrat * DobaKlepnuti; cas += Time.deltaTime)
+        {
+            // rozmach zpatky a naraz na konci kazdeho klepnuti
+            float faze = cas / DobaKlepnuti % 1f;
+            float rozmach = Mathf.Sin(Mathf.PI * faze);
+            Nakloni(NaklonKNastence * (1f - 0.22f * rozmach));
+            Nastav(-5f - 6f * rozmach, 0f);
+
+            int hotovo = (int)(cas / DobaKlepnuti) + 1;
+            if (hotovo > klepnuto)
+            {
+                klepnuto = hotovo;
+                Klepni();
+            }
+            yield return null;
+        }
+
+        for (float cas = 0f; cas < DobaNaklonu; cas += Time.deltaTime)
+        {
+            float t = Mathf.SmoothStep(0f, 1f, cas / DobaNaklonu);
+            Nakloni(NaklonKNastence * (1f - t));
+            Nastav(Mathf.Lerp(-5f, 0f, t), 0f);
+            yield return null;
+        }
+        Nakloni(0f);
+        uhelHlavy = 0f;
+    }
+
+    private void Klepni()
+    {
+        Hlas.Zvuk(tuk, Random.Range(0.75f, 1f));
+        charManager.Nastenka.Klepni();
+    }
+
+    private void Nastav(float uhel, float otevreni)
+    {
+        if (hlava != null) hlava.localRotation = Quaternion.Euler(0f, 0f, uhel);
+        if (zobak != null) zobak.localRotation = Quaternion.Euler(0f, 0f, otevreni * ZobakMax);
+    }
 }

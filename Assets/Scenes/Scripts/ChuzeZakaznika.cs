@@ -88,6 +88,12 @@ public class ChuzeZakaznika
         postava.position = cil;
     }
 
+    // nakloni postavu na miste kolem chodidel, napr. pri mluveni
+    public void Nakloni(Transform postava, Vector3 meritko, Vector3 misto, float naklon)
+    {
+        Postav(postava, meritko, misto, 0f, naklon, DobaStlaceni);
+    }
+
     // misto = kde by byl stred obrazku, kdyby jen stal
     private void Postav(Transform postava, Vector3 meritko, Vector3 misto, float vyska, float naklon, float odDopadu)
     {

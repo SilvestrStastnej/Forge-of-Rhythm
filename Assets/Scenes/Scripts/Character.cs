@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Net.NetworkInformation;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.U2D;
 
 public abstract class Character : MonoBehaviour
@@ -23,6 +25,104 @@ public abstract class Character : MonoBehaviour
     // jak zakaznik chodi, kazdy ma vlastni hodnoty
     protected abstract ChuzeZakaznika VytvorChuzi();
 
+    protected HlasZakaznika Hlas { get; private set; }
+
+    private Coroutine rec;
+    private ChuzeZakaznika postoj;  // jen dokud mluvi, kvuli naklaneni kolem chodidel
+    private Vector3 mistoReci;
+    private Vector3 meritkoReci;
+
+    // co dela, kdyz mluvi: pozdrav s objednavkou, nebo rozlouceni (musi se vejit do 2 s, pak odchazi).
+    // Kdo nemluvi, neprepisuje.
+    protected virtual IEnumerator Mluv(bool pozdrav)
+    {
+        yield break;
+    }
+
+    // vrati pohyblive casti obrazku do klidu
+    protected virtual void DomluvVse() { }
+
+    private void ZacniMluvit(bool pozdrav)
+    {
+        PrestanMluvit();
+        postoj = VytvorChuzi();
+        mistoReci = transform.position;
+        meritkoReci = transform.localScale;
+        rec = StartCoroutine(MluvAPrestan(pozdrav));
+    }
+
+    private IEnumerator MluvAPrestan(bool pozdrav)
+    {
+        // vnorene casti reci (yield return dalsi IEnumerator) bezi tady, aby je StopCoroutine zastavil vsechny
+        var casti = new Stack<IEnumerator>();
+        casti.Push(Mluv(pozdrav));
+        while (casti.Count > 0)
+        {
+            IEnumerator cast = casti.Peek();
+            if (!cast.MoveNext())
+                casti.Pop();
+            else if (cast.Current is IEnumerator vnorena)
+                casti.Push(vnorena);
+            else
+                yield return cast.Current;
+        }
+
+        rec = null;
+        PrestanMluvit();
+    }
+
+    private void PrestanMluvit()
+    {
+        if (postoj == null) return;
+
+        if (rec != null) StopCoroutine(rec);
+        rec = null;
+        Nakloni(0f);
+        postoj = null;
+        if (Hlas != null) Hlas.Ticho();
+        DomluvVse();
+    }
+
+    // stupne, kladne = doleva na obrazku
+    protected void Nakloni(float uhel)
+    {
+        postoj.Nakloni(transform, meritkoReci, mistoReci, uhel);
+    }
+
+    protected void PridejHlas()
+    {
+        Hlas = gameObject.AddComponent<HlasZakaznika>();
+    }
+
+    // Pohybliva cast kolaze. Obrazek ma stred otaceni nastaveny v kloubu (pivot), misto je v jednotkach od stredu tela.
+    // SortingGroup drzi casti pohromade, aby se neprekryvaly s okolim; telo je vzadu.
+    protected Transform PridejCast(string nazev, Transform rodic, Vector3 misto, int poradi)
+    {
+        var obrazek = Resources.Load<Sprite>("Zakaznici/" + nazev);
+        if (obrazek == null)
+        {
+            Debug.LogWarning($"Obrazek Zakaznici/{nazev} chybi v Resources.");
+            return null;
+        }
+
+        var telo = GetComponent<SpriteRenderer>();
+        if (GetComponent<SortingGroup>() == null)
+        {
+            gameObject.AddComponent<SortingGroup>();
+            telo.sortingOrder = -10;
+        }
+
+        var objekt = new GameObject(nazev);
+        objekt.transform.SetParent(rodic, false);
+        objekt.transform.localPosition = misto;
+
+        var kresba = objekt.AddComponent<SpriteRenderer>();
+        kresba.sprite = obrazek;
+        kresba.sharedMaterial = telo.sharedMaterial;
+        kresba.sortingOrder = telo.sortingOrder + poradi;
+        return objekt.transform;
+    }
+
     public IEnumerator Prijdi(Vector3 odkud, Vector3 kam)
     {
         Odchazi = false;
@@ -32,6 +132,7 @@ public abstract class Character : MonoBehaviour
     public IEnumerator Odejdi(Vector3 odkud, Vector3 kam)
     {
         Odchazi = true;
+        PrestanMluvit();
         return VytvorChuzi().Jdi(transform, odkud, kam, false);
     }
 
@@ -77,5 +178,7 @@ public abstract class Character : MonoBehaviour
             charManager.Nastenka.UkazObjednavku(RequestedItem.name, TextMan.GetDemands(CharData.characterTypeName));
         else
             StartCoroutine(SpeakAndLeap());
+
+        ZacniMluvit(Start);
     }
 }

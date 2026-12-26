@@ -47,6 +47,7 @@ public class NastenkaObjednavky : MonoBehaviour
     private float vys = SchovanaVys; // o kolik je deska prave vys, nez kde visi
     private float odkud;            // vyska na zacatku pohybu
     private float cas;
+    private float odKlepnuti = 10f; // jak dlouho uz se deska chveje po klepnuti
 
     private RawImage deska;
     private RawImage predmet;
@@ -100,6 +101,16 @@ public class NastenkaObjednavky : MonoBehaviour
 
         plocha.anchoredPosition = new Vector2(0f, vys);
         canvas.enabled = dole || vys < SchovanaVys;
+
+        odKlepnuti += Time.deltaTime;
+        float chveni = Mathf.Exp(-odKlepnuti * 9f) * Mathf.Sin(odKlepnuti * 45f) * 0.7f;
+        plocha.localRotation = Quaternion.Euler(0f, 0f, chveni);
+    }
+
+    // datel klepl zobakem do desky
+    public void Klepni()
+    {
+        odKlepnuti = 0f;
     }
 
     // 0 az 1: zrychluje jako pad, dole dvakrat mensim odrazem poskoci
