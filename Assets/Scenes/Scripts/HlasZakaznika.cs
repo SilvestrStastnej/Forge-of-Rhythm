@@ -45,9 +45,10 @@ public class HlasZakaznika : MonoBehaviour
     public float Rekni(string nahravka)
     {
         var zvuk = Resources.Load<AudioClip>("Zakaznici/" + nahravka);
-        if (zvuk == null)
+        if (zvuk == null || zvuk.samples == 0)
         {
-            Debug.LogWarning($"Zvuk Zakaznici/{nahravka} chybi v Resources.");
+            // prazdny zvuk = Unity soubor nenacetlo, nejspis se nestahl z Git LFS
+            Debug.LogWarning($"Zvuk Zakaznici/{nahravka} chybi nebo je prazdny (git lfs pull?).");
             prubeh = null;
             soucty = null;
             return 0f;
