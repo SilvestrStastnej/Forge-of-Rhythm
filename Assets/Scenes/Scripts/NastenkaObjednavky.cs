@@ -107,6 +107,24 @@ public class NastenkaObjednavky : MonoBehaviour
         plocha.localRotation = Quaternion.Euler(0f, 0f, chveni);
     }
 
+    // Text se pise postupne, jak zakaznik mluvi: 0 = nic, 1 = vsechno. Nejdriv nazev, pak pozadavky.
+    // Volby jsou videt hned, hrac nemusi cekat.
+    public void OdkryjText(float podil)
+    {
+        int znaku = Mathf.CeilToInt(Mathf.Clamp01(podil) * (nazev.text.Length + pozadavky.text.Length));
+        nazev.maxVisibleCharacters = znaku;
+        pozadavky.maxVisibleCharacters = Mathf.Max(0, znaku - nazev.text.Length);
+        rozlouceni.maxVisibleCharacters = Mathf.CeilToInt(Mathf.Clamp01(podil) * rozlouceni.text.Length);
+    }
+
+    // obrazek predmetu se vynori a trochu vyskoci z papiru
+    public void OdkryjObrazek(float podil)
+    {
+        podil = Mathf.Clamp01(podil);
+        predmet.color = new Color(1f, 1f, 1f, podil);
+        predmet.rectTransform.localScale = Vector3.one * (0.8f + 0.2f * podil + 0.12f * Mathf.Sin(Mathf.PI * podil));
+    }
+
     // datel klepl zobakem do desky
     public void Klepni()
     {

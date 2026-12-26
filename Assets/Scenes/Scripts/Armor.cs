@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 // Rytir nemluvi: na nastence ma jen obrazek mece a v Text.json prazdne pozadavky.
@@ -13,6 +14,18 @@ public class Armor : Character
         zdrojZvuku = gameObject.AddComponent<AudioSource>();
         zdrojZvuku.playOnAwake = false;
         zdrojZvuku.spatialBlend = 0f;
+    }
+
+    // Mlci. Obrazek mece se na nastence vynori sam.
+    protected override IEnumerator Mluv(bool pozdrav)
+    {
+        if (!pozdrav) yield break;
+
+        for (float cas = 0f; cas < 1.2f; cas += Time.deltaTime)
+        {
+            charManager.Nastenka.OdkryjObrazek(cas / 1.2f);
+            yield return null;
+        }
     }
 
     // Tezke kroky: pomalu zvedne nohu, dopadne a chvili stoji.

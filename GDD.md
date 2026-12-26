@@ -166,9 +166,13 @@ their ends are never seen. It replaces the customer's spoken greeting.
 - **Order**: the item's name, a dark ink drawing of it, the customer's demands, and
   the two choices on their own paper slips.
 - **Armor**: only the drawing of the sword.
+- **Appearing**: the notice is empty when the board lands. The text writes itself in time
+  with the customer's voice and waits in the pauses. PodKon's picture pops up when he
+  whinnies, Drevo pecks his in bit by bit, Armor's sword slowly fades in without a sound.
+  The choices are readable from the start, so the player doesn't have to wait.
 - **Waiting**: after accepting, the notice stays and one slip remains, `1. Předat zboží`.
-- **Goodbye**: the notice shows only the goodbye line for 2 seconds, then the board
-  disappears. A customer without goodbye lines (Armor) has no board at this point.
+- **Goodbye**: the notice shows only the goodbye line for 2 seconds, or until the customer
+  finishes talking, then the board disappears. A customer without goodbye lines (Armor) has no board at this point.
 
 ---
 
@@ -472,3 +476,4 @@ We will come back to these after the roadmap.
 | 2026-12-26 | Customer collages share one torch light with soft shadows and clean edges; PodKon's black and white candle flickers; the knight is 80 % of his size (4.1). |
 | 2026-12-26 | Every customer has their own walk: PodKon scurries and hops, Drevo bobs, Armor stomps with thuds and a camera shake (4.1). |
 | 2026-12-26 | Talking: PodKon has a puppet jaw with gold teeth, whinnies and blows out his candle; Drevo chirps and pecks the order board; Armor stays silent (4.1). |
+| 2026-12-26 | The order board's text and picture appear as the customer talks; the customer leaves only after finishing the goodbye, so recordings can have any length (4.1, 4.3). |

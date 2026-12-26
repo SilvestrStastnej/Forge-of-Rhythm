@@ -27,13 +27,18 @@ public abstract class Character : MonoBehaviour
 
     protected HlasZakaznika Hlas { get; private set; }
 
+    private const float DobaPaduDesky = 0.6f; // zacne mluvit, az nastenka dopadne
+
     private Coroutine rec;
     private ChuzeZakaznika postoj;  // jen dokud mluvi, kvuli naklaneni kolem chodidel
     private Vector3 mistoReci;
     private Vector3 meritkoReci;
 
-    // co dela, kdyz mluvi: pozdrav s objednavkou, nebo rozlouceni (musi se vejit do 2 s, pak odchazi).
-    // Kdo nemluvi, neprepisuje.
+    // zakaznik odejde a nastenka zmizi az domluvi, rec tak muze byt libovolne dlouha
+    public bool Mluvi => postoj != null;
+
+    // co dela, kdyz mluvi: pozdrav s objednavkou, nebo rozlouceni. Pri tom odkryva text a obrazek na nastence,
+    // co neodkryje, se ukaze, az domluvi.
     protected virtual IEnumerator Mluv(bool pozdrav)
     {
         yield break;
@@ -48,11 +53,15 @@ public abstract class Character : MonoBehaviour
         postoj = VytvorChuzi();
         mistoReci = transform.position;
         meritkoReci = transform.localScale;
+        charManager.Nastenka.OdkryjText(0f);
+        charManager.Nastenka.OdkryjObrazek(0f);
         rec = StartCoroutine(MluvAPrestan(pozdrav));
     }
 
     private IEnumerator MluvAPrestan(bool pozdrav)
     {
+        if (pozdrav) yield return new WaitForSeconds(DobaPaduDesky);
+
         // vnorene casti reci (yield return dalsi IEnumerator) bezi tady, aby je StopCoroutine zastavil vsechny
         var casti = new Stack<IEnumerator>();
         casti.Push(Mluv(pozdrav));
@@ -81,6 +90,8 @@ public abstract class Character : MonoBehaviour
         postoj = null;
         if (Hlas != null) Hlas.Ticho();
         DomluvVse();
+        charManager.Nastenka.OdkryjText(1f);
+        charManager.Nastenka.OdkryjObrazek(1f);
     }
 
     // stupne, kladne = doleva na obrazku
@@ -150,6 +161,7 @@ public abstract class Character : MonoBehaviour
     {
         charManager.Nastenka.UkazRozlouceni(TextMan.GetRandomByeQuote(CharData.characterTypeName));
         yield return new WaitForSeconds(2f);
+        while (Mluvi) yield return null;
         charManager.Nastenka.Skryj();
     }
 

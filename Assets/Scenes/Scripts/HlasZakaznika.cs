@@ -12,6 +12,7 @@ public class HlasZakaznika : MonoBehaviour
 
     private AudioSource zdroj;
     private float[] prubeh;
+    private float[] soucty; // kolik z reci uz zaznelo na konci kazdeho dilku, 0 az 1
 
     private void Awake()
     {
@@ -32,6 +33,14 @@ public class HlasZakaznika : MonoBehaviour
         }
     }
 
+    // Jaka cast reci zaznela do daneho casu, 0 az 1. V pauzach stoji, takze se podle ni da psat text.
+    public float Zaznelo(float cas)
+    {
+        if (soucty == null) return 1f;
+        int dilek = Mathf.Min((int)(cas * DilkuZaSekundu), soucty.Length - 1);
+        return soucty[dilek];
+    }
+
     // prehraje nahravku a vrati jeji delku v sekundach
     public float Rekni(string nahravka)
     {
@@ -39,6 +48,8 @@ public class HlasZakaznika : MonoBehaviour
         if (zvuk == null)
         {
             Debug.LogWarning($"Zvuk Zakaznici/{nahravka} chybi v Resources.");
+            prubeh = null;
+            soucty = null;
             return 0f;
         }
 
@@ -47,6 +58,16 @@ public class HlasZakaznika : MonoBehaviour
             prubeh = SpocitejPrubeh(zvuk);
             prubehy[nahravka] = prubeh;
         }
+
+        soucty = new float[prubeh.Length];
+        float celkem = 0f;
+        for (int d = 0; d < prubeh.Length; d++)
+        {
+            celkem += prubeh[d];
+            soucty[d] = celkem;
+        }
+        for (int d = 0; d < soucty.Length; d++)
+            soucty[d] = celkem > 0f ? soucty[d] / celkem : 1f;
 
         zdroj.clip = zvuk;
         zdroj.Play();
@@ -64,6 +85,7 @@ public class HlasZakaznika : MonoBehaviour
     {
         zdroj.Stop();
         prubeh = null;
+        soucty = null;
     }
 
     private static float[] SpocitejPrubeh(AudioClip zvuk)

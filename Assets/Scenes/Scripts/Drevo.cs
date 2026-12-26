@@ -46,16 +46,17 @@ public class Drevo : Character
     {
         if (pozdrav)
         {
-            yield return Svitor("DrevoPozdrav");
-            yield return Klepej(9);
+            // text vycvrlika, obrazek predmetu vyklepe zobakem
+            yield return Svitor("DrevoPozdrav", true);
+            yield return Klepej(9, 0f, 0.75f);
             yield return new WaitForSeconds(0.12f);
-            yield return Klepej(3);
-            yield return Svitor("DrevoKuk");
+            yield return Klepej(3, 0.75f, 1f);
+            yield return Svitor("DrevoKuk", false);
         }
         else
         {
-            yield return Svitor("DrevoSbohem");
-            yield return Klepej(4);
+            yield return Svitor("DrevoSbohem", true);
+            yield return Klepej(4, 1f, 1f);
         }
     }
 
@@ -67,7 +68,7 @@ public class Drevo : Character
     }
 
     // Ptak hlavou nehybe plynule: skubne s ni, chvili ji drzi a skubne jinam.
-    private IEnumerator Svitor(string nahravka)
+    private IEnumerator Svitor(string nahravka, bool piseText)
     {
         float delka = Hlas.Rekni(nahravka);
         doZmeny = 0f;
@@ -83,12 +84,15 @@ public class Drevo : Character
 
             uhelHlavy = Mathf.Lerp(uhelHlavy, cilHlavy, 1f - Mathf.Exp(-30f * Time.deltaTime));
             Nastav(uhelHlavy, Hlas.Otevreni);
+            if (piseText) charManager.Nastenka.OdkryjText(Hlas.Zaznelo(cas));
             yield return null;
         }
+        if (piseText) charManager.Nastenka.OdkryjText(1f);
     }
 
     // Nakloni se k nastence, rychle do ni klepe a zase se narovna.
-    private IEnumerator Klepej(int kolikrat)
+    // Kazdym klepnutim se odkryje kus obrazku, od podilu odkryto do odkryje.
+    private IEnumerator Klepej(int kolikrat, float odkryto, float odkryje)
     {
         float odkudHlava = uhelHlavy;
         for (float cas = 0f; cas < DobaNaklonu; cas += Time.deltaTime)
@@ -113,6 +117,7 @@ public class Drevo : Character
             {
                 klepnuto = hotovo;
                 Klepni();
+                charManager.Nastenka.OdkryjObrazek(Mathf.Lerp(odkryto, odkryje, (float)klepnuto / kolikrat));
             }
             yield return null;
         }

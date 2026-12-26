@@ -94,8 +94,10 @@ public class CharManager : MonoBehaviour
         OnEnd?.Invoke(false);
         newFab.transform.position = CharacterPoint.transform.position;
 
+        var zakaznik = newFab.GetComponent<Character>();
         yield return new WaitForSeconds(2f);
-        yield return newFab.GetComponent<Character>().Odejdi(CharacterPoint.position, CharacterPoint2.position);
+        while (zakaznik.Mluvi) yield return null;
+        yield return zakaznik.Odejdi(CharacterPoint.position, CharacterPoint2.position);
         Destroy(newFab);
         StartCoroutine(SmoothCharStart());
     }

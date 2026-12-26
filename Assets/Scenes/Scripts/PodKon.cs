@@ -11,8 +11,10 @@ public class PodKon : Character
 
     private const float RychlostPlamene = 5f;
     private const float CelistMax = 0.24f;      // o kolik celist nejvic klesne
-    private const float ZacatekRehtani = 1.47f; // v nahravce PodKonPozdrav
-    private const float ZacatekFoukani = 1.25f; // v nahravce PodKonSbohem
+    // podil delky nahravky, aby to sedelo i na jinak dlouhou
+    private const float ZacatekRehtani = 0.5f;  // PodKonPozdrav
+    private const float ZacatekFoukani = 0.71f; // PodKonSbohem
+    private const float DobaObrazku = 0.5f;     // za jak dlouho pri rehtani vyskoci obrazek predmetu
     private const float DobaZhasnuti = 0.3f;
 
     private Transform plamen;
@@ -45,17 +47,19 @@ public class PodKon : Character
     protected override IEnumerator Mluv(bool pozdrav)
     {
         float delka = Hlas.Rekni(pozdrav ? "PodKonPozdrav" : "PodKonSbohem");
+        float zlom = delka * (pozdrav ? ZacatekRehtani : ZacatekFoukani); // konec slov
+        float slova = Mathf.Max(0.01f, Hlas.Zaznelo(zlom));
 
         for (float cas = 0f; cas < delka; cas += Time.deltaTime)
         {
             float otevreni = Hlas.Otevreni;
-            bool rehta = pozdrav && cas > ZacatekRehtani;
-            bool fouka = !pozdrav && cas > ZacatekFoukani;
+            bool rehta = pozdrav && cas > zlom;
+            bool fouka = !pozdrav && cas > zlom;
 
             // pri rehtani zaklani hlavu a trese se, pri foukani se nakloni ke svicce
             float naklon = Mathf.Sin(cas * 9f) * 1.5f;
             if (rehta) naklon = (-4f + Mathf.Sin(cas * 55f) * 1.2f) * Mathf.Clamp01((delka - cas) * 3f);
-            if (fouka) naklon = 4f * Mathf.Clamp01((cas - ZacatekFoukani) * 8f) * Mathf.Clamp01((delka - cas) * 6f);
+            if (fouka) naklon = 4f * Mathf.Clamp01((cas - zlom) * 8f) * Mathf.Clamp01((delka - cas) * 6f);
             Nakloni(naklon);
 
             if (celist != null)
@@ -64,8 +68,11 @@ public class PodKon : Character
                 celist.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(cas * 23f) * 3f * otevreni);
             }
 
+            charManager.Nastenka.OdkryjText(Hlas.Zaznelo(cas) / slova);
+            if (rehta) charManager.Nastenka.OdkryjObrazek((cas - zlom) / DobaObrazku);
+
             dech = fouka ? 1f : otevreni * 0.45f;
-            if (fouka) zhasnuti = Mathf.Clamp01((cas - ZacatekFoukani) / DobaZhasnuti);
+            if (fouka) zhasnuti = Mathf.Clamp01((cas - zlom) / DobaZhasnuti);
             yield return null;
         }
     }
