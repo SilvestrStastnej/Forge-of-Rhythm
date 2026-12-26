@@ -1,16 +1,17 @@
 using System.Collections;
 using UnityEngine;
 
-// Pri reci mu jako loutce odpada celist se zlatou zubni protezou, na konci pozdravu zarehta.
+// Pri reci otevira pusu a klesa mu brada, na konci pozdravu zarehta.
 // Pri rozlouceni si omylem sfoukne svicku a odejde potme.
 public class PodKon : Character
 {
     // mista na obrazku PodKon.png, v jednotkach od stredu obrazku
     private static readonly Vector3 Knot = new Vector3(-1.435f, 3.975f, 0f);
-    private static readonly Vector3 Pusa = new Vector3(0.17f, 1.955f, 0f);
+    private static readonly Vector3 Pusa = new Vector3(0.17f, 1.795f, 0f);
 
     private const float RychlostPlamene = 5f;
-    private const float CelistMax = 0.24f;      // o kolik celist nejvic klesne
+    private const int SnimkuPusy = 6;           // Celist.png je pas obrazku od pootevrene po otevrenou pusu
+    private const float RychlostPusy = 12f;     // za sekundu, aby pusa neskakala z jednoho snimku na druhy
     // podil delky nahravky, aby to sedelo i na jinak dlouhou
     private const float ZacatekRehtani = 0.5f;  // PodKonPozdrav
     private const float ZacatekFoukani = 0.71f; // PodKonSbohem
@@ -18,7 +19,8 @@ public class PodKon : Character
     private const float DobaZhasnuti = 0.3f;
 
     private Transform plamen;
-    private Transform celist;
+    private SpriteRenderer celist;  // zavrena pusa je primo v PodKon.png, pak je tahle cast skryta
+    private readonly Sprite[] snimky = new Sprite[SnimkuPusy];
     private float dech;     // -1 az 1: jak plamen odfoukava rec
     private float zhasnuti; // 0 hori, 1 zhasnuto
 
@@ -28,7 +30,33 @@ public class PodKon : Character
         PridejHlas();
         // Plamen a celist nejsou soucasti PodKon.png, jsou to samostatne obrazky, aby se mohly hybat.
         plamen = PridejCast("Plamen", transform, Knot, 1);
-        celist = PridejCast("Celist", transform, Pusa, 2);
+        VytvorPusu();
+    }
+
+    private void VytvorPusu()
+    {
+        Transform cast = PridejCast("Celist", transform, Pusa, 2);
+        if (cast == null) return;
+
+        celist = cast.GetComponent<SpriteRenderer>();
+        Texture2D pas = celist.sprite.texture;
+        float sirka = pas.width / (float)SnimkuPusy;
+        for (int i = 0; i < SnimkuPusy; i++)
+        {
+            var vyrez = new Rect(i * sirka, 0f, sirka, pas.height);
+            snimky[i] = Sprite.Create(pas, vyrez, new Vector2(0.5f, 0.5f), celist.sprite.pixelsPerUnit);
+        }
+        OtevriPusu(0f);
+    }
+
+    // 0 zavrena, 1 uplne otevrena
+    private void OtevriPusu(float otevreni)
+    {
+        if (celist == null) return;
+
+        int snimek = Mathf.Min(SnimkuPusy, Mathf.RoundToInt(otevreni * SnimkuPusy));
+        celist.enabled = snimek > 0;
+        if (snimek > 0) celist.sprite = snimky[snimek - 1];
     }
 
     // Drobne rychle kroky, pred pultem dvakrat poskoci, jako by pres nej nevidel.
@@ -50,6 +78,8 @@ public class PodKon : Character
         float zlom = delka * (pozdrav ? ZacatekRehtani : ZacatekFoukani); // konec slov
         float slova = Mathf.Max(0.01f, Hlas.Zaznelo(zlom));
 
+        float pusa = 0f;
+
         for (float cas = 0f; cas < delka; cas += Time.deltaTime)
         {
             float otevreni = Hlas.Otevreni;
@@ -62,11 +92,8 @@ public class PodKon : Character
             if (fouka) naklon = 4f * Mathf.Clamp01((cas - zlom) * 8f) * Mathf.Clamp01((delka - cas) * 6f);
             Nakloni(naklon);
 
-            if (celist != null)
-            {
-                celist.localPosition = Pusa + Vector3.down * (otevreni * (fouka ? 0.35f : 1f) * CelistMax);
-                celist.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(cas * 23f) * 3f * otevreni);
-            }
+            pusa = Mathf.MoveTowards(pusa, fouka ? otevreni * 0.35f : otevreni, RychlostPusy * Time.deltaTime);
+            OtevriPusu(pusa);
 
             charManager.Nastenka.OdkryjText(Hlas.Zaznelo(cas) / slova);
             if (rehta) charManager.Nastenka.OdkryjObrazek((cas - zlom) / DobaObrazku);
@@ -80,9 +107,7 @@ public class PodKon : Character
     protected override void DomluvVse()
     {
         dech = 0f;
-        if (celist == null) return;
-        celist.localPosition = Pusa;
-        celist.localRotation = Quaternion.identity;
+        OtevriPusu(0f);
     }
 
     // Plamen se kyve a meni vysku, barva zustava stejna. Dech ho ohyba od pusy.
