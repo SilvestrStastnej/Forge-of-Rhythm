@@ -48,6 +48,7 @@ public class NastenkaObjednavky : MonoBehaviour
     private float odkud;            // vyska na zacatku pohybu
     private float cas;
     private float odKlepnuti = 10f; // jak dlouho uz se deska chveje po klepnuti
+    private float silaKlepnuti;     // stupne
 
     private RawImage deska;
     private RawImage predmet;
@@ -103,7 +104,7 @@ public class NastenkaObjednavky : MonoBehaviour
         canvas.enabled = dole || vys < SchovanaVys;
 
         odKlepnuti += Time.deltaTime;
-        float chveni = Mathf.Exp(-odKlepnuti * 9f) * Mathf.Sin(odKlepnuti * 45f) * 0.7f;
+        float chveni = Mathf.Exp(-odKlepnuti * 9f) * Mathf.Sin(odKlepnuti * 45f) * silaKlepnuti;
         plocha.localRotation = Quaternion.Euler(0f, 0f, chveni);
     }
 
@@ -125,9 +126,18 @@ public class NastenkaObjednavky : MonoBehaviour
         predmet.rectTransform.localScale = Vector3.one * (0.8f + 0.2f * podil + 0.12f * Mathf.Sin(Mathf.PI * podil));
     }
 
-    // datel klepl zobakem do desky
-    public void Klepni()
+    // obrazek prileti zepredu a narazi do papiru: 0 = velky a skoro neviditelny, 1 = lezi na papiru
+    public void PrirazObrazek(float podil)
     {
+        podil = Mathf.Clamp01(podil);
+        predmet.color = new Color(1f, 1f, 1f, podil);
+        predmet.rectTransform.localScale = Vector3.one * Mathf.Lerp(2.4f, 1f, podil * podil);
+    }
+
+    // neco narazilo do desky (zobak datla, mec rytire), chvili se chveje
+    public void Klepni(float sila = 0.7f)
+    {
+        silaKlepnuti = sila;
         odKlepnuti = 0f;
     }
 

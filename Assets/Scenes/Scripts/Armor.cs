@@ -4,8 +4,21 @@ using UnityEngine;
 // Rytir nemluvi: na nastence ma jen obrazek mece a v Text.json prazdne pozadavky.
 public class Armor : Character
 {
+    private const float DobaNaprahu = 0.55f;
+    private const float DobaUderu = 0.13f;
+    private const float DobaNarovnani = 0.7f;
+
+    private const float NejmensiKryti = 0.75f;      // kam az brneni zprusvitni v animaci Fade
+    private const float HlasitostPrizraku = 0.5f;
+    private const float BlizkoPrizraku = 10f;       // vzdalenost od kamery, kde je slyset naplno
+    private const float DalekoPrizraku = 26f;       // a kde uz vubec
+
+    private SpriteRenderer brneni;
+
     private AudioSource zdrojZvuku;
+    private AudioSource prizrak;
     private AudioClip dupnuti;
+    private AudioClip ranaMece;
 
     protected override void Awake()
     {
@@ -14,16 +27,64 @@ public class Armor : Character
         zdrojZvuku = gameObject.AddComponent<AudioSource>();
         zdrojZvuku.playOnAwake = false;
         zdrojZvuku.spatialBlend = 0f;
+        ranaMece = Resources.Load<AudioClip>("Zakaznici/MecRana");
+
+        Transform cast = transform.Find("ArmorTop");
+        if (cast != null) brneni = cast.GetComponent<SpriteRenderer>();
+
+        prizrak = gameObject.AddComponent<AudioSource>();
+        prizrak.clip = Resources.Load<AudioClip>("Zakaznici/Prizrak");
+        prizrak.playOnAwake = false;
+        prizrak.loop = true;
+        prizrak.spatialBlend = 0f;
+        prizrak.volume = 0f;
+        if (prizrak.clip != null) prizrak.Play();
     }
 
-    // Mlci. Obrazek mece se na nastence vynori sam.
+    // Prizracny zvuk sili, kdyz brneni prusvitni a je videt kostra, a slabne, kdyz se vraci.
+    // Az po animaci, proto LateUpdate. Pri kovani je hlavni kamera vypnuta a zvuk mlci, at nerusi skladbu.
+    private void LateUpdate()
+    {
+        Camera kamera = Camera.main;
+        if (kamera == null || brneni == null)
+        {
+            prizrak.volume = 0f;
+            return;
+        }
+
+        float pruhlednost = Mathf.InverseLerp(1f, NejmensiKryti, brneni.color.a);
+        float blizkost = Mathf.InverseLerp(DalekoPrizraku, BlizkoPrizraku,
+            Vector3.Distance(kamera.transform.position, transform.position));
+        prizrak.volume = HlasitostPrizraku * blizkost * pruhlednost;
+    }
+
+    // Mlci. Naprahne se a prirazi mec na papir, az se nastenka i kamera otresou.
     protected override IEnumerator Mluv(bool pozdrav)
     {
         if (!pozdrav) yield break;
 
-        for (float cas = 0f; cas < 1.2f; cas += Time.deltaTime)
+        for (float cas = 0f; cas < DobaNaprahu; cas += Time.deltaTime)
         {
-            charManager.Nastenka.OdkryjObrazek(cas / 1.2f);
+            Nakloni(-5f * Mathf.SmoothStep(0f, 1f, cas / DobaNaprahu));
+            yield return null;
+        }
+
+        for (float cas = 0f; cas < DobaUderu; cas += Time.deltaTime)
+        {
+            Nakloni(Mathf.Lerp(-5f, 8f, cas / DobaUderu));
+            charManager.Nastenka.PrirazObrazek(cas / DobaUderu);
+            yield return null;
+        }
+
+        charManager.Nastenka.PrirazObrazek(1f);
+        charManager.Nastenka.Klepni(3f);
+        OtresKamery.Zatres(0.2f);
+        if (ranaMece != null) zdrojZvuku.PlayOneShot(ranaMece, 0.9f);
+
+        for (float cas = 0f; cas < DobaNarovnani; cas += Time.deltaTime)
+        {
+            // chvili zustane oprety, pak se pomalu narovna
+            Nakloni(8f * (1f - Mathf.SmoothStep(0f, 1f, (cas / DobaNarovnani - 0.35f) / 0.65f)));
             yield return null;
         }
     }

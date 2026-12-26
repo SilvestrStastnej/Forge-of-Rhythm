@@ -120,7 +120,10 @@ beak are cut out of the picture and open with the loudness of the recording:
   accident and leaves in the dark.
 - **Drevo**: chirps and calls like a woodpecker with quick jerks of the head, then leans over
   and pecks the order board, which shakes. At goodbye a shorter call and a few pecks.
-- **Armor**: never speaks and makes no sound but his steps.
+- **Armor**: never speaks. He draws back and slams the sword onto the order board with a
+  heavy clang that shakes the board and the camera. An eerie sound swells each time his
+  armor fades and the skeleton shows, and dies away as the armor returns. It is quieter
+  from farther away and silent while forging, so it doesn't disturb the song.
 
 | Customer | Prefab / script | Orders | Texts | Status |
 |---|---|---|---|---|
@@ -168,7 +171,7 @@ their ends are never seen. It replaces the customer's spoken greeting.
 - **Armor**: only the drawing of the sword.
 - **Appearing**: the notice is empty when the board lands. The text writes itself in time
   with the customer's voice and waits in the pauses. PodKon's picture pops up when he
-  whinnies, Drevo pecks his in bit by bit, Armor's sword slowly fades in without a sound.
+  whinnies, Drevo pecks his in bit by bit, Armor slams his sword onto the paper.
   The choices are readable from the start, so the player doesn't have to wait.
 - **Waiting**: after accepting, the notice stays and one slip remains, `1. Předat zboží`.
 - **Goodbye**: the notice shows only the goodbye line for 2 seconds, or until the customer
@@ -477,3 +480,4 @@ We will come back to these after the roadmap.
 | 2026-12-26 | Every customer has their own walk: PodKon scurries and hops, Drevo bobs, Armor stomps with thuds and a camera shake (4.1). |
 | 2026-12-26 | Talking: PodKon has a puppet jaw with gold teeth, whinnies and blows out his candle; Drevo chirps and pecks the order board; Armor stays silent (4.1). |
 | 2026-12-26 | The order board's text and picture appear as the customer talks; the customer leaves only after finishing the goodbye, so recordings can have any length (4.1, 4.3). |
+| 2026-12-26 | Armor slams his sword onto the order board and gives off an eerie sound that follows his fading (4.1, 4.3). |
