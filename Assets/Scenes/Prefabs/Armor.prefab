@@ -212,8 +212,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -1.21512, y: 0, z: -2.42484}
-  m_LocalScale: {x: 1.793621, y: 1.793621, z: 1.793621}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.435, y: 1.435, z: 1.435}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 6615885121241222361}
   - {fileID: 3448236894830350025}
@@ -254,8 +254,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Armor
   CharData: {fileID: 11400000, guid: 92ca64dd79bdf0e459d2fdb074fcd4db, type: 2}
-  text: {fileID: 0}
-  text1: {fileID: 0}
-  SpeachBubble: {fileID: 2032551282020888440, guid: aeff971b318e2214f915d934616dcf68, type: 3}
-  ShortSwordUI: {fileID: 0}
-  LongSwordUI: {fileID: 0}
