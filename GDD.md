@@ -113,7 +113,8 @@ Each customer walks in their own way, both arriving and leaving:
   down and stands for a moment. Each landing has a deep thud and shakes the camera, stronger
   the closer he is to the counter.
 
-Each customer talks when the order board appears and when saying goodbye. The mouth and
+Each customer talks when the order board appears and when saying goodbye. They wait with the
+order until the board hangs in front of the player, so nobody talks or pecks at empty air. The mouth and
 beak are cut out of the picture and open with the loudness of the recording:
 - **PodKon**: a wide goblin mouth with turned-down corners. It opens inside the face, the chin
   drops with it and a short row of crooked upper teeth shows. He babbles in a tiny
@@ -483,3 +484,4 @@ We will come back to these after the roadmap.
 | 2026-12-26 | The order board's text and picture appear as the customer talks; the customer leaves only after finishing the goodbye, so recordings can have any length (4.1, 4.3). |
 | 2026-12-26 | Armor slams his sword onto the order board and gives off an eerie sound that follows his fading (4.1, 4.3). |
 | 2026-12-26 | PodKon's mouth remade after goblin references: wide lips with turned-down corners and small crooked teeth instead of the puppet jaw with gold teeth (4.1). |
+| 2026-12-26 | Customers wait with their order until the board hangs in front of the player; Drevo stops pecking when the board goes away (4.1). |

@@ -27,6 +27,7 @@ public class NastenkaObjednavky : MonoBehaviour
     private const float SchovanaVys = 2350f; // o tolik vys je deska cela schovana nad strechou
     private const float DobaPadu = 0.7f;
     private const float DobaOdskoku = 0.42f;
+    private const float DobaDopadu = 0.6f; // od zacatku padu, pak uz do ni zakaznik muze klepat
 
     private static readonly Color Inkoust = new Color32(30, 14, 8, 255);
     private static readonly Color Cervena = new Color32(128, 20, 14, 255);
@@ -46,9 +47,12 @@ public class NastenkaObjednavky : MonoBehaviour
     private bool dole;              // deska pada dolu nebo uz visi
     private float vys = SchovanaVys; // o kolik je deska prave vys, nez kde visi
     private float odkud;            // vyska na zacatku pohybu
-    private float cas;
+    private float cas = DobaOdskoku; // na zacatku je schovana, zadny pohyb nebezi
     private float odKlepnuti = 10f; // jak dlouho uz se deska chveje po klepnuti
     private float silaKlepnuti;     // stupne
+
+    // deska je dole pred hracem, ne schovana nad strechou
+    public bool Visi => dole && cas >= DobaDopadu;
 
     private RawImage deska;
     private RawImage predmet;
@@ -101,7 +105,9 @@ public class NastenkaObjednavky : MonoBehaviour
             vys = Mathf.LerpUnclamped(odkud, SchovanaVys, Rozmach(Mathf.Clamp01(cas / DobaOdskoku)));
 
         plocha.anchoredPosition = new Vector2(0f, vys);
-        canvas.enabled = dole || vys < SchovanaVys;
+        // Podle casu, ne podle vysky: ta kvuli zaokrouhleni skonci tesne pod SchovanaVys
+        // a deska by zvenku zustala videt nad strechou.
+        canvas.enabled = dole || cas < DobaOdskoku;
 
         odKlepnuti += Time.deltaTime;
         float chveni = Mathf.Exp(-odKlepnuti * 9f) * Mathf.Sin(odKlepnuti * 45f) * silaKlepnuti;

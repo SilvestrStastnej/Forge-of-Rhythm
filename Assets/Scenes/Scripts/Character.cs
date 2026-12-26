@@ -27,9 +27,8 @@ public abstract class Character : MonoBehaviour
 
     protected HlasPostavy Hlas { get; private set; }
 
-    private const float DobaPaduDesky = 0.6f; // zacne mluvit, az nastenka dopadne
-
     private Coroutine rec;
+    private bool cekaNaNastenku;
     private ChuzeZakaznika postoj;  // jen dokud mluvi, kvuli naklaneni kolem chodidel
     private Vector3 mistoReci;
     private Vector3 meritkoReci;
@@ -60,7 +59,10 @@ public abstract class Character : MonoBehaviour
 
     private IEnumerator MluvAPrestan(bool pozdrav)
     {
-        if (pozdrav) yield return new WaitForSeconds(DobaPaduDesky);
+        // S pozdravem pocka, az hrac prijde k pultu a nastenka dopadne, jinak by klepal do vzduchu.
+        cekaNaNastenku = pozdrav;
+        while (cekaNaNastenku && !charManager.Nastenka.Visi) yield return null;
+        cekaNaNastenku = false;
 
         // vnorene casti reci (yield return dalsi IEnumerator) bezi tady, aby je StopCoroutine zastavil vsechny
         var casti = new Stack<IEnumerator>();
@@ -86,6 +88,7 @@ public abstract class Character : MonoBehaviour
 
         if (rec != null) StopCoroutine(rec);
         rec = null;
+        cekaNaNastenku = false;
         Nakloni(0f);
         postoj = null;
         if (Hlas != null) Hlas.Ticho();
@@ -167,6 +170,7 @@ public abstract class Character : MonoBehaviour
 
     private void MeziCas()
     {
+        if (cekaNaNastenku) PrestanMluvit(); // objednavka uz je prijata, pozdrav je zbytecny
         charManager.Nastenka.UkazCekani();
     }
 

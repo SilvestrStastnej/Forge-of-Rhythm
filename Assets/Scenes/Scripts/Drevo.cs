@@ -92,8 +92,15 @@ public class Drevo : Character
 
     // Nakloni se k nastence, rychle do ni klepe a zase se narovna.
     // Kazdym klepnutim se odkryje kus obrazku, od podilu odkryto do odkryje.
+    // Kdyz nastenka nevisi (hrac se otocil nebo odesel), neklepe, nebo hned prestane.
     private IEnumerator Klepej(int kolikrat, float odkryto, float odkryje)
     {
+        if (!charManager.Nastenka.Visi)
+        {
+            charManager.Nastenka.OdkryjObrazek(odkryje);
+            yield break;
+        }
+
         float odkudHlava = uhelHlavy;
         for (float cas = 0f; cas < DobaNaklonu; cas += Time.deltaTime)
         {
@@ -104,7 +111,7 @@ public class Drevo : Character
         }
 
         int klepnuto = 0;
-        for (float cas = 0f; cas < kolikrat * DobaKlepnuti; cas += Time.deltaTime)
+        for (float cas = 0f; cas < kolikrat * DobaKlepnuti && charManager.Nastenka.Visi; cas += Time.deltaTime)
         {
             // rozmach zpatky a naraz na konci kazdeho klepnuti
             float faze = cas / DobaKlepnuti % 1f;
@@ -121,6 +128,7 @@ public class Drevo : Character
             }
             yield return null;
         }
+        charManager.Nastenka.OdkryjObrazek(odkryje);
 
         for (float cas = 0f; cas < DobaNaklonu; cas += Time.deltaTime)
         {
