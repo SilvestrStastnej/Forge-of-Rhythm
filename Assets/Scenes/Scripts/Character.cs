@@ -12,7 +12,7 @@ public abstract class Character : MonoBehaviour
     protected CharManager charManager;
     public ItemData RequestedItem { get; private set; }
 
-    void Awake()
+    protected virtual void Awake()
     {
         TextMan = FindAnyObjectByType<TextManager>();
         charManager = FindAnyObjectByType<CharManager>();

@@ -99,6 +99,13 @@ asset (`Assets/Scenes/ScriptableObjects/`). The customer picks one random item f
 their list when they arrive. Customers are flat pictures, so the yard (section 7.1)
 hides them from the outside path.
 
+Customers are collages: stitched together from photos and old prints, and meant to look
+that way. The pieces share one warm torch light, cast soft shadows on each other and
+have clean edges. PodKon's candle stays a black and white print; its flame is a separate
+picture (`Resources/Zakaznici/Plamen`) that sways and changes height. The knight is small
+enough that his whole helmet is visible from the counter (`Armor` prefab scale 1.435;
+Partial until set in the editor).
+
 | Customer | Prefab / script | Orders | Texts | Status |
 |---|---|---|---|---|
 | PodKon (horse) | `PodKon` | Podkova (horseshoe) | Written | Done |
@@ -446,3 +453,4 @@ We will come back to these after the roadmap.
 | 2026-12-25 | Yard: added grass, flowers, bushes, trees, clutter, a dirt trail and a torch (3, 7.1). |
 | 2026-12-25 | The order board's chains reach up behind the roof, and the board hides fully above it (4.3). |
 | 2026-12-26 | December reviewed: all four items have songs and beatmaps, so December 1 and January 1 are Done (4.1, 4.2, 8, 9, 10). |
+| 2026-12-26 | Customer collages share one torch light with soft shadows and clean edges; PodKon's black and white candle flickers; the knight is 80 % of his size (4.1). |
