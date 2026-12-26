@@ -18,6 +18,23 @@ public abstract class Character : MonoBehaviour
         charManager = FindAnyObjectByType<CharManager>();
     }
 
+    protected bool Odchazi { get; private set; }
+
+    // jak zakaznik chodi, kazdy ma vlastni hodnoty
+    protected abstract ChuzeZakaznika VytvorChuzi();
+
+    public IEnumerator Prijdi(Vector3 odkud, Vector3 kam)
+    {
+        Odchazi = false;
+        return VytvorChuzi().Jdi(transform, odkud, kam, true);
+    }
+
+    public IEnumerator Odejdi(Vector3 odkud, Vector3 kam)
+    {
+        Odchazi = true;
+        return VytvorChuzi().Jdi(transform, odkud, kam, false);
+    }
+
     private void Start()
     {
         RollItem();

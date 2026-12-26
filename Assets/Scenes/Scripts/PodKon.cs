@@ -14,6 +14,19 @@ public class PodKon : Character
         VytvorPlamen();
     }
 
+    // Drobne rychle kroky, pred pultem dvakrat poskoci, jako by pres nej nevidel.
+    protected override ChuzeZakaznika VytvorChuzi() => new ChuzeZakaznika
+    {
+        Kroky = 11,
+        DelkaKroku = 0.1f,
+        Vyska = 0.22f,
+        Naklon = 5f,
+        Stlaceni = 0.03f,
+        PoskokyNaKonci = 2,
+        VyskaPoskoku = 0.6f,
+        Chodidla = 4.4f
+    };
+
     // Plamen neni soucasti PodKon.png, je to samostatny obrazek, aby se mohl hybat.
     private void VytvorPlamen()
     {

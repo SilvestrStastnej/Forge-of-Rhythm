@@ -106,6 +106,14 @@ picture (`Resources/Zakaznici/Plamen`) that sways and changes height. The knight
 enough that his whole helmet is visible from the counter (`Armor` prefab scale 1.435;
 Partial until set in the editor).
 
+Each customer walks in their own way, both arriving and leaving:
+- **PodKon**: tiny. Rapid little hopping steps (about 1 s), then two hops at the counter
+  as if he couldn't see over it.
+- **Drevo**: a normal walk with a gentle bob and sway (about 2 s).
+- **Armor**: heavy and ominous. Four slow steps (about 4 s): he lifts his foot, slams it
+  down and stands for a moment. Each landing has a deep thud and shakes the camera, stronger
+  the closer he is to the counter.
+
 | Customer | Prefab / script | Orders | Texts | Status |
 |---|---|---|---|---|
 | PodKon (horse) | `PodKon` | Podkova (horseshoe) | Written | Done |
@@ -454,3 +462,4 @@ We will come back to these after the roadmap.
 | 2026-12-25 | The order board's chains reach up behind the roof, and the board hides fully above it (4.3). |
 | 2026-12-26 | December reviewed: all four items have songs and beatmaps, so December 1 and January 1 are Done (4.1, 4.2, 8, 9, 10). |
 | 2026-12-26 | Customer collages share one torch light with soft shadows and clean edges; PodKon's black and white candle flickers; the knight is 80 % of his size (4.1). |
+| 2026-12-26 | Every customer has their own walk: PodKon scurries and hops, Drevo bobs, Armor stomps with thuds and a camera shake (4.1). |

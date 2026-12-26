@@ -62,22 +62,7 @@ public class CharManager : MonoBehaviour
         newFab = Instantiate(CharPrefabs[UnityEngine.Random.Range(0, CharPrefabs.Count)]);
         newFab.transform.position = CharacterSpawn.transform.position;
 
-        Vector3 startPosition = newFab.transform.position;
-        Vector3 endPosition = CharacterPoint.position;
-
-        float elapsed = 0f;
-
-        while (elapsed < 0.7f)
-        {
-            float t = elapsed / 0.7f;
-
-            elapsed += Time.deltaTime;
-
-            newFab.transform.position = Vector3.Lerp(startPosition, endPosition, t);
-
-            yield return null;
-        }
-        newFab.transform.position = endPosition;
+        yield return newFab.GetComponent<Character>().Prijdi(CharacterSpawn.position, CharacterPoint.position);
         ReachedPosition = true;
         OnStart?.Invoke(true);
     }
@@ -109,23 +94,8 @@ public class CharManager : MonoBehaviour
         OnEnd?.Invoke(false);
         newFab.transform.position = CharacterPoint.transform.position;
 
-        Vector3 startPosition = newFab.transform.position;
-        Vector3 endPosition = CharacterPoint2.position;
-
-        float elapsed = 0f;
-
         yield return new WaitForSeconds(2f);
-        while (elapsed < 0.7f)
-        {
-            float t = elapsed / 0.7f;
-
-            elapsed += Time.deltaTime;
-
-            newFab.transform.position = Vector3.Lerp(startPosition, endPosition, t);
-
-            yield return null;
-        }
-        newFab.transform.position = endPosition;
+        yield return newFab.GetComponent<Character>().Odejdi(CharacterPoint.position, CharacterPoint2.position);
         Destroy(newFab);
         StartCoroutine(SmoothCharStart());
     }
