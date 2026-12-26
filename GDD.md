@@ -102,7 +102,7 @@ hides them from the outside path.
 | Customer | Prefab / script | Orders | Texts | Status |
 |---|---|---|---|---|
 | PodKon (horse) | `PodKon` | Podkova (horseshoe) | Written | Done |
-| Drevo (woodcutter) | `Drevo` | Sekera (axe) | Written | Done, but the axe has no song |
+| Drevo (woodcutter) | `Drevo` | Sekera (axe) | Written | Done |
 | Armor (knight) | `Armor` | Krátký meč, Dlouhý meč | None by design | Done: he never speaks, his order on the board is only a picture of the sword |
 
 Customer texts live in `Assets/Scenes/Resources/Text.json` (Czech). Each customer has
@@ -110,7 +110,7 @@ Customer texts live in `Assets/Scenes/Resources/Text.json` (Czech). Each custome
 one is picked at random). Customers don't greet. Armor's lists are intentionally empty.
 The current demands are placeholders; they are flavour only and don't affect forging.
 
-### 4.2 Items (Partial)
+### 4.2 Items (Done)
 
 Each customer type has a fixed list of items they can order. Each item is an
 `ItemData` asset with a 3D model shown on the anvil and a list of songs. When forging
@@ -121,13 +121,16 @@ See section 8.)*
 
 | Item | Asset | Songs | Status |
 |---|---|---|---|
-| Podkova (horseshoe) | `Podkova.asset` | KoňskýKlep (150 BPM, 15 notes) | Done |
-| Sekera (axe) | `Sekera.asset` | none | Missing song (to be made, possibly with AI music tools) |
-| Krátký meč (short sword) | `KratkyMec.asset` | none | Missing song (to be made, possibly with AI music tools) |
-| Dlouhý meč (long sword) | `DlouhyMec.asset` | none | Missing song (to be made, possibly with AI music tools) |
+| Podkova (horseshoe) | `Podkova.asset` | High Gallop (175 BPM, 126 notes) | Done |
+| Sekera (axe) | `Sekera.asset` | Lesní sekera (150 BPM, 123 notes) | Done |
+| Krátký meč (short sword) | `KratkyMec.asset` | Stín čepele (140 BPM, 172 notes) | Done |
+| Dlouhý meč (long sword) | `DlouhyMec.asset` | Čepel krále (144 BPM, 138 notes) | Done |
+
+*(Open: whether the older song KoňskýKlep stays in the game. It is not assigned to
+Podkova now; High Gallop is in its list twice.)*
 
 **Known issue**: ordering an item with no songs breaks forging (random pick from an
-empty list).
+empty list). All current items have a song, so this only matters for new items.
 
 ### 4.3 Order board (Partial: code written, needs a play-test)
 
@@ -347,7 +350,7 @@ Not designed yet. Each needs a decision before it goes into the sections above.
 - **The new forging mechanic** for January: what it is. It is not sliders; the
   design is still to come.
 - **Upgrades**, for example choosing which song to play for an item.
-- **Songs** for Sekera, Krátký meč and Dlouhý meč.
+- **KoňskýKlep**: whether this older Podkova song stays in the game (section 4.2).
 - **Tutorial**: what it teaches and how (section 9, March).
 
 ---
@@ -360,7 +363,7 @@ section 10. The text of each milestone is kept as written in the brief.
 
 | Month | Milestone | Status |
 |---|---|---|
-| **Leden** | 1. Dodělat rytmické sekvence u zbylých předmětů | Not started (no songs for Sekera, Krátký meč, Dlouhý meč) |
+| **Leden** | 1. Dodělat rytmické sekvence u zbylých předmětů | Done: Sekera, Krátký meč and Dlouhý meč have songs and beatmaps (4.2) |
 | | 2. Přidat novou mechaniku do procesu kování | Not started, mechanic not designed yet (not sliders) |
 | | 3. Vytvořit měnu a jak ji získat podle % splnění | Designed (5.5), not implemented |
 | | 4. Vytvořit funkční obchod a přidat produkty do obchodu | Not started |
@@ -399,13 +402,13 @@ We will come back to these after the roadmap.
 | **Listopad** | 1. Systém, kdy zákazník přijde, vyžádá objednávku, počká na dokončení a odejde | Done | Reviewed |
 | | 2. Prototyp rytmické sekvence s trefo-body, od zahájení po dokončení objednávky | Done | Reviewed |
 | | 3. Možnost odmítnout zákazníka | Done | Reviewed |
-| **Prosinec** | 1. Vytvořit skladby pro předměty: 1.1 podkova, 1.2 krátký meč, 1.3 sekera | Partial | Only Podkova has a song |
-| | 2. Dodělat rytmickou sekvenci minimálně jednoho předmětu (trefo-body a vyhodnocení v %) | Done |  |
+| **Prosinec** | 1. Vytvořit skladby pro předměty: 1.1 podkova, 1.2 krátký meč, 1.3 sekera | Done | Reviewed 2026-12-26. Podkova: High Gallop, Krátký meč: Stín čepele, Sekera: Lesní sekera. Dlouhý meč also has Čepel krále. Section 4.2 |
+| | 2. Dodělat rytmickou sekvenci minimálně jednoho předmětu (trefo-body a vyhodnocení v %) | Done | Reviewed 2026-12-26: all four items have a full beatmap, accuracy is shown in % on the result scroll (5.6) |
 | | 3. Přidat a vytvořit 2D modely zákazníků | Done | Reviewed |
 | | 4. Přidat a sehnat 3D modely pro předměty | Done | Reviewed |
 
 **Known rework candidates**
-- Ordering an item with no songs breaks forging (4.2).
+- Ordering an item with no songs breaks forging (4.2). No current item is affected.
 
 ---
 
@@ -442,3 +445,4 @@ We will come back to these after the roadmap.
 | 2026-12-25 | Yard around the customer: plank screen, fence and ground now, clutter and trees later; customers no longer turn to the camera (3, 4.1, 7.1). |
 | 2026-12-25 | Yard: added grass, flowers, bushes, trees, clutter, a dirt trail and a torch (3, 7.1). |
 | 2026-12-25 | The order board's chains reach up behind the roof, and the board hides fully above it (4.3). |
+| 2026-12-26 | December reviewed: all four items have songs and beatmaps, so December 1 and January 1 are Done (4.1, 4.2, 8, 9, 10). |
