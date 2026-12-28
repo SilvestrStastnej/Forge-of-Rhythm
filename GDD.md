@@ -282,7 +282,7 @@ back and there again.
   beatmap. When forging ends, `SmithingManager.SmithEnd` sends this result to its
   listeners, so the payment (5.5) can read the accuracy when the item is handed over.
 
-### 5.5 Payment and customer reaction (Partial: payment written, needs prices set in the editor and a play-test; reactions planned)
+### 5.5 Payment and customer reaction (Partial: payment written, needs a play-test; reactions planned)
 
 The currency is **gold coins**. The coin is called **Starý zlatý**: a photo of a real
 medieval gold coin (`Resources/Mena/StaryZlaty`). Each item has a normal price, and the accuracy of the forging run decides how much of it the customer pays:
@@ -439,7 +439,7 @@ section 10. The text of each milestone is kept as written in the brief.
 |---|---|---|
 | **Leden** | 1. Dodělat rytmické sekvence u zbylých předmětů | Done: Sekera, Krátký meč and Dlouhý meč have songs and beatmaps (4.2) |
 | | 2. Přidat novou mechaniku do procesu kování | Not started, mechanic not designed yet (not sliders) |
-| | 3. Vytvořit měnu a jak ji získat podle % splnění | Partial: payment and the coin pile are written (5.5), need prices set in the editor and a play-test |
+| | 3. Vytvořit měnu a jak ji získat podle % splnění | Partial: payment and the coin pile are written (5.5), need a play-test |
 | | 4. Vytvořit funkční obchod a přidat produkty do obchodu | Not started |
 | | 5. Vytvořit nového zákazníka s novým předmětem a spojit je s jedním produktem v obchodě | Not started |
 | **Únor** | 1. Navrhnout a implementovat UI rozhraní: 1.1 hlavní menu, 1.2 pause menu | Not started |

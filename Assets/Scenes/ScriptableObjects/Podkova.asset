@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Podkova
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   model: {fileID: 3828271463440794087, guid: 53a0c31150734984a8adc88b84ed3d15, type: 3}
+  cena: 10
   songs:
   - {fileID: 11400000, guid: a1b73073f5549ff409aab2d408ca7bd6, type: 2}
   - {fileID: 11400000, guid: a1b73073f5549ff409aab2d408ca7bd6, type: 2}
