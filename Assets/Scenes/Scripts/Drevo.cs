@@ -19,6 +19,7 @@ public class Drevo : Character
     private const float CernychObvykle = 0.4f;
     private const float CernychNastvany = 0.8f;
     private const float CernychRadost = 0.1f;
+    private const float PodilVpredu = 0.2f; // kolik per pada pred nim, ostatni za nim
 
     private Transform hlava;
     private Transform zobak;
@@ -55,7 +56,8 @@ public class Drevo : Character
         PustPera(1, CernychObvykle, 4f, 0f);
     }
 
-    // Utrhne pera z hlavy a ramen. Padaji za nim a leti od nej ven, aby ho nezakryvala, ale byla videt.
+    // Utrhne pera z hlavy a ramen. Vetsina pada za nim, par pred nim; ta vpredu zacinaji na hrudi,
+    // aby mu nezakryla hlavu. Vsechna leti od nej ven, aby byla videt.
     // Do strany a nahoru = nejvetsi rychlost, kterou je pohyb vyhodi.
     private void PustPera(int kolik, float podilCernych, float doStrany, float nahoru)
     {
@@ -63,16 +65,23 @@ public class Drevo : Character
         for (int i = 0; i < kolik; i++)
         {
             float strana = Random.value < 0.5f ? -1f : 1f;
-            Vector3 odkud = Random.value < 0.4f
-                ? new Vector3(strana * Random.Range(0.1f, 0.3f), Random.Range(2.2f, 2.8f), 0f)   // hlava
-                : new Vector3(strana * Random.Range(0.6f, 0.95f), Random.Range(0.9f, 1.7f), 0f); // ramena
+            bool vpredu = Random.value < PodilVpredu;
+            Vector3 odkud;
+            if (vpredu)
+                odkud = new Vector3(strana * Random.Range(0.3f, 0.8f), Random.Range(0.8f, 1.3f), 0f);  // hrud
+            else if (Random.value < 0.4f)
+                odkud = new Vector3(strana * Random.Range(0.1f, 0.3f), Random.Range(2.2f, 2.8f), 0f);  // hlava
+            else
+                odkud = new Vector3(strana * Random.Range(0.6f, 0.95f), Random.Range(0.9f, 1.7f), 0f); // ramena
+
             Vector3 misto = transform.TransformPoint(odkud);
             misto.x = transform.position.x + strana * Mathf.Abs(misto.x - transform.position.x); // pri otocce se strany prohodi
-            misto.z = transform.position.z - Random.Range(0.25f, 1.15f);
+            misto.z = transform.position.z + (vpredu ? Random.Range(1.2f, 1.8f) : Random.Range(-1.15f, -0.25f));
 
             var vyhozeni = new Vector2(strana * Random.Range(0.4f, 1f) * doStrany, nahoru * Random.Range(0.4f, 1.4f));
+            if (vpredu) vyhozeni *= 0.25f; // jen se snese pres kosili, jinak by hned uletelo stranou
             Sprite pero = Random.value < podilCernych ? cernePero : cervenePero;
-            Pero.Pust(pero, material, misto, vyhozeni, Random.Range(0.75f, 1.25f));
+            Pero.Pust(pero, material, misto, vyhozeni, Random.Range(0.75f, 1.25f), vpredu);
         }
     }
 

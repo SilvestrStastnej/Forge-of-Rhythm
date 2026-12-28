@@ -23,7 +23,7 @@ public class Pero : MonoBehaviour
     private float otaceni;      // stupne za sekundu
 
     // vyhozeni = rychlost do strany a nahoru, kterou pero dostane pri utrzeni
-    public static void Pust(Sprite obrazek, Material material, Vector3 misto, Vector2 vyhozeni, float delka)
+    public static void Pust(Sprite obrazek, Material material, Vector3 misto, Vector2 vyhozeni, float delka, bool vpredu)
     {
         if (obrazek == null) return;
 
@@ -35,7 +35,7 @@ public class Pero : MonoBehaviour
         pero.kresba = objekt.AddComponent<SpriteRenderer>();
         pero.kresba.sprite = obrazek;
         pero.kresba.sharedMaterial = material;
-        pero.kresba.sortingOrder = -1; // vzdycky za zakaznikem
+        pero.kresba.sortingOrder = vpredu ? 0 : -1; // -1 = vzdycky za zakaznikem, 0 = podle vzdalenosti
         pero.start = misto;
         pero.vyhozeni = vyhozeni;
         pero.padani = Random.Range(0.95f, 1.3f);
