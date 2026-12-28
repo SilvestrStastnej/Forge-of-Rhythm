@@ -10,7 +10,7 @@
 | Main scene | `Assets/Scenes/SampleScene.unity` |
 | In-game language | Czech |
 | Platform | PC, keyboard and mouse |
-| Last updated | 2026-12-25 |
+| Last updated | 2026-12-28 |
 
 Each feature below carries a status:
 
@@ -284,15 +284,32 @@ back and there again.
 
 ### 5.5 Payment and customer reaction (Planned)
 
-The currency is **gold coins**. Each item has a normal price. *(Open: the prices
-themselves; they will be set once the shop exists.)*
+The currency is **gold coins**. *(Open: what the coins look like.)* Each item has a
+normal price, and the accuracy of the forging run decides how much of it the customer pays:
 
 | Accuracy | Customer reaction | Payment |
 |---|---|---|
 | 50 % or less | Angry | Nothing |
-| 51 – 80 % | OK | Normal price |
-| 81 – 99 % | Very happy | 1.5 × the normal price |
-| 100 % | Super happy | Double the normal price |
+| Above 50 %, up to and including 80 % | OK | Normal price |
+| Above 80 %, below 100 % | Very happy | 1.5 × the normal price |
+| Exactly 100 % | Super happy | Double the normal price |
+
+The bands use the exact accuracy, not the rounded number: 50.5 % is OK, 80.5 % is very
+happy and 99.9 % is not yet super happy.
+
+Payment per item, in gold coins. Normal prices are even, so 1.5 × is always a whole number:
+
+| Item | Normal | 1.5 × | Double |
+|---|---|---|---|
+| Podkova | 10 | 15 | 20 |
+| Sekera | 16 | 24 | 32 |
+| Krátký meč | 24 | 36 | 48 |
+| Dlouhý meč | 30 | 45 | 60 |
+| Dýka (section 7.2) | 20 | 30 | 40 |
+| Helma (section 7.2) | 36 | 54 | 72 |
+| Zdobený meč (section 7.2) | 50 | 75 | 100 |
+
+Declining an order costs nothing.
 
 There is no fail state: an angry customer is the worst outcome.
 
@@ -352,7 +369,7 @@ and candles, wood and metal materials, day/night skyboxes available.
 *(Open: whether the time of day changes during play.)*
 
 The gold shop is planned for January (section 9). It sells advertising products
-(posters, a bigger sign and so on) that bring new customer types.
+that bring new customer types (section 7.2).
 
 ### 7.1 The yard (Partial: written, needs building in the editor and a check)
 
@@ -371,14 +388,28 @@ Deliverance. No closed rooms, doors or hallways around the customers.
 
 The yard is built by the editor tool **Tools > Postavit dvorek**.
 
+### 7.2 Shop products (Planned)
+
+Each product can be bought once, for gold coins (section 5.5). Buying it unlocks a chance
+to meet a new customer type, who orders a new item.
+
+| Product | Price | New customer | New item | Milestone |
+|---|---|---|---|---|
+| Plakát (poster) | 60 | Lovec (hunter) | Dýka (dagger) | Leden |
+| Větší cedule (bigger sign) | 150 | Voják (soldier) | Helma (helmet) | Březen |
+| Inzerát (advertisement) | 300 | Šlechtic (nobleman) | Zdobený meč (ornate sword) | Březen |
+
+*(Open: how big the chance to meet each new customer is. The prices were worked out for
+all customer types being equally likely.)*
+
 ---
 
 ## 8. Backlog and open questions
 
 Not designed yet. Each needs a decision before it goes into the sections above.
 
-- **Shop product list and prices**: which advertisements exist and what they cost
-  (section 9, January).
+- **Chance to meet the new customers** after buying their product (section 7.2).
+- **What the gold coins look like** (section 5.5).
 - **The new forging mechanic** for January: what it is. It is not sliders; the
   design is still to come.
 - **Upgrades**, for example choosing which song to play for an item.
@@ -415,7 +446,7 @@ section 10. The text of each milestone is kept as written in the brief.
 **How the shop and new customers connect** (January 5 and March 2): the shop sells
 **products** that advertise the forge, such as advertisements, a bigger sign or
 posters. Buying a product unlocks a chance to meet a new customer type, who orders
-new items. *(Open: the full product list, prices, and how big the chance is.)*
+new items. The products and prices are in section 7.2. *(Open: how big the chance is.)*
 
 ---
 
@@ -485,3 +516,4 @@ We will come back to these after the roadmap.
 | 2026-12-26 | Armor slams his sword onto the order board and gives off an eerie sound that follows his fading (4.1, 4.3). |
 | 2026-12-26 | PodKon's mouth remade after goblin references: wide lips with turned-down corners and small crooked teeth instead of the puppet jaw with gold teeth (4.1). |
 | 2026-12-26 | Customers wait with their order until the board hangs in front of the player; Drevo stops pecking when the board goes away (4.1). |
+| 2026-12-28 | Economy: normal price of every item, three shop products with prices, new customers and items; payment bands cover every accuracy without gaps (5.5, 7.2, 8, 9). |
