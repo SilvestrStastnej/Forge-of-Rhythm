@@ -1,18 +1,18 @@
 {
     "PodKon": {
         "pozadavky": [
-            "pevná a poctivá",
-            "sedne na kopyto"
+            "Sednou na kopyto",
+            "Na dlouhé cesty"
         ],
         "rozlouceni": [
-            "Nazdar "
+            "Sbohem plochozemče!"
         ],
         "reakce": {
             "Nastvany": [
                 "Tohle na kopyto nedám!"
             ],
             "Spokojeny": [
-                "Ujde to. Nazdar!"
+                "Ujde to."
             ],
             "Nadseny": [
                 "Paráda! Ta bude klapat!"
@@ -24,8 +24,8 @@
     },
     "Drevo": {
         "pozadavky": [
-            "ostrá jako zobák",
-            "na tvrdé dřevo"
+            "Na místo zobáku",
+            "Na tvrdé dřevo"
         ],
         "rozlouceni": [
             "Ka-Kaw"
