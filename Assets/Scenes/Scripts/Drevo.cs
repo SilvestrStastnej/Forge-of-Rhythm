@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // Datel: mluvi ptaci reci a klepe zobakem do nastenky s objednavkou.
+// Nastvany do ni busi, az se cela kyve, nadseny poskoci, uneseny se toci, zpiva a bubnuje.
 public class Drevo : Character
 {
     // klouby na obrazku Drevo.png, v jednotkach od stredu obrazku
@@ -55,8 +56,33 @@ public class Drevo : Character
         }
         else
         {
-            yield return Svitor("DrevoSbohem", true);
-            yield return Klepej(4, 1f, 1f);
+            yield return Rozluc();
+        }
+    }
+
+    private IEnumerator Rozluc()
+    {
+        switch (Nalada)
+        {
+            case Nalada.Nastvany:
+                yield return Svitor("DrevoSbohem", true, 0.72f);
+                yield return Klepej(16, 1f, 1f, 2.2f);
+                break;
+            case Nalada.Nadseny:
+                yield return Skakej(2, 0.6f, 0.32f);
+                yield return Svitor("DrevoSbohem", true, 1.1f);
+                yield return Klepej(4, 1f, 1f);
+                break;
+            case Nalada.Uneseny:
+                yield return Skakej(3, 0.8f, 0.45f, true);
+                yield return Svitor("DrevoPozdrav", true, 1.1f);
+                yield return Klepej(9, 1f, 1f);
+                yield return Svitor("DrevoKuk", false, 1.1f);
+                break;
+            default:
+                yield return Svitor("DrevoSbohem", true);
+                yield return Klepej(4, 1f, 1f);
+                break;
         }
     }
 
@@ -68,9 +94,9 @@ public class Drevo : Character
     }
 
     // Ptak hlavou nehybe plynule: skubne s ni, chvili ji drzi a skubne jinam.
-    private IEnumerator Svitor(string nahravka, bool piseText)
+    private IEnumerator Svitor(string nahravka, bool piseText, float vyska = 1f)
     {
-        float delka = Hlas.Rekni(nahravka);
+        float delka = Hlas.Rekni(nahravka, vyska);
         doZmeny = 0f;
 
         for (float cas = 0f; cas < delka; cas += Time.deltaTime)
@@ -93,7 +119,7 @@ public class Drevo : Character
     // Nakloni se k nastence, rychle do ni klepe a zase se narovna.
     // Kazdym klepnutim se odkryje kus obrazku, od podilu odkryto do odkryje.
     // Kdyz nastenka nevisi (hrac se otocil nebo odesel), neklepe, nebo hned prestane.
-    private IEnumerator Klepej(int kolikrat, float odkryto, float odkryje)
+    private IEnumerator Klepej(int kolikrat, float odkryto, float odkryje, float sila = 0.7f)
     {
         if (!charManager.Nastenka.Visi)
         {
@@ -123,7 +149,7 @@ public class Drevo : Character
             if (hotovo > klepnuto)
             {
                 klepnuto = hotovo;
-                Klepni();
+                Klepni(sila);
                 charManager.Nastenka.OdkryjObrazek(Mathf.Lerp(odkryto, odkryje, (float)klepnuto / kolikrat));
             }
             yield return null;
@@ -141,10 +167,10 @@ public class Drevo : Character
         uhelHlavy = 0f;
     }
 
-    private void Klepni()
+    private void Klepni(float sila)
     {
         Hlas.Zvuk(tuk, Random.Range(0.75f, 1f));
-        charManager.Nastenka.Klepni();
+        charManager.Nastenka.Klepni(sila);
     }
 
     private void Nastav(float uhel, float otevreni)

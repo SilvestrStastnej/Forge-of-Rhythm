@@ -58,8 +58,6 @@ customer who does not pay (section 5.5).
 9. The customer says goodbye and leaves, and the next customer arrives.
 
 **Gaps**
-- Customers pay by accuracy, but their reactions (angry, happy) are designed only
-  (section 5.5), not implemented.
 - Accept and decline only work while the player stands in the trigger zone in
   front of the counter (`CharTriggerSpot`).
 
@@ -134,8 +132,8 @@ beak are cut out of the picture and open with the loudness of the recording:
 | Armor (knight) | `Armor` | Krátký meč, Dlouhý meč | None by design | Done: he never speaks, his order on the board is only a picture of the sword |
 
 Customer texts live in `Assets/Scenes/Resources/Text.json` (Czech). Each customer has
-`pozadavky` (the demands listed on the order board) and `rozlouceni` (goodbye lines,
-one is picked at random). Customers don't greet. Armor's lists are intentionally empty.
+`pozadavky` (the demands listed on the order board), `rozlouceni` (goodbye lines,
+one is picked at random) and `reakce` (goodbye lines by reaction, section 5.5). Customers don't greet. Armor's lists are intentionally empty.
 The current demands are placeholders; they are flavour only and don't affect forging.
 
 ### 4.2 Items (Done)
@@ -282,7 +280,7 @@ back and there again.
   beatmap. When forging ends, `SmithingManager.SmithEnd` sends this result to its
   listeners, so the payment (5.5) can read the accuracy when the item is handed over.
 
-### 5.5 Payment and customer reaction (Partial: payment written, needs a play-test; reactions planned)
+### 5.5 Payment and customer reaction (Partial: code written, needs a play-test)
 
 The currency is **gold coins**. The coin is called **Starý zlatý**: a photo of a real
 medieval gold coin (`Resources/Mena/StaryZlaty`). Each item has a normal price, and the accuracy of the forging run decides how much of it the customer pays:
@@ -322,6 +320,19 @@ player's view, with a parchment slip next to it that shows the number.
   above that only the number grows.
 - When a customer pays, the new coins drop onto the pile one after another and the number
   counts up with them (about 1.5 s).
+
+**How customers react**: after taking the item, the customer reacts in their own way, then says
+goodbye and leaves. The goodbye line on the order board depends on the reaction too (`reakce` in
+`Text.json`; one line is picked at random). A declined customer says the ordinary goodbye.
+
+| | Angry | OK | Very happy | Super happy |
+|---|---|---|---|---|
+| PodKon | Stamps his feet, his candle flares up, deeper voice | Ordinary goodbye | Two hops, higher voice | Hops and spins around like a paper figure, whinnies and doesn't blow out his candle |
+| Drevo | Deeper call, then hammers the order board so hard it swings | Ordinary goodbye | Two hops, higher call | Hops and spins around, sings and drums on the order board |
+| Armor | Draws back and slams his sword down, the camera shakes | A short nod | A bow | Kneels before the blacksmith |
+
+Angry customers leave faster, happy ones with a bouncier walk. Armor still never speaks and
+has no board at goodbye, so his reaction is only the movement.
 
 There is no fail state: an angry customer is the worst outcome.
 
@@ -439,7 +450,7 @@ section 10. The text of each milestone is kept as written in the brief.
 |---|---|---|
 | **Leden** | 1. Dodělat rytmické sekvence u zbylých předmětů | Done: Sekera, Krátký meč and Dlouhý meč have songs and beatmaps (4.2) |
 | | 2. Přidat novou mechaniku do procesu kování | Not started, mechanic not designed yet (not sliders) |
-| | 3. Vytvořit měnu a jak ji získat podle % splnění | Partial: payment and the coin pile are written (5.5), need a play-test |
+| | 3. Vytvořit měnu a jak ji získat podle % splnění | Partial: payment, the coin pile and customer reactions are written (5.5), need a play-test |
 | | 4. Vytvořit funkční obchod a přidat produkty do obchodu | Not started |
 | | 5. Vytvořit nového zákazníka s novým předmětem a spojit je s jedním produktem v obchodě | Not started |
 | **Únor** | 1. Navrhnout a implementovat UI rozhraní: 1.1 hlavní menu, 1.2 pause menu | Not started |
@@ -530,3 +541,4 @@ We will come back to these after the roadmap.
 | 2026-12-28 | Economy: normal price of every item, three shop products with prices, new customers and items; payment bands cover every accuracy without gaps (5.5, 7.2, 8, 9). |
 | 2026-12-28 | The gold coin is Starý zlatý, a photo of a real medieval coin (5.5). |
 | 2026-12-28 | Customers pay when the item is handed over; the gold is saved and shown as a growing pile of coins with a number on the counter (2, 5.5, 9). |
+| 2026-12-28 | Customers react to the accuracy: angry, OK, very happy and super happy, each customer in their own way (2, 4.1, 5.5). |

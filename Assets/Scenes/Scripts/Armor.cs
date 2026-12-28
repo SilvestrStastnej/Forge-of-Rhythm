@@ -2,6 +2,8 @@ using System.Collections;
 using UnityEngine;
 
 // Rytir nemluvi: na nastence ma jen obrazek mece a v Text.json prazdne pozadavky.
+// Na hotovy mec reaguje jen pohybem: nastvany prasti mecem do pultu, spokojeny kyvne,
+// nadseny se ukloni a uneseny pred kovarem poklekne.
 public class Armor : Character
 {
     private const float DobaNaprahu = 0.55f;
@@ -61,7 +63,11 @@ public class Armor : Character
     // Mlci. Naprahne se a prirazi mec na papir, az se nastenka i kamera otresou.
     protected override IEnumerator Mluv(bool pozdrav)
     {
-        if (!pozdrav) yield break;
+        if (!pozdrav)
+        {
+            yield return Reaguj();
+            yield break;
+        }
 
         for (float cas = 0f; cas < DobaNaprahu; cas += Time.deltaTime)
         {
@@ -87,6 +93,49 @@ public class Armor : Character
             Nakloni(8f * (1f - Mathf.SmoothStep(0f, 1f, (cas / DobaNarovnani - 0.35f) / 0.65f)));
             yield return null;
         }
+    }
+
+    private IEnumerator Reaguj()
+    {
+        switch (Nalada)
+        {
+            case Nalada.Nastvany:
+                yield return Prejdi(0f, -9f, 0f, 0f, 0.6f);
+                yield return Prejdi(-9f, 11f, 0f, 0f, 0.12f);
+                OtresKamery.Zatres(0.35f);
+                if (ranaMece != null) zdrojZvuku.PlayOneShot(ranaMece, 1f);
+                yield return new WaitForSeconds(0.5f);
+                yield return Prejdi(11f, 0f, 0f, 0f, 0.6f);
+                break;
+            case Nalada.Spokojeny:
+                yield return Prejdi(0f, 4f, 0f, -0.15f, 0.4f);
+                yield return Prejdi(4f, 0f, -0.15f, 0f, 0.5f);
+                break;
+            case Nalada.Nadseny:
+                yield return Prejdi(0f, 7f, 0f, -0.7f, 0.7f);
+                yield return new WaitForSeconds(0.5f);
+                yield return Prejdi(7f, 0f, -0.7f, 0f, 0.8f);
+                break;
+            case Nalada.Uneseny:
+                yield return Prejdi(0f, 3f, 0f, -2.8f, 0.9f);
+                OtresKamery.Zatres(0.12f);
+                if (dupnuti != null) zdrojZvuku.PlayOneShot(dupnuti, 0.9f);
+                yield return new WaitForSeconds(1.3f);
+                yield return Prejdi(3f, 0f, -2.8f, 0f, 1.1f);
+                break;
+        }
+    }
+
+    // plynule zmeni naklon a vysku
+    private IEnumerator Prejdi(float uhelOd, float uhelDo, float vyskaOd, float vyskaDo, float doba)
+    {
+        for (float cas = 0f; cas < doba; cas += Time.deltaTime)
+        {
+            float t = Mathf.SmoothStep(0f, 1f, cas / doba);
+            Nakloni(Mathf.Lerp(uhelOd, uhelDo, t), Mathf.Lerp(vyskaOd, vyskaDo, t));
+            yield return null;
+        }
+        Nakloni(uhelDo, vyskaDo);
     }
 
     // Tezke kroky: pomalu zvedne nohu, dopadne a chvili stoji.

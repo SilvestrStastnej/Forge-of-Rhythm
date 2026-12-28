@@ -6,7 +6,21 @@
         ],
         "rozlouceni": [
             "Nazdar "
-        ]
+        ],
+        "reakce": {
+            "Nastvany": [
+                "Tohle na kopyto nedám!"
+            ],
+            "Spokojeny": [
+                "Ujde to. Nazdar!"
+            ],
+            "Nadseny": [
+                "Paráda! Ta bude klapat!"
+            ],
+            "Uneseny": [
+                "Nejkrásnější podkova na světě!"
+            ]
+        }
     },
     "Drevo": {
         "pozadavky": [
@@ -15,7 +29,21 @@
         ],
         "rozlouceni": [
             "Ka-Kaw"
-        ]
+        ],
+        "reakce": {
+            "Nastvany": [
+                "KRÁÁ! Tupá jako pařez!"
+            ],
+            "Spokojeny": [
+                "Ka-Kaw. Bude sekat."
+            ],
+            "Nadseny": [
+                "Ka-Kaw! Ostrá jako zobák!"
+            ],
+            "Uneseny": [
+                "KA-KAW! Mistrovská sekera!"
+            ]
+        }
     },
     "Armor": {
         "pozadavky": [],

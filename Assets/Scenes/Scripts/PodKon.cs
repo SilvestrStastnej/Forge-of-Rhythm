@@ -3,6 +3,7 @@ using UnityEngine;
 
 // Pri reci otevira pusu a klesa mu brada, na konci pozdravu zarehta.
 // Pri rozlouceni si omylem sfoukne svicku a odejde potme.
+// Nastvany dupe a svicka mu vzplane, nadseny poskoci, uneseny se toci, rehta a svicka mu zustane svitit.
 public class PodKon : Character
 {
     // mista na obrazku PodKon.png, v jednotkach od stredu obrazku
@@ -23,11 +24,14 @@ public class PodKon : Character
     private readonly Sprite[] snimky = new Sprite[SnimkuPusy];
     private float dech;     // -1 az 1: jak plamen odfoukava rec
     private float zhasnuti; // 0 hori, 1 zhasnuto
+    private float vzplanuti; // 0 obycejny plamen, 1 vysoky
+    private AudioClip dupnuti;
 
     protected override void Awake()
     {
         base.Awake();
         PridejHlas();
+        dupnuti = Resources.Load<AudioClip>("Zakaznici/Dupnuti");
         // Plamen a celist nejsou soucasti PodKon.png, jsou to samostatne obrazky, aby se mohly hybat.
         plamen = PridejCast("Plamen", transform, Knot, 1);
         VytvorPusu();
@@ -74,7 +78,38 @@ public class PodKon : Character
 
     protected override IEnumerator Mluv(bool pozdrav)
     {
-        float delka = Hlas.Rekni(pozdrav ? "PodKonPozdrav" : "PodKonSbohem");
+        switch (pozdrav ? Nalada.Zadna : Nalada)
+        {
+            case Nalada.Nastvany:
+                vzplanuti = 1f;
+                yield return Skakej(6, 0.3f, 0.15f, false, Dupni);
+                yield return Rec(false, 0.8f);
+                break;
+            case Nalada.Nadseny:
+                yield return Skakej(2, 0.7f, 0.26f);
+                yield return Rec(false, 1.1f);
+                break;
+            case Nalada.Uneseny:
+                vzplanuti = 1f;
+                yield return Skakej(3, 0.9f, 0.42f, true);
+                yield return Rec(true, 1.1f); // rehta a svicku nesfoukne
+                break;
+            default:
+                yield return Rec(pozdrav, 1f);
+                break;
+        }
+    }
+
+    private void Dupni()
+    {
+        Hlas.Zvuk(dupnuti, 0.4f);
+        OtresKamery.Zatres(0.03f);
+    }
+
+    // rehtani na konci = nahravka pozdravu, jinak rozlouceni, kde na konci fouka
+    private IEnumerator Rec(bool pozdrav, float vyska)
+    {
+        float delka = Hlas.Rekni(pozdrav ? "PodKonPozdrav" : "PodKonSbohem", vyska);
         float zlom = delka * (pozdrav ? ZacatekRehtani : ZacatekFoukani); // konec slov
         float slova = Mathf.Max(0.01f, Hlas.Zaznelo(zlom));
 
@@ -107,6 +142,7 @@ public class PodKon : Character
     protected override void DomluvVse()
     {
         dech = 0f;
+        vzplanuti = 0f;
         OtevriPusu(0f);
     }
 
@@ -119,6 +155,7 @@ public class PodKon : Character
         float naklon = (Mathf.PerlinNoise(cas * 0.5f, 0f) - 0.5f) * 24f + dech * 50f;
         float vyska = 0.8f + Mathf.PerlinNoise(cas, 10f) * 0.45f;
         float sirka = 1.15f - (vyska - 0.8f) * 0.5f;
+        vyska *= 1f + 0.8f * vzplanuti;
         float zbyva = 1f - zhasnuti;
 
         plamen.localRotation = Quaternion.Euler(0f, 0f, naklon);

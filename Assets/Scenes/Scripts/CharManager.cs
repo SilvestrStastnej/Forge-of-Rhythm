@@ -83,10 +83,13 @@ public class CharManager : MonoBehaviour
         }
     }
 
-    // zakaznik prevzal predmet a zaplati podle presnosti kovani (GDD 5.5)
+    // zakaznik prevzal predmet, podle presnosti kovani ma naladu a zaplati (GDD 5.5)
     private void Zaplat()
     {
-        ItemData predmet = newFab.GetComponent<Character>().RequestedItem;
+        var zakaznik = newFab.GetComponent<Character>();
+        zakaznik.Nalada = vysledek.Nalada;
+
+        ItemData predmet = zakaznik.RequestedItem;
         if (predmet.cena <= 0)
             Debug.LogWarning($"Predmet {predmet.name} nema nastavenou cenu, zakaznik nic nezaplati.");
 

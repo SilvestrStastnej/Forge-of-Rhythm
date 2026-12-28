@@ -88,18 +88,30 @@ public class ChuzeZakaznika
         postava.position = cil;
     }
 
-    // nakloni postavu na miste kolem chodidel, napr. pri mluveni
-    public void Nakloni(Transform postava, Vector3 meritko, Vector3 misto, float naklon)
+    // Pohne postavou na miste, napr. pri mluveni: naklon kolem chodidel, vyska nad zemi (zaporna = klesne)
+    // a otocka kolem svisle osy ve stupnich. Po dopadu (odDopadu = 0) se zmackne.
+    public void Pohni(Transform postava, Vector3 meritko, Vector3 misto, float naklon,
+        float vyska = 0f, float otocka = 0f, float odDopadu = DobaStlaceni)
     {
-        Postav(postava, meritko, misto, 0f, naklon, DobaStlaceni);
+        Postav(postava, meritko, misto, vyska, naklon, odDopadu, otocka);
+    }
+
+    // odchod podle nalady: nastvany specha, nadseny poskakuje
+    public ChuzeZakaznika PodleNalady(Nalada nalada)
+    {
+        if (nalada == Nalada.Nastvany) DelkaKroku *= 0.7f;
+        if (nalada == Nalada.Nadseny) Vyska *= 1.4f;
+        if (nalada == Nalada.Uneseny) Vyska *= 1.9f;
+        return this;
     }
 
     // misto = kde by byl stred obrazku, kdyby jen stal
-    private void Postav(Transform postava, Vector3 meritko, Vector3 misto, float vyska, float naklon, float odDopadu)
+    private void Postav(Transform postava, Vector3 meritko, Vector3 misto, float vyska, float naklon,
+        float odDopadu, float otocka = 0f)
     {
         float zmacknuti = Stlaceni * Mathf.Clamp01(1f - odDopadu / DobaStlaceni);
         float vyskaStredu = Chodidla * meritko.y;
-        Quaternion otoceni = Quaternion.Euler(0f, 0f, naklon);
+        Quaternion otoceni = Quaternion.Euler(0f, otocka, naklon);
 
         postava.localScale = new Vector3(meritko.x * (1f + zmacknuti * 0.5f), meritko.y * (1f - zmacknuti), meritko.z);
         postava.localRotation = otoceni;

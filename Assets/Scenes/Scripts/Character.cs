@@ -14,6 +14,9 @@ public abstract class Character : MonoBehaviour
     protected CharManager charManager;
     public ItemData RequestedItem { get; private set; }
 
+    // jak se mu libi hotovy predmet, nastavi se pri predani (GDD 5.5)
+    public Nalada Nalada { get; set; }
+
     protected virtual void Awake()
     {
         TextMan = FindAnyObjectByType<TextManager>();
@@ -100,7 +103,43 @@ public abstract class Character : MonoBehaviour
     // stupne, kladne = doleva na obrazku
     protected void Nakloni(float uhel)
     {
-        postoj.Nakloni(transform, meritkoReci, mistoReci, uhel);
+        postoj.Pohni(transform, meritkoReci, mistoReci, uhel);
+    }
+
+    // vyska v jednotkach nad zemi, zaporna = klesne (poklona)
+    protected void Nakloni(float uhel, float vyska)
+    {
+        postoj.Pohni(transform, meritkoReci, mistoReci, uhel, vyska);
+    }
+
+    // Skace na miste a kyve se ze strany na stranu. Pri otockach se behem kazdeho skoku jednou otoci,
+    // jako kdyz se zatoci papirova figurka.
+    protected IEnumerator Skakej(int kolikrat, float vyska, float doba, bool otocky = false, Action dopad = null)
+    {
+        float odDopadu = 10f;
+        int dopadu = 0;
+
+        for (float cas = 0f; cas < kolikrat * doba; cas += Time.deltaTime)
+        {
+            int skok = (int)(cas / doba);
+            float faze = cas / doba - skok;
+            if (skok > dopadu)
+            {
+                dopadu = skok;
+                odDopadu = 0f;
+                dopad?.Invoke();
+            }
+
+            float zdvih = Mathf.Sin(Mathf.PI * faze);
+            float strana = skok % 2 == 0 ? 1f : -1f;
+            postoj.Pohni(transform, meritkoReci, mistoReci, zdvih * strana * 4f, zdvih * vyska,
+                otocky ? 360f * Mathf.SmoothStep(0f, 1f, faze) : 0f, odDopadu);
+            yield return null;
+            odDopadu += Time.deltaTime;
+        }
+
+        dopad?.Invoke();
+        Nakloni(0f);
     }
 
     protected void PridejHlas()
@@ -147,7 +186,7 @@ public abstract class Character : MonoBehaviour
     {
         Odchazi = true;
         PrestanMluvit();
-        return VytvorChuzi().Jdi(transform, odkud, kam, false);
+        return VytvorChuzi().PodleNalady(Nalada).Jdi(transform, odkud, kam, false);
     }
 
     private void Start()
@@ -162,7 +201,7 @@ public abstract class Character : MonoBehaviour
 
     private IEnumerator SpeakAndLeap()
     {
-        charManager.Nastenka.UkazRozlouceni(TextMan.GetRandomByeQuote(CharData.characterTypeName));
+        charManager.Nastenka.UkazRozlouceni(TextMan.GetRandomByeQuote(CharData.characterTypeName, Nalada));
         yield return new WaitForSeconds(2f);
         while (Mluvi) yield return null;
         charManager.Nastenka.Skryj();
@@ -235,13 +274,15 @@ public class HlasPostavy
     public float Zaznelo(float cas)
     {
         if (soucty == null) return 1f;
-        int dilek = Mathf.Min((int)(cas * DilkuZaSekundu), soucty.Length - 1);
+        int dilek = Mathf.Min((int)(cas * zdroj.pitch * DilkuZaSekundu), soucty.Length - 1);
         return soucty[dilek];
     }
 
-    // prehraje nahravku a vrati jeji delku v sekundach
-    public float Rekni(string nahravka)
+    // Prehraje nahravku a vrati, kolik sekund bude znit. Vyska meni hlas podle nalady:
+    // pod 1 hlubsi a pomalejsi, nad 1 vyssi a rychlejsi.
+    public float Rekni(string nahravka, float vyska = 1f)
     {
+        zdroj.pitch = vyska;
         var zvuk = Resources.Load<AudioClip>("Zakaznici/" + nahravka);
         if (zvuk == null || zvuk.samples == 0)
         {
@@ -270,7 +311,7 @@ public class HlasPostavy
 
         zdroj.clip = zvuk;
         zdroj.Play();
-        return zvuk.length;
+        return zvuk.length / vyska;
     }
 
     // kratky zvuk navic, nezavisly na reci

@@ -9,6 +9,7 @@ public class TextManager : MonoBehaviour
     {
         public List<string> pozadavky = new List<string>();
         public List<string> rozlouceni = new List<string>();
+        public Dictionary<Nalada, List<string>> reakce = new Dictionary<Nalada, List<string>>();
     }
 
     private Dictionary<string, TextyZakaznika> quoteDictionary;
@@ -40,13 +41,15 @@ public class TextManager : MonoBehaviour
         return new List<string>();
     }
 
-    public string GetRandomByeQuote(string characterId)
+    // rozlouceni podle nalady; kdyz pro ni v Text.json nic neni, plati obycejne rozlouceni
+    public string GetRandomByeQuote(string characterId, Nalada nalada)
     {
-        if (quoteDictionary != null && quoteDictionary.TryGetValue(characterId, out TextyZakaznika texty)
-            && texty.rozlouceni.Count > 0)
-        {
-            return texty.rozlouceni[Random.Range(0, texty.rozlouceni.Count)];
-        }
-        return "";
+        if (quoteDictionary == null || !quoteDictionary.TryGetValue(characterId, out TextyZakaznika texty))
+            return "";
+
+        if (!texty.reakce.TryGetValue(nalada, out List<string> vety) || vety.Count == 0)
+            vety = texty.rozlouceni;
+
+        return vety.Count > 0 ? vety[Random.Range(0, vety.Count)] : "";
     }
 }
