@@ -17,6 +17,7 @@ public class SmithingManager : MonoBehaviour
     private VysledekKovani vysledek; // skore a presnost tohoto kovani, ne v assetu Song
     private Character Chara;
     public AudioSource AuSource;
+    [SerializeField, Range(0f, 1f)] private float hlasitostHudby = 0.7f; // na plnou hlasitost byla hudba moc nahlas
     public RectTransform SpawnArea;
     private GameObject newFab;
     private SvitekVysledku svitek;
@@ -126,6 +127,7 @@ public class SmithingManager : MonoBehaviour
         StartDspTime = AudioSettings.dspTime + 0.1 + leadIn;
 
         AuSource.clip = SongInUse.audioClip;
+        AuSource.volume = hlasitostHudby;
         AuSource.PlayScheduled(StartDspTime);
         SongInSession = true;
 
