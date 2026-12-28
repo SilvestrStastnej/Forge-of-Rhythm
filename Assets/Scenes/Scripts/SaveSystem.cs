@@ -11,13 +11,6 @@ public class BestResult
     public float bestAccuracy;
 }
 
-// co si hra pamatuje krome vysledku skladeb
-[System.Serializable]
-public class StavHry
-{
-    public int zlataky;
-}
-
 public class SaveSystem : MonoBehaviour
 {
     public static SaveSystem Instance { get; private set; }
@@ -26,10 +19,9 @@ public class SaveSystem : MonoBehaviour
     public static event Action<int> ZlatakyZmena;
 
     private string filePath;
-    private string cestaStavu;
-    private StavHry stav = new StavHry();
 
-    public int Zlataky => stav.zlataky;
+    // Zatim jen do vypnuti hry, na disk se neukladaji. Ukladani hry prijde pozdeji (GDD 8).
+    public int Zlataky { get; private set; }
 
     private void Awake()
     {
@@ -47,19 +39,14 @@ public class SaveSystem : MonoBehaviour
         {
             File.WriteAllText(filePath, "{}");
         }
-
-        cestaStavu = Path.Combine(Application.persistentDataPath, "StavHry.json");
-        if (File.Exists(cestaStavu))
-            stav = JsonConvert.DeserializeObject<StavHry>(File.ReadAllText(cestaStavu)) ?? new StavHry();
     }
 
     public void PridejZlataky(int kolik)
     {
         if (kolik <= 0) return;
 
-        stav.zlataky += kolik;
-        File.WriteAllText(cestaStavu, JsonConvert.SerializeObject(stav, Formatting.Indented));
-        ZlatakyZmena?.Invoke(stav.zlataky);
+        Zlataky += kolik;
+        ZlatakyZmena?.Invoke(Zlataky);
     }
 
     [ContextMenu("Open Save Folder")]
