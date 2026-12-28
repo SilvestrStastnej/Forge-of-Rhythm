@@ -3,6 +3,7 @@ using UnityEngine;
 
 // Datel: mluvi ptaci reci a klepe zobakem do nastenky s objednavkou.
 // Nastvany do ni busi, az se cela kyve, nadseny poskoci, uneseny se toci, zpiva a bubnuje.
+// Porad trochu pelicha a pri kazdem prudkem pohybu z nej peri lita.
 public class Drevo : Character
 {
     // klouby na obrazku Drevo.png, v jednotkach od stredu obrazku
@@ -14,9 +15,17 @@ public class Drevo : Character
     private const float DobaNaklonu = 0.16f;
     private const float DobaKlepnuti = 0.075f;
 
+    // peri: podil cernych per, zbytek jsou cervena
+    private const float CernychObvykle = 0.4f;
+    private const float CernychNastvany = 0.8f;
+    private const float CernychRadost = 0.1f;
+
     private Transform hlava;
     private Transform zobak;
     private AudioClip tuk;
+    private Sprite cervenePero;
+    private Sprite cernePero;
+    private float doPera;
 
     private float uhelHlavy;
     private float cilHlavy;
@@ -30,7 +39,48 @@ public class Drevo : Character
         hlava = PridejCast("DrevoHlava", transform, Krk, 2);
         if (hlava != null)
             zobak = PridejCast("DrevoZobak", hlava, KloubZobaku, 1);
+
+        cervenePero = Resources.Load<Sprite>("Zakaznici/PeroCervene");
+        cernePero = Resources.Load<Sprite>("Zakaznici/PeroCerne");
+        doPera = Random.Range(0.3f, 1f);
     }
+
+    // pelicha, porad mu po jednom vypadavaji pera
+    private void Update()
+    {
+        doPera -= Time.deltaTime;
+        if (doPera > 0f) return;
+
+        doPera = Random.Range(0.9f, 1.7f);
+        PustPera(1, CernychObvykle, 0.4f, 0f);
+    }
+
+    // Utrhne pera z hlavy a ramen. Do strany a nahoru = nejvetsi rychlost, kterou je pohyb vyhodi.
+    private void PustPera(int kolik, float podilCernych, float doStrany, float nahoru)
+    {
+        var material = GetComponent<SpriteRenderer>().sharedMaterial;
+        for (int i = 0; i < kolik; i++)
+        {
+            Vector3 odkud = Random.value < 0.55f
+                ? new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(2.2f, 2.8f), 0f)   // hlava
+                : new Vector3(Random.Range(-0.75f, 0.75f), Random.Range(0.9f, 1.7f), 0f);  // ramena
+            Vector3 misto = transform.TransformPoint(odkud);
+            misto.z = transform.position.z + Random.Range(0.25f, 1.15f); // vzdycky pred nim, i kdyz se zrovna toci
+
+            var vyhozeni = new Vector2(Random.Range(-doStrany, doStrany), nahoru * Random.Range(0.4f, 1.4f));
+            Sprite pero = Random.value < podilCernych ? cernePero : cervenePero;
+            Pero.Pust(pero, material, misto, vyhozeni, Random.Range(0.75f, 1.25f));
+        }
+    }
+
+    // pri odrazu a pri kazdem dopadu z nej vyleti cervene peri
+    private IEnumerator SkakejAzPeriLita(int kolikrat, float vyska, float doba, bool otocky = false)
+    {
+        VyhodPeri();
+        yield return Skakej(kolikrat, vyska, doba, otocky, VyhodPeri);
+    }
+
+    private void VyhodPeri() => PustPera(6, CernychRadost, 9f, 5f);
 
     // Obycejna klidna chuze.
     protected override ChuzeZakaznika VytvorChuzi() => new ChuzeZakaznika
@@ -69,12 +119,12 @@ public class Drevo : Character
                 yield return Klepej(16, 1f, 1f, 2.2f);
                 break;
             case Nalada.Nadseny:
-                yield return Skakej(2, 0.6f, 0.32f);
+                yield return SkakejAzPeriLita(2, 0.6f, 0.32f);
                 yield return Svitor("DrevoSbohem", true, 1.1f);
                 yield return Klepej(4, 1f, 1f);
                 break;
             case Nalada.Uneseny:
-                yield return Skakej(3, 0.8f, 0.45f, true);
+                yield return SkakejAzPeriLita(3, 0.8f, 0.45f, true);
                 yield return Svitor("DrevoPozdrav", true, 1.1f);
                 yield return Klepej(9, 1f, 1f);
                 yield return Svitor("DrevoKuk", false, 1.1f);
@@ -150,6 +200,10 @@ public class Drevo : Character
             {
                 klepnuto = hotovo;
                 Klepni(sila);
+                if (Nalada == Nalada.Nastvany)
+                    PustPera(1 + klepnuto % 2, CernychNastvany, 7f, 4f);
+                else if (klepnuto % 3 == 0)
+                    PustPera(1, CernychObvykle, 3f, 2f);
                 charManager.Nastenka.OdkryjObrazek(Mathf.Lerp(odkryto, odkryje, (float)klepnuto / kolikrat));
             }
             yield return null;

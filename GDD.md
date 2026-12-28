@@ -120,6 +120,8 @@ beak are cut out of the picture and open with the loudness of the recording:
   accident and leaves in the dark.
 - **Drevo**: chirps and calls like a woodpecker with quick jerks of the head, then leans over
   and pecks the order board, which shakes. At goodbye a shorter call and a few pecks.
+  He is always moulting: every second or so a red or black feather comes loose from his head or
+  shoulders and swings slowly down, flipping over like paper. Pecking shakes out a few more.
 - **Armor**: never speaks. He draws back and slams the sword onto the order board with a
   heavy clang that shakes the board and the camera. An eerie sound swells each time his
   armor fades and the skeleton shows, and dies away as the armor returns. It is quieter
@@ -328,7 +330,7 @@ goodbye and leaves. The goodbye line on the order board depends on the reaction 
 | | Angry | OK | Very happy | Super happy |
 |---|---|---|---|---|
 | PodKon | Stamps his feet, his candle flares up, deeper voice | Ordinary goodbye | Two hops, higher voice | Hops and spins around like a paper figure, whinnies and doesn't blow out his candle |
-| Drevo | Deeper call, then hammers the order board so hard it swings | Ordinary goodbye | Two hops, higher call | Hops and spins around, sings and drums on the order board |
+| Drevo | Deeper call, then hammers the order board so hard it swings; mostly black feathers fly off with every peck | Ordinary goodbye | Two hops, higher call; red feathers burst off him with each hop | Hops and spins around in bursts of red feathers, sings and drums on the order board |
 | Armor | Draws back and slams his sword down, the camera shakes | A short nod | A bow | Kneels before the blacksmith |
 
 Angry customers leave faster, happy ones with a bouncier walk. Armor still never speaks and
@@ -546,3 +548,4 @@ We will come back to these after the roadmap.
 | 2026-12-28 | Customers pay when the item is handed over; the gold is saved and shown as a growing pile of coins with a number on the counter (2, 5.5, 9). |
 | 2026-12-28 | Customers react to the accuracy: angry, OK, very happy and super happy, each customer in their own way (2, 4.1, 5.5). |
 | 2026-12-28 | Gold is not saved for now; a saving system is planned for later (5.5, 8). |
+| 2026-12-28 | Drevo moults: feathers come loose from him and swing down, and fly off in bursts by his mood, instead of raining from above (4.1, 5.5). |
