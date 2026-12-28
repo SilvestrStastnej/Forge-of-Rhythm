@@ -309,8 +309,8 @@ Payment per item, in gold coins. Normal prices are even, so 1.5 × is always a w
 
 Declining an order costs nothing.
 
-**When it is paid**: at the counter, when the player hands over the item. The gold is saved
-to `StavHry.json` in `Application.persistentDataPath`, so it stays after closing the game.
+**When it is paid**: at the counter, when the player hands over the item. For now the
+gold is not saved: every start of the game begins with 0 (saving comes later, section 8).
 The normal price is the `cena` field of the `ItemData` asset.
 
 **Where the gold is shown**: as a pile of coins on the counter, on the left side from the
@@ -436,6 +436,9 @@ Not designed yet. Each needs a decision before it goes into the sections above.
   design is still to come.
 - **Upgrades**, for example choosing which song to play for an item.
 - **KoňskýKlep**: whether this older Podkova song stays in the game (section 4.2).
+- **Saving system** (later): the game remembers progress after closing, at least the gold,
+  bought products and unlocked customers. Only the best results per song are saved now
+  (section 5.4). The way to do it is not decided.
 - **Tutorial**: what it teaches and how (section 9, March).
 
 ---
@@ -542,3 +545,4 @@ We will come back to these after the roadmap.
 | 2026-12-28 | The gold coin is Starý zlatý, a photo of a real medieval coin (5.5). |
 | 2026-12-28 | Customers pay when the item is handed over; the gold is saved and shown as a growing pile of coins with a number on the counter (2, 5.5, 9). |
 | 2026-12-28 | Customers react to the accuracy: angry, OK, very happy and super happy, each customer in their own way (2, 4.1, 5.5). |
+| 2026-12-28 | Gold is not saved for now; a saving system is planned for later (5.5, 8). |

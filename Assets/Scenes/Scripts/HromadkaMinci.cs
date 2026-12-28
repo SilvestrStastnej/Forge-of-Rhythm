@@ -63,7 +63,7 @@ public class HromadkaMinci : MonoBehaviour
         SaveSystem.ZlatakyZmena -= Zmena;
     }
 
-    // az ve Start, SaveSystem nacita ulozene zlataky v Awake
+    // az ve Start, SaveSystem vznikne v Awake
     private void Start()
     {
         cil = SaveSystem.Instance != null ? SaveSystem.Instance.Zlataky : 0;
