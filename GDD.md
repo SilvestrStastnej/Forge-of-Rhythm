@@ -120,8 +120,9 @@ beak are cut out of the picture and open with the loudness of the recording:
   accident and leaves in the dark.
 - **Drevo**: chirps and calls like a woodpecker with quick jerks of the head, then leans over
   and pecks the order board, which shakes. At goodbye a shorter call and a few pecks.
-  He is always moulting: every second or so a red or black feather comes loose from his head or
-  shoulders and swings slowly down, flipping over like paper. Pecking shakes out a few more.
+  He is always moulting: every two seconds or so a red or black feather comes loose from his head or
+  shoulders and swings slowly down behind him, flipping over like paper. Pecking shakes out a few
+  more. Feathers never cover him.
 - **Armor**: never speaks. He draws back and slams the sword onto the order board with a
   heavy clang that shakes the board and the camera. An eerie sound swells each time his
   armor fades and the skeleton shows, and dies away as the armor returns. It is quieter
@@ -549,3 +550,4 @@ We will come back to these after the roadmap.
 | 2026-12-28 | Customers react to the accuracy: angry, OK, very happy and super happy, each customer in their own way (2, 4.1, 5.5). |
 | 2026-12-28 | Gold is not saved for now; a saving system is planned for later (5.5, 8). |
 | 2026-12-28 | Drevo moults: feathers come loose from him and swing down, and fly off in bursts by his mood, instead of raining from above (4.1, 5.5). |
+| 2026-12-28 | Fewer feathers, and they fall behind Drevo so they don't cover him (4.1). |

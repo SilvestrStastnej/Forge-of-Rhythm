@@ -35,6 +35,7 @@ public class Pero : MonoBehaviour
         pero.kresba = objekt.AddComponent<SpriteRenderer>();
         pero.kresba.sprite = obrazek;
         pero.kresba.sharedMaterial = material;
+        pero.kresba.sortingOrder = -1; // vzdycky za zakaznikem
         pero.start = misto;
         pero.vyhozeni = vyhozeni;
         pero.padani = Random.Range(0.95f, 1.3f);

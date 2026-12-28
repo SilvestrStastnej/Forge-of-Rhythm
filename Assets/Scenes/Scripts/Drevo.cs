@@ -51,23 +51,26 @@ public class Drevo : Character
         doPera -= Time.deltaTime;
         if (doPera > 0f) return;
 
-        doPera = Random.Range(0.9f, 1.7f);
-        PustPera(1, CernychObvykle, 0.4f, 0f);
+        doPera = Random.Range(1.4f, 2.4f);
+        PustPera(1, CernychObvykle, 4f, 0f);
     }
 
-    // Utrhne pera z hlavy a ramen. Do strany a nahoru = nejvetsi rychlost, kterou je pohyb vyhodi.
+    // Utrhne pera z hlavy a ramen. Padaji za nim a leti od nej ven, aby ho nezakryvala, ale byla videt.
+    // Do strany a nahoru = nejvetsi rychlost, kterou je pohyb vyhodi.
     private void PustPera(int kolik, float podilCernych, float doStrany, float nahoru)
     {
         var material = GetComponent<SpriteRenderer>().sharedMaterial;
         for (int i = 0; i < kolik; i++)
         {
-            Vector3 odkud = Random.value < 0.55f
-                ? new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(2.2f, 2.8f), 0f)   // hlava
-                : new Vector3(Random.Range(-0.75f, 0.75f), Random.Range(0.9f, 1.7f), 0f);  // ramena
+            float strana = Random.value < 0.5f ? -1f : 1f;
+            Vector3 odkud = Random.value < 0.4f
+                ? new Vector3(strana * Random.Range(0.1f, 0.3f), Random.Range(2.2f, 2.8f), 0f)   // hlava
+                : new Vector3(strana * Random.Range(0.6f, 0.95f), Random.Range(0.9f, 1.7f), 0f); // ramena
             Vector3 misto = transform.TransformPoint(odkud);
-            misto.z = transform.position.z + Random.Range(0.25f, 1.15f); // vzdycky pred nim, i kdyz se zrovna toci
+            misto.x = transform.position.x + strana * Mathf.Abs(misto.x - transform.position.x); // pri otocce se strany prohodi
+            misto.z = transform.position.z - Random.Range(0.25f, 1.15f);
 
-            var vyhozeni = new Vector2(Random.Range(-doStrany, doStrany), nahoru * Random.Range(0.4f, 1.4f));
+            var vyhozeni = new Vector2(strana * Random.Range(0.4f, 1f) * doStrany, nahoru * Random.Range(0.4f, 1.4f));
             Sprite pero = Random.value < podilCernych ? cernePero : cervenePero;
             Pero.Pust(pero, material, misto, vyhozeni, Random.Range(0.75f, 1.25f));
         }
@@ -80,7 +83,7 @@ public class Drevo : Character
         yield return Skakej(kolikrat, vyska, doba, otocky, VyhodPeri);
     }
 
-    private void VyhodPeri() => PustPera(6, CernychRadost, 9f, 5f);
+    private void VyhodPeri() => PustPera(4, CernychRadost, 9f, 5f);
 
     // Obycejna klidna chuze.
     protected override ChuzeZakaznika VytvorChuzi() => new ChuzeZakaznika
@@ -201,8 +204,8 @@ public class Drevo : Character
                 klepnuto = hotovo;
                 Klepni(sila);
                 if (Nalada == Nalada.Nastvany)
-                    PustPera(1 + klepnuto % 2, CernychNastvany, 7f, 4f);
-                else if (klepnuto % 3 == 0)
+                    PustPera(1, CernychNastvany, 7f, 4f);
+                else if (klepnuto % 4 == 0)
                     PustPera(1, CernychObvykle, 3f, 2f);
                 charManager.Nastenka.OdkryjObrazek(Mathf.Lerp(odkryto, odkryje, (float)klepnuto / kolikrat));
             }
