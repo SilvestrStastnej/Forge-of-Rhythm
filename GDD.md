@@ -284,8 +284,8 @@ back and there again.
 
 ### 5.5 Payment and customer reaction (Planned)
 
-The currency is **gold coins**. *(Open: what the coins look like.)* Each item has a
-normal price, and the accuracy of the forging run decides how much of it the customer pays:
+The currency is **gold coins**. The coin is called **Starý zlatý**: a photo of a real
+medieval gold coin (`Resources/Mena/StaryZlaty`). Each item has a normal price, and the accuracy of the forging run decides how much of it the customer pays:
 
 | Accuracy | Customer reaction | Payment |
 |---|---|---|
@@ -409,7 +409,6 @@ all customer types being equally likely.)*
 Not designed yet. Each needs a decision before it goes into the sections above.
 
 - **Chance to meet the new customers** after buying their product (section 7.2).
-- **What the gold coins look like** (section 5.5).
 - **The new forging mechanic** for January: what it is. It is not sliders; the
   design is still to come.
 - **Upgrades**, for example choosing which song to play for an item.
@@ -517,3 +516,4 @@ We will come back to these after the roadmap.
 | 2026-12-26 | PodKon's mouth remade after goblin references: wide lips with turned-down corners and small crooked teeth instead of the puppet jaw with gold teeth (4.1). |
 | 2026-12-26 | Customers wait with their order until the board hangs in front of the player; Drevo stops pecking when the board goes away (4.1). |
 | 2026-12-28 | Economy: normal price of every item, three shop products with prices, new customers and items; payment bands cover every accuracy without gaps (5.5, 7.2, 8, 9). |
+| 2026-12-28 | The gold coin is Starý zlatý, a photo of a real medieval coin (5.5). |
