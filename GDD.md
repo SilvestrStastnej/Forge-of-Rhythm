@@ -58,8 +58,8 @@ customer who does not pay (section 5.5).
 9. The customer says goodbye and leaves, and the next customer arrives.
 
 **Gaps**
-- The forging result has no effect yet. Payment and customer reactions are designed
-  (section 5.5) but not implemented.
+- Customers pay by accuracy, but their reactions (angry, happy) are designed only
+  (section 5.5), not implemented.
 - Accept and decline only work while the player stands in the trigger zone in
   front of the counter (`CharTriggerSpot`).
 
@@ -282,7 +282,7 @@ back and there again.
   beatmap. When forging ends, `SmithingManager.SmithEnd` sends this result to its
   listeners, so the payment (5.5) can read the accuracy when the item is handed over.
 
-### 5.5 Payment and customer reaction (Planned)
+### 5.5 Payment and customer reaction (Partial: payment written, needs prices set in the editor and a play-test; reactions planned)
 
 The currency is **gold coins**. The coin is called **Starý zlatý**: a photo of a real
 medieval gold coin (`Resources/Mena/StaryZlaty`). Each item has a normal price, and the accuracy of the forging run decides how much of it the customer pays:
@@ -310,6 +310,18 @@ Payment per item, in gold coins. Normal prices are even, so 1.5 × is always a w
 | Zdobený meč (section 7.2) | 50 | 75 | 100 |
 
 Declining an order costs nothing.
+
+**When it is paid**: at the counter, when the player hands over the item. The gold is saved
+to `StavHry.json` in `Application.persistentDataPath`, so it stays after closing the game.
+The normal price is the `cena` field of the `ItemData` asset.
+
+**Where the gold is shown**: as a pile of coins on the counter, on the left side from the
+player's view, with a parchment slip next to it that shows the number.
+
+- Each coin in the pile is one gold coin. The coins stack into columns, up to 300 coins;
+  above that only the number grows.
+- When a customer pays, the new coins drop onto the pile one after another and the number
+  counts up with them (about 1.5 s).
 
 There is no fail state: an angry customer is the worst outcome.
 
@@ -427,7 +439,7 @@ section 10. The text of each milestone is kept as written in the brief.
 |---|---|---|
 | **Leden** | 1. Dodělat rytmické sekvence u zbylých předmětů | Done: Sekera, Krátký meč and Dlouhý meč have songs and beatmaps (4.2) |
 | | 2. Přidat novou mechaniku do procesu kování | Not started, mechanic not designed yet (not sliders) |
-| | 3. Vytvořit měnu a jak ji získat podle % splnění | Designed (5.5), not implemented |
+| | 3. Vytvořit měnu a jak ji získat podle % splnění | Partial: payment and the coin pile are written (5.5), need prices set in the editor and a play-test |
 | | 4. Vytvořit funkční obchod a přidat produkty do obchodu | Not started |
 | | 5. Vytvořit nového zákazníka s novým předmětem a spojit je s jedním produktem v obchodě | Not started |
 | **Únor** | 1. Navrhnout a implementovat UI rozhraní: 1.1 hlavní menu, 1.2 pause menu | Not started |
@@ -517,3 +529,4 @@ We will come back to these after the roadmap.
 | 2026-12-26 | Customers wait with their order until the board hangs in front of the player; Drevo stops pecking when the board goes away (4.1). |
 | 2026-12-28 | Economy: normal price of every item, three shop products with prices, new customers and items; payment bands cover every accuracy without gaps (5.5, 7.2, 8, 9). |
 | 2026-12-28 | The gold coin is Starý zlatý, a photo of a real medieval coin (5.5). |
+| 2026-12-28 | Customers pay when the item is handed over; the gold is saved and shown as a growing pile of coins with a number on the counter (2, 5.5, 9). |

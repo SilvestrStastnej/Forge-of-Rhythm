@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
@@ -10,11 +11,25 @@ public class BestResult
     public float bestAccuracy;
 }
 
+// co si hra pamatuje krome vysledku skladeb
+[System.Serializable]
+public class StavHry
+{
+    public int zlataky;
+}
+
 public class SaveSystem : MonoBehaviour
 {
     public static SaveSystem Instance { get; private set; }
 
+    // novy pocet zlataku po kazde zmene
+    public static event Action<int> ZlatakyZmena;
+
     private string filePath;
+    private string cestaStavu;
+    private StavHry stav = new StavHry();
+
+    public int Zlataky => stav.zlataky;
 
     private void Awake()
     {
@@ -32,6 +47,19 @@ public class SaveSystem : MonoBehaviour
         {
             File.WriteAllText(filePath, "{}");
         }
+
+        cestaStavu = Path.Combine(Application.persistentDataPath, "StavHry.json");
+        if (File.Exists(cestaStavu))
+            stav = JsonConvert.DeserializeObject<StavHry>(File.ReadAllText(cestaStavu)) ?? new StavHry();
+    }
+
+    public void PridejZlataky(int kolik)
+    {
+        if (kolik <= 0) return;
+
+        stav.zlataky += kolik;
+        File.WriteAllText(cestaStavu, JsonConvert.SerializeObject(stav, Formatting.Indented));
+        ZlatakyZmena?.Invoke(stav.zlataky);
     }
 
     [ContextMenu("Open Save Folder")]

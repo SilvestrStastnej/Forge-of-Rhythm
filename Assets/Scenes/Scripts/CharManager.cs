@@ -23,10 +23,13 @@ public class CharManager : MonoBehaviour
 
     public GameObject newFab;
 
+    private VysledekKovani vysledek; // posledni kovani, podle nej zakaznik zaplati
+
 
     private void Awake()
     {
         Nastenka = NastenkaObjednavky.Vytvor();
+        HromadkaMinci.Vytvor();
     }
 
     private void OnEnable()
@@ -46,9 +49,9 @@ public class CharManager : MonoBehaviour
         Controlz.DeclinePressed -= OnDecline;
     }
 
-    // vysledek se pouzije pro platbu (GDD 5.5), zatim jen konec objednavky
     private void OnSmithingComplete(VysledekKovani vysledek)
     {
+        this.vysledek = vysledek;
         OrderFinished = true;
     }
 
@@ -74,7 +77,20 @@ public class CharManager : MonoBehaviour
         if (!IsInProgress)
             OrderStart?.Invoke();
         else if (OrderFinished)
+        {
+            Zaplat();
             StartCoroutine(SmoothCharEnd());
+        }
+    }
+
+    // zakaznik prevzal predmet a zaplati podle presnosti kovani (GDD 5.5)
+    private void Zaplat()
+    {
+        ItemData predmet = newFab.GetComponent<Character>().RequestedItem;
+        if (predmet.cena <= 0)
+            Debug.LogWarning($"Predmet {predmet.name} nema nastavenou cenu, zakaznik nic nezaplati.");
+
+        SaveSystem.Instance.PridejZlataky(vysledek.Platba(predmet.cena));
     }
 
     private void OnDecline()
