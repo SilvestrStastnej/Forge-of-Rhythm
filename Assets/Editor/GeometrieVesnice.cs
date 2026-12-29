@@ -12,7 +12,7 @@ public partial class GeometrieDvorku
     // kudy vede cesta od kovarny do vesnice (x, z)
     private static readonly Vector2[] Cesta =
     {
-        new Vector2(-3.7f, -14f), new Vector2(-3.7f, -19f), new Vector2(-2f, -26f), new Vector2(3f, -34f),
+        new Vector2(-3.7f, -14f), new Vector2(-4.7f, -19f), new Vector2(-4.6f, -25f), new Vector2(1.5f, -33f),
         new Vector2(5f, -44f), new Vector2(3f, -54f), new Vector2(6f, -66f), new Vector2(14f, -78f)
     };
 

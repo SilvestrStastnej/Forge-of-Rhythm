@@ -26,8 +26,8 @@ public partial class GeometrieDvorku
     private const float PlotZ = -18.3f;
     private const float PlotZapad = -60f;
     private const float PlotVychod = 14f;
-    // mezera v plotu, kudy zakaznik prichazi
-    private const float MezeraOd = -7f;
+    // mezera v plotu, kudy zakaznik prichazi; na zapad je sirsi, protoze obchazi sloup cedule
+    private const float MezeraOd = -8.6f;
     private const float MezeraDo = -0.4f;
 
     private GeometrieDvorku(int seminko)

@@ -94,7 +94,8 @@ public class ChuzeZakaznika
     // Kdyz je start primo naproti pultu, jde po rovne care.
     private static Vector3 Prichod(Vector3 start, Vector3 cil, float cesta)
     {
-        var zatacka = new Vector3(cil.x, cil.y, Mathf.Lerp(start.z, cil.z, 0.35f));
+        // Vybocuje na druhou stranu, nez odkud jde, aby obesel sloup konstrukce na ceduli (rytir je 7 jednotek siroky).
+        var zatacka = new Vector3(cil.x - (start.x - cil.x) * 0.8f, cil.y, Mathf.Lerp(start.z, cil.z, 0.2f));
         return Vector3.Lerp(Vector3.Lerp(start, zatacka, cesta), Vector3.Lerp(zatacka, cil, cesta), cesta);
     }
 
