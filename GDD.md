@@ -452,7 +452,9 @@ The shop is in the market stall north of the forge. A wooden sign with golden le
   (`Chybí 50 zlatých`). Pressing 1 only shakes the slip.
 - **Bought product**: a red stamp `Koupeno` lands on it. The tag and the slip disappear.
 - **Gold**: while the shop is open, the player's coins are piled on the left side of the
-  counter with the number next to them (section 5.5).
+  counter with the number next to them (section 5.5). They drop onto the counter when the shop
+  opens. When it closes, the player sweeps them up: they fly off the counter towards the
+  player, one after another, and the number follows (under 1 s).
 
 Names, prices and descriptions are in `Resources/Obchod/Produkty.json`. Like the gold, bought
 products are not saved yet: every start of the game begins with none (section 8).
@@ -582,3 +584,4 @@ We will come back to these after the roadmap.
 | 2026-12-28 | Fewer feathers, and they fall behind Drevo so they don't cover him (4.1). |
 | 2026-12-28 | About one in five of Drevo's feathers falls in front of him, over his shirt (4.1). |
 | 2026-12-29 | The shop in the market stall: one floating product at a time with a price tag on a string, a parchment description and a separate buy slip; E opens, A / D scroll, 1 buys (3, 5.5, 7, 7.2, 7.3, 9). |
+| 2026-12-29 | The coins in the shop fly to the player when the shop closes instead of just disappearing (7.3). |

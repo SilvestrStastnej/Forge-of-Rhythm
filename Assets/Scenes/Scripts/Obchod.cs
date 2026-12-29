@@ -119,9 +119,13 @@ public class Obchod : MonoBehaviour
     {
         otevreno = otevrit;
         cekajici = 0;
-        hromadka.gameObject.SetActive(otevrit);
         if (otevrit)
+        {
+            hromadka.Nasyp();
             napsany = -1; // od minula mohly pribyt zlataky
+        }
+        else
+            hromadka.Seber();
     }
 
     private void Posun(int kam)

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 // Hromadka minci na pultu (GDD 5.5): kazda mince je jeden zlatak, vedle stoji listecek s poctem.
 // Kdyz zakaznik zaplati, nove mince spadnou na hromadku a cislo se docita. Pri nakupu zase ubyvaji.
-// Druha stejna hromadka je v obchode (GDD 7.3), objevi se jen kdyz je otevreny.
+// Druha stejna hromadka je v obchode (GDD 7.3), pri otevreni se nasype a pri zavreni si ji hrac sebere.
 // Vytvari se cela v kodu, v editoru neni co zapojovat. Obrazky jsou v Resources/Mena.
 public class HromadkaMinci : MonoBehaviour
 {
@@ -30,6 +30,12 @@ public class HromadkaMinci : MonoBehaviour
     private const float DobaSypani = 1.2f; // za jak dlouho zacnou padat vsechny nove mince
     private const float DobaUbirani = 0.6f;
 
+    // sebrani: mince jedna po druhe preleti pres hranu pultu dolu k hraci (od stredu hromadky)
+    private static readonly Vector3 KapsaHrace = new Vector3(-1.2f, -1.2f, 1.9f);
+    private const float VyskaObloukuSebrani = 0.8f;
+    private const float DobaLetu = 0.35f;
+    private const float DobaSebrani = 0.5f; // za jak dlouho se zvedne posledni mince
+
     // sloupky: sloupec, rada (0 = vpredu) a kolik minci unesou, dohromady NejvicMinci.
     // V tomhle poradi se zacinaji stavet.
     private static readonly int[,] Sloupky =
@@ -48,7 +54,9 @@ public class HromadkaMinci : MonoBehaviour
     private int cil;        // kolik zlataku hrac ma
     private int ukazano;    // kolik jich zatim ukazuje hromadka a cislo
     private Coroutine sypani;
-    private bool sypatPoZapnuti;
+    private bool vObchode;
+    private RectTransform listecek;
+    private Vector3 mistoListecku;
 
     // na pultu u zakaznika
     public static HromadkaMinci Vytvor()
@@ -57,30 +65,40 @@ public class HromadkaMinci : MonoBehaviour
     }
 
     // natoceni 0 = hrac se diva na jih (k zakaznikovi), 180 = na sever.
-    // sypatPoZapnuti: hromadka je vetsinou vypnuta a po kazdem zapnuti se nasype znovu.
-    public static HromadkaMinci Vytvor(Vector3 stred, float natoceni, Vector3 posunListecku, bool sypatPoZapnuti)
+    // vObchode: hromadka je schovana, dokud se nezavola Nasyp
+    public static HromadkaMinci Vytvor(Vector3 stred, float natoceni, Vector3 posunListecku, bool vObchode)
     {
         var hromadka = new GameObject("HromadkaMinci").AddComponent<HromadkaMinci>();
         hromadka.transform.position = stred;
         hromadka.transform.rotation = Quaternion.Euler(0f, natoceni, 0f);
         hromadka.Postav(posunListecku);
-        if (sypatPoZapnuti)
-        {
+        hromadka.vObchode = vObchode;
+        if (vObchode)
             hromadka.gameObject.SetActive(false);
-            hromadka.sypatPoZapnuti = true;
-        }
         return hromadka;
+    }
+
+    // hrac otevrel obchod a vysype zlataky na pult
+    public void Nasyp()
+    {
+        gameObject.SetActive(true);
+        listecek.localPosition = mistoListecku;
+        Ukaz(0);
+        Zmena(SaveSystem.Instance != null ? SaveSystem.Instance.Zlataky : 0);
+    }
+
+    // hrac odchazi z obchodu a zlataky si bere s sebou
+    public void Seber()
+    {
+        if (!gameObject.activeSelf) return;
+
+        if (sypani != null) StopCoroutine(sypani);
+        sypani = StartCoroutine(Sbirej());
     }
 
     private void OnEnable()
     {
         SaveSystem.ZlatakyZmena += Zmena;
-
-        if (sypatPoZapnuti)
-        {
-            Ukaz(0);
-            Zmena(SaveSystem.Instance != null ? SaveSystem.Instance.Zlataky : 0);
-        }
     }
 
     private void OnDisable()
@@ -92,7 +110,7 @@ public class HromadkaMinci : MonoBehaviour
     // az ve Start, SaveSystem vznikne v Awake
     private void Start()
     {
-        if (sypatPoZapnuti) return; // uz se sype z OnEnable
+        if (vObchode) return; // sype se az z Nasyp
 
         cil = SaveSystem.Instance != null ? SaveSystem.Instance.Zlataky : 0;
         Ukaz(cil);
@@ -125,6 +143,39 @@ public class HromadkaMinci : MonoBehaviour
 
         sypani = null;
         Ukaz(cil);
+    }
+
+    // mince leti shora hromadky, s posledni zmizi i listecek
+    private IEnumerator Sbirej()
+    {
+        int videt = Mathf.Min(ukazano, NejvicMinci);
+        Ukaz(ukazano); // co jeste padalo, uz lezi
+
+        for (float cas = 0f; cas < DobaSebrani + DobaLetu; cas += Time.deltaTime)
+        {
+            for (int i = 0; i < videt; i++)
+            {
+                float let = (cas - DobaSebrani * (videt - 1 - i) / videt) / DobaLetu;
+                if (let < 0f) continue;
+
+                mince[i].SetActive(let < 1f);
+                mince[i].transform.localPosition = LetDoKapsy(mista[i], let);
+            }
+
+            float letListecku = (cas - DobaSebrani) / DobaLetu;
+            if (letListecku > 0f)
+                listecek.localPosition = LetDoKapsy(mistoListecku, letListecku);
+            yield return null;
+        }
+
+        sypani = null;
+        gameObject.SetActive(false);
+    }
+
+    private static Vector3 LetDoKapsy(Vector3 odkud, float t)
+    {
+        t = Mathf.Clamp01(t);
+        return Vector3.Lerp(odkud, KapsaHrace, t) + Vector3.up * (VyskaObloukuSebrani * 4f * t * (1f - t));
     }
 
     private IEnumerator Sypej()
@@ -324,6 +375,8 @@ public class HromadkaMinci : MonoBehaviour
         var obj = new GameObject("Listecek", typeof(RectTransform));
         obj.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
         var rect = (RectTransform)obj.transform;
+        listecek = rect;
+        mistoListecku = posun;
         rect.SetParent(transform, false);
         rect.pivot = new Vector2(0.5f, 0f); // stoji na spodni hrane
         rect.sizeDelta = new Vector2(sirka, vyska);
