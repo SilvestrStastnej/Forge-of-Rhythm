@@ -11,6 +11,7 @@ using UnityEngine.UI;
 public class Pribijeni : MonoBehaviour
 {
     // Kam veci patri. x, y hrebiku jsou od stredu veci pri pohledu zepredu (x doprava), pred zvetsenim.
+    // z je vyska hlavicky nad stenou: papir je zvlneny a hlavicka musi zustat pred nim, jinak neni videt.
     private class Misto
     {
         public Vector3 stred;
@@ -18,7 +19,7 @@ public class Pribijeni : MonoBehaviour
         public float velikost = 1f;
         public float velikostKladiva = 1f;
         public bool cedule;            // tezka: vic se zhoupne, dole neodstava a je oboustranna
-        public Vector2[] hrebiky;
+        public Vector3[] hrebiky;
         public Vector3 kameraBlizko, cilBlizko;
         public Vector3 kameraDaleko, cilDaleko;
     }
@@ -28,7 +29,7 @@ public class Pribijeni : MonoBehaviour
         ["Plakat"] = new Misto // prkenna zastena, z cesty na zapade
         {
             stred = new Vector3(-10.66f, 5.75f, -16.75f), normala = Vector3.left,
-            hrebiky = new[] { new Vector2(-0.62f, 0.8f), new Vector2(0.62f, 0.8f), new Vector2(-0.62f, -0.8f), new Vector2(0.62f, -0.8f) },
+            hrebiky = new[] { new Vector3(-0.62f, 0.8f, 0.045f), new Vector3(0.62f, 0.8f, 0.14f), new Vector3(-0.62f, -0.8f, 0.09f), new Vector3(0.62f, -0.8f, 0.058f) },
             kameraBlizko = new Vector3(-13.5f, 5.65f, -16.2f), cilBlizko = new Vector3(-10.6f, 5.55f, -16.75f),
             kameraDaleko = new Vector3(-19.5f, 4.6f, -10.5f), cilDaleko = new Vector3(-10.6f, 5.2f, -15f)
         },
@@ -36,7 +37,7 @@ public class Pribijeni : MonoBehaviour
         {
             stred = new Vector3(1.45f, 7.35f, -21.23f), normala = new Vector3(-0.17f, 0f, 0.985f),
             velikost = 1.9f, velikostKladiva = 1.7f, cedule = true,
-            hrebiky = new[] { new Vector2(-1.18f, 0.96f), new Vector2(1.18f, 0.96f), new Vector2(-0.62f, 0.96f), new Vector2(0.62f, 0.96f) },
+            hrebiky = new[] { new Vector3(-1.18f, 0.96f, 0.08f), new Vector3(1.18f, 0.96f, 0.08f), new Vector3(-0.62f, 0.96f, 0.08f), new Vector3(0.62f, 0.96f, 0.08f) },
             kameraBlizko = new Vector3(0.35f, 6.9f, -15.4f), cilBlizko = new Vector3(1.45f, 7.35f, -21.3f),
             kameraDaleko = new Vector3(-4.71f, 4.35f, -4.71f), cilDaleko = new Vector3(-4f, 4.55f, -15f)
         },
@@ -44,7 +45,7 @@ public class Pribijeni : MonoBehaviour
         {
             stred = new Vector3(-10f, 5.7f, -9.9f), normala = Vector3.forward,
             velikost = 0.56f, velikostKladiva = 0.6f,
-            hrebiky = new[] { new Vector2(-0.62f, 0.92f), new Vector2(0.62f, 0.92f) },
+            hrebiky = new[] { new Vector3(-0.62f, 0.92f, 0.022f), new Vector3(0.62f, 0.92f, 0.06f) },
             kameraBlizko = new Vector3(-9.45f, 5.75f, -8.05f), cilBlizko = new Vector3(-9.95f, 5.62f, -9.96f),
             kameraDaleko = new Vector3(-6.2f, 4.7f, -4.6f), cilDaleko = new Vector3(-8.2f, 4.9f, -11f)
         }
@@ -64,10 +65,12 @@ public class Pribijeni : MonoBehaviour
 
     private const float DelkaKladiva = 1.071f; // od konce rukojeti do stredu hlavy
     private const float PulHlavy = 0.297f;     // od osy rukojeti k plosce, kterou se tluce
+    private const float VyskaHlavicky = 0.02f;
     private const float CouhaHrebik = 0.21f;
     private const float VyskaListecku = -430f;
 
     private static readonly Color BarvaHrebiku = new Color32(62, 56, 51, 255);
+    private static readonly Color BarvaHrebikuCedule = new Color32(158, 151, 142, 255); // na tmave tyci by tmave nebyly videt
     private static readonly Color BarvaPrachu = new Color32(200, 168, 120, 255);
     private static readonly Color Inkoust = new Color32(18, 10, 6, 255);
 
@@ -85,6 +88,7 @@ public class Pribijeni : MonoBehaviour
     private Mesh tvarHrebiku;
     private Mesh tvarPrachu;
     private Material materialHrebiku;
+    private Material materialHrebikuCedule;
     private Material materialPrachu;
     private readonly List<Material> materialy = new List<Material>();
     private readonly List<Transform> prach = new List<Transform>();
@@ -292,8 +296,7 @@ public class Pribijeni : MonoBehaviour
 
     private void PolozHrebik(int i, float zatluceni)
     {
-        float povrch = misto.cedule ? 0.102f : 0.042f;
-        hrebiky[i].localPosition = Bod(misto.hrebiky[i], povrch + CouhaHrebik * misto.velikostKladiva * (1f - zatluceni));
+        hrebiky[i].localPosition = Bod(misto.hrebiky[i], misto.hrebiky[i].z + CouhaHrebik * misto.velikostKladiva * (1f - zatluceni));
     }
 
     // rukojet miri zprava zdola, hlava kolmo do steny
@@ -304,9 +307,9 @@ public class Pribijeni : MonoBehaviour
         bool dotluceno = udery.Count > posledni;
         float odUderu = cas - PosledniUder;
 
-        Vector2 naVeci = misto.hrebiky[i];
+        Vector3 naVeci = misto.hrebiky[i];
         if (i > 0 && !dotluceno)
-            naVeci = Vector2.Lerp(misto.hrebiky[i - 1], naVeci, Plynule((odUderu - Cekani - 0.12f) / 0.3f));
+            naVeci = Vector3.Lerp(misto.hrebiky[i - 1], naVeci, Plynule((odUderu - Cekani - 0.12f) / 0.3f));
 
         // 0 = hlava na hrebiku, 1 = naprazeno
         float zdvih = 0.75f * Plynule((odUderu - 0.03f) / 0.22f);
@@ -323,12 +326,11 @@ public class Pribijeni : MonoBehaviour
         float s = misto.velikostKladiva;
         Vector3 rukojet = new Vector3(0.55f, 0.835f, 0f).normalized;
         float uhel = zdvih * 0.8f;
-        float plocha = misto.cedule ? 0.12f : 0.06f;
         kladivo.localScale = Vector3.one * s;
         kladivo.localRotation = Quaternion.LookRotation(
             Vector3.forward * Mathf.Cos(uhel) - rukojet * Mathf.Sin(uhel),
             rukojet * Mathf.Cos(uhel) + Vector3.forward * Mathf.Sin(uhel));
-        kladivo.localPosition = Bod(naVeci, plocha + PulHlavy * s) - rukojet * (DelkaKladiva * s)
+        kladivo.localPosition = Bod(naVeci, naVeci.z + VyskaHlavicky * s + PulHlavy * s) - rukojet * (DelkaKladiva * s)
             + new Vector3(-0.5f, -2.6f, 0.9f) * pryc;
     }
 
@@ -342,7 +344,7 @@ public class Pribijeni : MonoBehaviour
             if (!leti) continue;
 
             float uhel = i * 2.4f, rychlost = (0.4f + i * 37 % 10 / 14f) * 1.6f;
-            prach[i].localPosition = Bod(misto.hrebiky[udery.Count - 1], 0.16f + t * 0.6f)
+            prach[i].localPosition = Bod(misto.hrebiky[udery.Count - 1], misto.hrebiky[udery.Count - 1].z + 0.1f + t * 0.6f)
                 + new Vector3(Mathf.Cos(uhel) * rychlost * t, Mathf.Sin(uhel) * rychlost * t - t * t * 2f, 0f);
             prach[i].localScale = Vector3.one * (1f - t / 0.4f);
         }
@@ -394,7 +396,7 @@ public class Pribijeni : MonoBehaviour
 
         for (int i = 0; i < misto.hrebiky.Length; i++)
         {
-            Transform hrebik = Dilek("Hrebik", koren, tvarHrebiku, materialHrebiku);
+            Transform hrebik = Dilek("Hrebik", koren, tvarHrebiku, misto.cedule ? materialHrebikuCedule : materialHrebiku);
             hrebik.localScale = Vector3.one * misto.velikostKladiva;
             hrebiky.Add(hrebik);
         }
@@ -441,6 +443,7 @@ public class Pribijeni : MonoBehaviour
         svetlo = Svetlo("Svetlo", new Color32(255, 192, 128, 255), 8f, 16f);
 
         materialHrebiku = BarevnyMaterial(BarvaHrebiku);
+        materialHrebikuCedule = BarevnyMaterial(BarvaHrebikuCedule);
         materialPrachu = BarevnyMaterial(BarvaPrachu);
         tvarHrebiku = Vysoustruz("Hrebik", new Vector2(0f, -0.3f), new Vector2(0.01f, -0.28f), new Vector2(0.016f, -0.01f),
             new Vector2(0.05f, 0f), new Vector2(0.042f, 0.014f), new Vector2(0f, 0.02f));
