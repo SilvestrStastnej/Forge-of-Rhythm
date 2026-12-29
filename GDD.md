@@ -70,10 +70,10 @@ Defined in `Assets/GameControls.inputactions` (new Input System).
 | Key | Action | Notes |
 |---|---|---|
 | W / S | Move | Grid steps forward or back (one step = 4.71 units). Only moves if a trigger tile is in that direction. |
-| A / D | Turn | Rotates 90° left or right. |
+| A / D | Turn, scroll in the shop | Rotates 90° left or right. While the shop is open, shows the previous or next product. |
 | Q | Look | Toggles looking down 40° (at the anvil or counter). |
-| E | Interact | Starts forging, only during an order and when looking at the anvil. |
-| 1 / Numpad 1 | Accept | Accept an order, or hand over a finished item. |
+| E | Interact | Starts forging, only during an order and when looking at the anvil. In front of the stall, opens and closes the shop (section 7.3). |
+| 1 / Numpad 1 | Accept | Accept an order, or hand over a finished item. In the open shop, buys the product. |
 | 2 / Numpad 2 | Decline | Decline an order. |
 | Mouse click | Hit note, close the results | During the rhythm minigame and on the result screen (left button). Cursor is unlocked only then. |
 
@@ -81,6 +81,8 @@ Movement is grid-based and step-by-step, not free movement.
 
 While forging, all player controls except the mouse are off (no moving, turning,
 looking or restarting the song with E). They come back when the result screen closes.
+
+While the shop is open, the player stands still and can't turn. Only A / D, 1 and E work.
 
 The path tiles west of the forge (x -14 to -33) lead out over open ground so the
 player can look at the forge from outside. A worn dirt trail through
@@ -324,6 +326,8 @@ player's view, with a parchment slip next to it that shows the number.
   above that only the number grows.
 - When a customer pays, the new coins drop onto the pile one after another and the number
   counts up with them (about 1.5 s).
+- When the player buys something, coins disappear from the top and the number counts down.
+- The same pile is on the counter of the shop while it is open (section 7.3).
 
 **How customers react**: after taking the item, the customer reacts in their own way, then says
 goodbye and leaves. The goodbye line on the order board depends on the reaction too (`reakce` in
@@ -395,7 +399,7 @@ a market stall (`Obchod`) north of the room, anvil, furnace (`Blowen`), torches
 and candles, wood and metal materials, day/night skyboxes available.
 *(Open: whether the time of day changes during play.)*
 
-The gold shop is planned for January (section 9). It sells advertising products
+The gold shop is in the market stall (section 7.3). It sells advertising products
 that bring new customer types (section 7.2).
 
 ### 7.1 The yard (Partial: written, needs building in the editor and a check)
@@ -415,7 +419,7 @@ Deliverance. No closed rooms, doors or hallways around the customers.
 
 The yard is built by the editor tool **Tools > Postavit dvorek**.
 
-### 7.2 Shop products (Planned)
+### 7.2 Shop products (Partial: can be bought, new customers not written yet)
 
 Each product can be bought once, for gold coins (section 5.5). Buying it unlocks a chance
 to meet a new customer type, who orders a new item.
@@ -428,6 +432,30 @@ to meet a new customer type, who orders a new item.
 
 *(Open: how big the chance to meet each new customer is. The prices were worked out for
 all customer types being equally likely.)*
+
+### 7.3 The shop (Partial: code written, needs a play-test)
+
+The shop is in the market stall north of the forge. A wooden sign with golden letters,
+"Obchod", hangs on the stall all the time.
+
+- **Opening**: the player stands on the tile in front of the stall, faces it and presses **E**.
+  A paper slip on the counter says `E. Otevřít`. **E** closes the shop again.
+- **Scrolling**: one product floats above the counter, slowly bobbing and swaying. Golden
+  arrows in wooden frames are on both sides. **A / D** slide the product out and the next one
+  in; after the last product comes the first.
+- **Price tag**: a parchment tag with a coin and the price hangs from the product on a string
+  and swings.
+- **Description**: a torn parchment under the product has its name and two lines of text.
+- **Buying**: a separate slip in the middle under the parchment says `1. Koupit` in black.
+  **1** buys the product at once.
+- **Not enough gold**: the price is red and the slip says how much is missing
+  (`Chybí 50 zlatých`). Pressing 1 only shakes the slip.
+- **Bought product**: a red stamp `Koupeno` lands on it. The tag and the slip disappear.
+- **Gold**: while the shop is open, the player's coins are piled on the left side of the
+  counter with the number next to them (section 5.5).
+
+Names, prices and descriptions are in `Resources/Obchod/Produkty.json`. Like the gold, bought
+products are not saved yet: every start of the game begins with none (section 8).
 
 ---
 
@@ -458,7 +486,7 @@ section 10. The text of each milestone is kept as written in the brief.
 | **Leden** | 1. Dodělat rytmické sekvence u zbylých předmětů | Done: Sekera, Krátký meč and Dlouhý meč have songs and beatmaps (4.2) |
 | | 2. Přidat novou mechaniku do procesu kování | Not started, mechanic not designed yet (not sliders) |
 | | 3. Vytvořit měnu a jak ji získat podle % splnění | Partial: payment, the coin pile and customer reactions are written (5.5), need a play-test |
-| | 4. Vytvořit funkční obchod a přidat produkty do obchodu | Not started |
+| | 4. Vytvořit funkční obchod a přidat produkty do obchodu | Partial: the shop with three products is written (7.2, 7.3), needs a play-test |
 | | 5. Vytvořit nového zákazníka s novým předmětem a spojit je s jedním produktem v obchodě | Not started |
 | **Únor** | 1. Navrhnout a implementovat UI rozhraní: 1.1 hlavní menu, 1.2 pause menu | Not started |
 | | 2. Zajistit responzivitu UI pro všechna standardní rozlišení obrazovky | Not started |
@@ -553,3 +581,4 @@ We will come back to these after the roadmap.
 | 2026-12-28 | Drevo moults: feathers come loose from him and swing down, and fly off in bursts by his mood, instead of raining from above (4.1, 5.5). |
 | 2026-12-28 | Fewer feathers, and they fall behind Drevo so they don't cover him (4.1). |
 | 2026-12-28 | About one in five of Drevo's feathers falls in front of him, over his shirt (4.1). |
+| 2026-12-29 | The shop in the market stall: one floating product at a time with a price tag on a string, a parchment description and a separate buy slip; E opens, A / D scroll, 1 buys (3, 5.5, 7, 7.2, 7.3, 9). |

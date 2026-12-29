@@ -23,6 +23,9 @@ public class SaveSystem : MonoBehaviour
     // Zatim jen do vypnuti hry, na disk se neukladaji. Ukladani hry prijde pozdeji (GDD 8).
     public int Zlataky { get; private set; }
 
+    // id produktu koupenych v obchode (GDD 7.2), taky jen do vypnuti hry
+    private readonly HashSet<string> koupeneProdukty = new HashSet<string>();
+
     private void Awake()
     {
 
@@ -47,6 +50,22 @@ public class SaveSystem : MonoBehaviour
 
         Zlataky += kolik;
         ZlatakyZmena?.Invoke(Zlataky);
+    }
+
+    public bool MaProdukt(string id)
+    {
+        return koupeneProdukty.Contains(id);
+    }
+
+    // kazdy produkt jde koupit jen jednou; false = uz ho ma nebo nema dost zlataku
+    public bool KupProdukt(string id, int cena)
+    {
+        if (MaProdukt(id) || Zlataky < cena) return false;
+
+        koupeneProdukty.Add(id);
+        Zlataky -= cena;
+        ZlatakyZmena?.Invoke(Zlataky);
+        return true;
     }
 
     [ContextMenu("Open Save Folder")]

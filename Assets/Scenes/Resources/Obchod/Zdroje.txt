@@ -1,0 +1,3 @@
+Obrazky a tvary obchodu (GDD 7.3) jsou vyrenderovane z nahledu, svetlo je v obrazcich uz zapecene.
+Pergamen, listek a visacka: papir z Nastenka/Nastenka.png. Kresby zbrani: Nastenka/Sekera, DlouhyMec, Podkova.
+Drevo a kov: Materials/Dvorek/Prkna, Kov a Materials/WoodenPillar. Pisma: Pismo/NewRocker a Fondamento (OFL).

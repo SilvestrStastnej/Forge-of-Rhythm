@@ -1,0 +1,29 @@
+[
+    {
+        "id": "Plakat",
+        "nazev": "Plakát",
+        "cena": 60,
+        "popis": [
+            "Přibij ho na strom u lesní stezky.",
+            "Možná si ho všimne lovec."
+        ]
+    },
+    {
+        "id": "VetsiCedule",
+        "nazev": "Větší cedule",
+        "cena": 150,
+        "popis": [
+            "Je vidět až od hradeb.",
+            "Tu žádný voják nepřehlédne."
+        ]
+    },
+    {
+        "id": "Inzerat",
+        "nazev": "Inzerát",
+        "cena": 300,
+        "popis": [
+            "Zvěsti z kraje čtou i na zámku.",
+            "Šlechtic prý shání zdobený meč."
+        ]
+    }
+]

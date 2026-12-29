@@ -5,7 +5,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Hromadka minci na pultu (GDD 5.5): kazda mince je jeden zlatak, vedle stoji listecek s poctem.
-// Kdyz zakaznik zaplati, nove mince spadnou na hromadku a cislo se docita.
+// Kdyz zakaznik zaplati, nove mince spadnou na hromadku a cislo se docita. Pri nakupu zase ubyvaji.
+// Druha stejna hromadka je v obchode (GDD 7.3), objevi se jen kdyz je otevreny.
 // Vytvari se cela v kodu, v editoru neni co zapojovat. Obrazky jsou v Resources/Mena.
 public class HromadkaMinci : MonoBehaviour
 {
@@ -14,7 +15,8 @@ public class HromadkaMinci : MonoBehaviour
 
     // horni plocha pultu vlevo od zakaznika (z pohledu hrace)
     private static readonly Vector3 Stred = new Vector3(-2.3f, 3.13f, -10.56f);
-    private static readonly Vector3 MistoListecku = new Vector3(-3.5f, 3.13f, -10.3f);
+    // listecek od stredu hromadky
+    private static readonly Vector3 PosunListecku = new Vector3(-1.2f, 0f, 0.26f);
 
     private const float Polomer = 0.135f;
     private const float Tloustka = 0.024f;
@@ -26,6 +28,7 @@ public class HromadkaMinci : MonoBehaviour
     private const float VyskaPadu = 0.7f;
     private const float DobaPadu = 0.28f;
     private const float DobaSypani = 1.2f; // za jak dlouho zacnou padat vsechny nove mince
+    private const float DobaUbirani = 0.6f;
 
     // sloupky: sloupec, rada (0 = vpredu) a kolik minci unesou, dohromady NejvicMinci.
     // V tomhle poradi se zacinaji stavet.
@@ -45,27 +48,52 @@ public class HromadkaMinci : MonoBehaviour
     private int cil;        // kolik zlataku hrac ma
     private int ukazano;    // kolik jich zatim ukazuje hromadka a cislo
     private Coroutine sypani;
+    private bool sypatPoZapnuti;
 
+    // na pultu u zakaznika
     public static HromadkaMinci Vytvor()
     {
+        return Vytvor(Stred, 0f, PosunListecku, false);
+    }
+
+    // natoceni 0 = hrac se diva na jih (k zakaznikovi), 180 = na sever.
+    // sypatPoZapnuti: hromadka je vetsinou vypnuta a po kazdem zapnuti se nasype znovu.
+    public static HromadkaMinci Vytvor(Vector3 stred, float natoceni, Vector3 posunListecku, bool sypatPoZapnuti)
+    {
         var hromadka = new GameObject("HromadkaMinci").AddComponent<HromadkaMinci>();
-        hromadka.Postav();
+        hromadka.transform.position = stred;
+        hromadka.transform.rotation = Quaternion.Euler(0f, natoceni, 0f);
+        hromadka.Postav(posunListecku);
+        if (sypatPoZapnuti)
+        {
+            hromadka.gameObject.SetActive(false);
+            hromadka.sypatPoZapnuti = true;
+        }
         return hromadka;
     }
 
     private void OnEnable()
     {
         SaveSystem.ZlatakyZmena += Zmena;
+
+        if (sypatPoZapnuti)
+        {
+            Ukaz(0);
+            Zmena(SaveSystem.Instance != null ? SaveSystem.Instance.Zlataky : 0);
+        }
     }
 
     private void OnDisable()
     {
         SaveSystem.ZlatakyZmena -= Zmena;
+        sypani = null; // vypnutim objektu coroutine skoncila
     }
 
     // az ve Start, SaveSystem vznikne v Awake
     private void Start()
     {
+        if (sypatPoZapnuti) return; // uz se sype z OnEnable
+
         cil = SaveSystem.Instance != null ? SaveSystem.Instance.Zlataky : 0;
         Ukaz(cil);
     }
@@ -76,10 +104,27 @@ public class HromadkaMinci : MonoBehaviour
         if (sypani != null) StopCoroutine(sypani);
         sypani = null;
 
-        if (cil <= ukazano)
-            Ukaz(cil);
-        else
+        if (cil < ukazano)
+            sypani = StartCoroutine(Ubirej());
+        else if (cil > ukazano)
             sypani = StartCoroutine(Sypej());
+        else
+            Ukaz(cil);
+    }
+
+    // nakup: mince mizi shora a cislo klesa
+    private IEnumerator Ubirej()
+    {
+        int zacatek = ukazano;
+
+        for (float cas = 0f; cas < DobaUbirani; cas += Time.deltaTime)
+        {
+            Ukaz(Mathf.RoundToInt(Mathf.Lerp(zacatek, cil, cas / DobaUbirani)));
+            yield return null;
+        }
+
+        sypani = null;
+        Ukaz(cil);
     }
 
     private IEnumerator Sypej()
@@ -101,7 +146,7 @@ public class HromadkaMinci : MonoBehaviour
                 if (i < NejvicMinci)
                 {
                     pad = Mathf.Clamp01(pad);
-                    PridejMinci(i).transform.position = mista[i] + Vector3.up * (VyskaPadu * (1f - pad * pad));
+                    PridejMinci(i).transform.localPosition = mista[i] + Vector3.up * (VyskaPadu * (1f - pad * pad));
                 }
             }
 
@@ -126,7 +171,7 @@ public class HromadkaMinci : MonoBehaviour
         int videt = Mathf.Min(kolik, NejvicMinci);
 
         for (int i = 0; i < videt; i++)
-            PridejMinci(i).transform.position = mista[i];
+            PridejMinci(i).transform.localPosition = mista[i];
         for (int i = videt; i < mince.Count; i++)
             mince[i].SetActive(false);
 
@@ -139,7 +184,7 @@ public class HromadkaMinci : MonoBehaviour
         {
             var obj = new GameObject("Mince");
             obj.transform.SetParent(transform, false);
-            obj.transform.rotation = Quaternion.Euler(0f, natoceni[mince.Count], 0f);
+            obj.transform.localRotation = Quaternion.Euler(0f, natoceni[mince.Count], 0f);
             obj.AddComponent<MeshFilter>().sharedMesh = tvar;
             obj.AddComponent<MeshRenderer>().sharedMaterial = material;
             mince.Add(obj);
@@ -149,7 +194,7 @@ public class HromadkaMinci : MonoBehaviour
         return mince[i];
     }
 
-    private void Postav()
+    private void Postav(Vector3 posunListecku)
     {
         SpocitejMista(out mista, out natoceni);
         tvar = TvarMince();
@@ -158,7 +203,7 @@ public class HromadkaMinci : MonoBehaviour
         material.SetTexture("_BaseMap", NactiObrazek("Mena/PovrchMince"));
         material.SetFloat("_Smoothness", 0.45f);
 
-        PostavListecek();
+        PostavListecek(posunListecku);
     }
 
     private void OnDestroy()
@@ -167,7 +212,7 @@ public class HromadkaMinci : MonoBehaviour
         Destroy(material);
     }
 
-    // Kam patri kazda mince v poradi, jak pribyvaji. Vzdy stejne, hromadka po nacteni hry vypada jako predtim.
+    // Kam patri kazda mince (od stredu hromadky) v poradi, jak pribyvaji. Vzdy stejne, hromadka po nacteni hry vypada jako predtim.
     public static void SpocitejMista(out Vector3[] mista, out float[] natoceni)
     {
         mista = new Vector3[NejvicMinci];
@@ -195,7 +240,7 @@ public class HromadkaMinci : MonoBehaviour
             float x = (Sloupky[kam, 0] - 1.5f) * 0.3f + posun + Krive(nahoda, 0.014f);
             float z = (1 - Sloupky[kam, 1]) * 0.28f + Krive(nahoda, 0.014f);
 
-            mista[i] = Stred + new Vector3(x, vysky[kam] * Tloustka, z);
+            mista[i] = new Vector3(x, vysky[kam] * Tloustka, z);
             natoceni[i] = (float)nahoda.NextDouble() * 360f;
             vysky[kam]++;
         }
@@ -270,7 +315,7 @@ public class HromadkaMinci : MonoBehaviour
         return new Vector2(Mathf.Cos(uhel), Mathf.Sin(uhel));
     }
 
-    private void PostavListecek()
+    private void PostavListecek(Vector3 posun)
     {
         Texture2D papir = NactiObrazek("Mena/Listecek");
         float sirka = papir != null ? papir.width : 680f;
@@ -282,8 +327,8 @@ public class HromadkaMinci : MonoBehaviour
         rect.SetParent(transform, false);
         rect.pivot = new Vector2(0.5f, 0f); // stoji na spodni hrane
         rect.sizeDelta = new Vector2(sirka, vyska);
-        rect.position = MistoListecku;
-        rect.rotation = Quaternion.Euler(NaklonListecku, 180f, 0f); // licem k hraci
+        rect.localPosition = posun;
+        rect.localRotation = Quaternion.Euler(NaklonListecku, 180f, 0f); // licem k hraci
         rect.localScale = Vector3.one * (SirkaListecku / sirka);
 
         var obrazek = Prvek("Papir", rect).AddComponent<RawImage>();

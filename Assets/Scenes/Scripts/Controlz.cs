@@ -8,6 +8,9 @@ public class Controlz : MonoBehaviour
     public static event Action SmithStart;
     public static event Action AcceptPressed;
     public static event Action DeclinePressed;
+    public static event Action<bool> ObchodOtevren; // true = otevrit, false = zavrit
+    public static event Action<int> ObchodPosun;    // -1 predchozi, 1 dalsi produkt
+    public static event Action ObchodKoupit;
 
     [SerializeField] private float stepDistance = 4.71f;
     [SerializeField] private float stepDuration = 0.08f;
@@ -25,6 +28,7 @@ public class Controlz : MonoBehaviour
     private bool isRotating = false;
     private bool isLooking = false;
     private bool isSmithing = false; // behem kovani je ovladani vypnute
+    private bool isShopping = false; // otevreny obchod: A/D listuje, 1 kupuje, E zavira
     public bool YouGood = false;
     private GameControls controls;
 
@@ -32,6 +36,20 @@ public class Controlz : MonoBehaviour
     public bool DivaSeNaZakaznika =>
         YouGood && !isSmithing && !isLooking && Vector3.Dot(transform.forward, Vector3.back) > 0.7f;
 
+    // policko pred stankem Obchod
+    private static readonly Vector3 PolickoObchodu = new Vector3(-4.71f, 0f, 18.84f);
+
+    // hrac stoji pred stankem a diva se na nej, muze otevrit obchod
+    public bool DivaSeNaObchod
+    {
+        get
+        {
+            Vector3 odPolicka = transform.position - PolickoObchodu;
+            odPolicka.y = 0f;
+            return odPolicka.sqrMagnitude < 0.25f && !isSmithing && !isLooking && !isMoving && !isRotating
+                && Vector3.Dot(transform.forward, Vector3.forward) > 0.7f;
+        }
+    }
 
 
     private void OnEnable()
@@ -134,6 +152,7 @@ public class Controlz : MonoBehaviour
         Rbody = GetComponent<Rigidbody>();
         Tbody = GetComponent<Transform>();
         cam = GetComponentInChildren<Camera>();
+        Obchod.Vytvor(this);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -144,6 +163,19 @@ public class Controlz : MonoBehaviour
 
         if (isSmithing)
             return;
+
+        if (isShopping)
+        {
+            OvladaniObchodu(p);
+            return;
+        }
+
+        if (p.Interact.WasPressedThisFrame() && DivaSeNaObchod)
+        {
+            isShopping = true;
+            ObchodOtevren?.Invoke(true);
+            return;
+        }
 
         if (!isRotating && !isMoving && !isLooking)
         {
@@ -176,6 +208,20 @@ public class Controlz : MonoBehaviour
             else if (p.Decline.WasPressedThisFrame())
                 DeclinePressed?.Invoke();
         }
+    }
+
+    // hrac v obchode stoji na miste, klavesy patri obchodu
+    private void OvladaniObchodu(GameControls.PlayerActions p)
+    {
+        if (p.Interact.WasPressedThisFrame())
+        {
+            isShopping = false;
+            ObchodOtevren?.Invoke(false);
+        }
+        else if (p.Turn.WasPressedThisFrame())
+            ObchodPosun?.Invoke(p.Turn.ReadValue<float>() > 0f ? 1 : -1);
+        else if (p.Accept.WasPressedThisFrame())
+            ObchodKoupit?.Invoke();
     }
 
     private bool CheckKovadlina()
