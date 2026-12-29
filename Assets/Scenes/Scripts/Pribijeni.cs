@@ -56,6 +56,8 @@ public class Pribijeni : MonoBehaviour
     private const float DobaSvihu = 0.22f;
     private const float DobaNaprahu = 0.07f; // cast svihu, kdy se kladivo jeste zveda
     private const float MeziUdery = 0.44f;   // kladivo se zvedne a presune k dalsimu hrebiku
+    private const float Povesena = 0.55f;    // po prvnim hrebiku vec klesne a visi nakrivo
+    private const float DobaSrovnani = 0.35f; // pak ji hrac zvedne rovne a teprve prilozi druhy hrebik
     private const float OdstupOd = 0.5f;     // po poslednim uderu
     private const float DobaOdstupu = 1.3f;
     private const float DobaPohledu = 0.8f;
@@ -198,10 +200,13 @@ public class Pribijeni : MonoBehaviour
 
     private float PosledniUder => udery.Count > 0 ? udery[udery.Count - 1] : -10f;
 
+    // o co je pauza po prvnim hrebiku delsi, nez se vec zhoupne a srovna
+    private float Cekani => udery.Count == 1 ? Povesena + DobaSrovnani - 0.3f : 0f;
+
     private void Tluc()
     {
         bool zbyva = udery.Count < misto.hrebiky.Length;
-        float pripraveno = udery.Count == 0 ? PrvniUder : PosledniUder + MeziUdery;
+        float pripraveno = udery.Count == 0 ? PrvniUder : PosledniUder + Cekani + MeziUdery;
         if (stisk && zbyva && svih < 0f && cas >= pripraveno)
         {
             stisk = false;
@@ -230,31 +235,28 @@ public class Pribijeni : MonoBehaviour
         listek.anchoredPosition = new Vector2(0f, VyskaListecku - 260f * (1f - videt));
     }
 
-    // Prijede zespodu. Po prvnim hrebiku se na nem zhoupne, druhy ji srovna,
-    // papir dole odstava, dokud ho nechyti spodni hrebik.
+    // Prijede zespodu. Nakrivo je jen chvili po prvnim hrebiku: klesne, zhoupne se na nem a hrac ji zase srovna.
+    // Dalsi hrebiky uz jdou do rovne a prilozene veci, at kazdy opravdu projde papirem nebo ceduli.
     private void UmistiVec()
     {
         float prijezd = 1f - Plynule((cas - 0.1f) / 0.55f);
         int hotovo = udery.Count;
-        float od1 = hotovo > 0 ? cas - udery[0] : 0f;
-        float od2 = hotovo > 1 ? cas - udery[1] : 0f;
-        float vychyleni = misto.cedule ? -0.2f : -0.1f;
 
         float naklon = 0f;
         if (hotovo == 1)
-            naklon = vychyleni * (1f - Mathf.Exp(-od1 * 5f) * Mathf.Cos(od1 * 11f));
-        else if (hotovo > 1 && od2 < 0.6f)
-            naklon = vychyleni * Mathf.Exp(-od2 * 9f) * Mathf.Cos(od2 * 16f);
+        {
+            float t = cas - udery[0];
+            float klesnuti = 1f - Mathf.Exp(-t * 7f) * Mathf.Cos(t * 13f);
+            naklon = (misto.cedule ? -0.2f : -0.28f) * klesnuti * (1f - Plynule((t - Povesena) / DobaSrovnani));
+        }
 
+        // papir dole trochu odstava, spodni rohy se pred pribitim pritisknou
         float odstava = 0f;
         if (!misto.cedule)
         {
-            if (hotovo == 0)
-                odstava = 0.05f;
-            else if (misto.hrebiky.Length == 2)
-                odstava = 0.05f + 0.03f * Mathf.Sin(cas * 3f);
-            else
-                odstava = (0.16f + 0.05f * Mathf.Sin(cas * 5f)) * (hotovo > 2 ? Mathf.Exp(-(cas - udery[2]) * 14f) : 1f);
+            odstava = 0.05f + 0.02f * Mathf.Sin(cas * 3f);
+            if (misto.hrebiky.Length > 2 && hotovo >= 2)
+                odstava *= 1f - Plynule((cas - udery[1]) / 0.25f);
         }
 
         PolozVec(naklon + prijezd * 0.25f, odstava, prijezd);
@@ -280,7 +282,7 @@ public class Pribijeni : MonoBehaviour
         for (int i = 0; i < hrebiky.Count; i++)
         {
             bool zatluceny = i < udery.Count;
-            float drzeny = i == 0 ? 0.55f : PosledniUder + 0.3f; // dalsi hrebik hrac prilozi, az je u nej kladivo
+            float drzeny = i == 0 ? 0.65f : PosledniUder + Cekani + 0.3f; // dalsi hrebik hrac prilozi, az je vec rovne a kladivo u nej
             hrebiky[i].gameObject.SetActive(zatluceny || (i == udery.Count && cas >= drzeny));
 
             float hloubka = zatluceny ? Mathf.Clamp01((cas - udery[i]) / 0.04f) : 0f;
@@ -304,7 +306,7 @@ public class Pribijeni : MonoBehaviour
 
         Vector2 naVeci = misto.hrebiky[i];
         if (i > 0 && !dotluceno)
-            naVeci = Vector2.Lerp(misto.hrebiky[i - 1], naVeci, Plynule((odUderu - 0.12f) / 0.3f));
+            naVeci = Vector2.Lerp(misto.hrebiky[i - 1], naVeci, Plynule((odUderu - Cekani - 0.12f) / 0.3f));
 
         // 0 = hlava na hrebiku, 1 = naprazeno
         float zdvih = 0.75f * Plynule((odUderu - 0.03f) / 0.22f);

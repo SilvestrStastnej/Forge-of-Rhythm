@@ -459,9 +459,10 @@ The shop is in the market stall north of the forge. A wooden sign with golden le
 - **Bought product**: a red stamp `Koupeno` lands on it. The tag and the slip disappear.
 - **Hammering**: a bought product has to be nailed up. After the stamp lands, the view fades to
   the product's place in the yard. The player holds the hammer from the anvil and a paper slip
-  says `E. Zatlouct`. Each **E** drives in one nail. After the first nail the product swings
-  on it, the next one straightens it. When all the nails are in, the view steps back to show
-  the result and returns to the open shop. The product stays there for good.
+  says `E. Zatlouct`. Each **E** drives in one nail. After the first nail the product drops
+  and hangs tilted on it for a moment, then the player lifts it level and holds it, so every
+  other nail goes through it. When all the nails are in, the view steps back to show the result
+  and returns to the open shop. The product stays there for good.
 
   | Product | Where | Nails |
   |---|---|---|
@@ -604,3 +605,4 @@ We will come back to these after the roadmap.
 | 2026-12-29 | The coins in the shop fly to the player when the shop closes instead of just disappearing (7.3). |
 | 2026-12-29 | Bought products are nailed up by the player: each E drives in one nail and the product stays in the yard (3, 7.3). |
 | 2026-12-29 | A road, a village and a castle replace the forest behind the customers, with a frame for the bigger sign by the road; customers arrive along the road, so their walk is longer (4.1, 7.1). |
+| 2026-12-29 | Hammering: the product is tilted only after the first nail and is held level for the others, so the nails go through it (7.3). |
