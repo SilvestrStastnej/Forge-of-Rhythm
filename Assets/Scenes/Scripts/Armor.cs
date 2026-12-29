@@ -142,7 +142,8 @@ public class Armor : Character
     protected override ChuzeZakaznika VytvorChuzi() => new ChuzeZakaznika
     {
         Kroky = 4,
-        PrvniKrok = 0.34f, // dopadne az pred liskami, at nestoji napul v kerich
+        KrokyPrichodu = 6,
+        PrvniKrok = 0.3f, // dopadne az pred liskami, at nestoji napul v kerich
         DelkaKroku = 0.95f,
         PodilPohybu = 0.6f,
         Vyska = 0.4f,

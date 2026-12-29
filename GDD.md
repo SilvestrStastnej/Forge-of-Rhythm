@@ -72,7 +72,7 @@ Defined in `Assets/GameControls.inputactions` (new Input System).
 | W / S | Move | Grid steps forward or back (one step = 4.71 units). Only moves if a trigger tile is in that direction. |
 | A / D | Turn, scroll in the shop | Rotates 90° left or right. While the shop is open, shows the previous or next product. |
 | Q | Look | Toggles looking down 40° (at the anvil or counter). |
-| E | Interact | Starts forging, only during an order and when looking at the anvil. In front of the stall, opens and closes the shop (section 7.3). |
+| E | Interact | Starts forging, only during an order and when looking at the anvil. In front of the stall, opens and closes the shop. After a purchase, drives in the nails (section 7.3). |
 | 1 / Numpad 1 | Accept | Accept an order, or hand over a finished item. In the open shop, buys the product. |
 | 2 / Numpad 2 | Decline | Decline an order. |
 | Mouse click | Hit note, close the results | During the rhythm minigame and on the result screen (left button). Cursor is unlocked only then. |
@@ -106,11 +106,11 @@ picture (`Resources/Zakaznici/Plamen`) that sways and changes height. The knight
 enough that his whole helmet is visible from the counter (`Armor` prefab scale 1.435).
 
 Each customer walks in their own way, both arriving and leaving:
-- **PodKon**: tiny. Rapid little hopping steps (about 1 s), then two hops at the counter
-  as if he couldn't see over it.
-- **Drevo**: a normal walk with a gentle bob and sway (about 2 s).
-- **Armor**: heavy and ominous. Four slow steps (about 4 s): he lifts his foot, slams it
-  down and stands for a moment. Each landing has a deep thud and shakes the camera, stronger
+- **PodKon**: tiny. Rapid little hopping steps (about 2 s when arriving), then two hops
+  at the counter as if he couldn't see over it.
+- **Drevo**: a normal walk with a gentle bob and sway (about 3 s when arriving).
+- **Armor**: heavy and ominous. Six slow steps when arriving (about 6 s), four when leaving:
+  he lifts his foot, slams it down and stands for a moment. Each landing has a deep thud and shakes the camera, stronger
   the closer he is to the counter.
 
 Each customer talks when the order board appears and when saying goodbye. They wait with the
@@ -402,7 +402,7 @@ and candles, wood and metal materials, day/night skyboxes available.
 The gold shop is in the market stall (section 7.3). It sells advertising products
 that bring new customer types (section 7.2).
 
-### 7.1 The yard (Partial: written, needs building in the editor and a check)
+### 7.1 The yard (Partial: village, road and sign frame written, need building in the editor and a check)
 
 The forge is an open timber workshop in a yard, inspired by the forges in Kingdom Come:
 Deliverance. No closed rooms, doors or hallways around the customers.
@@ -415,7 +415,13 @@ Deliverance. No closed rooms, doors or hallways around the customers.
 - **Clutter**: barrels, a cart wheel, a pitchfork, a shovel, firewood and chains by the
   screen.
 - **Trees and bushes**: flat cut-out pictures (oaks, birches, spruces, hazels) around the
-  yard. Customers walk in from behind the hazels.
+  yard, except on the south side, where the view to the village is open.
+- **Road and village**: customers come from the south. A dirt road leads from the gap in the
+  fence past two hazels in a bend to a small village: timber and stone houses with lit
+  windows and a church. A castle stands on the hill behind it. Customers walk in along the
+  road from behind the hazels.
+- **Sign frame**: two posts with a beam and a small roof by the road, just behind the fence.
+  It is empty until the player buys the bigger sign (section 7.3).
 
 The yard is built by the editor tool **Tools > Postavit dvorek**.
 
@@ -451,6 +457,17 @@ The shop is in the market stall north of the forge. A wooden sign with golden le
 - **Not enough gold**: the price is red and the slip says how much is missing
   (`Chybí 50 zlatých`). Pressing 1 only shakes the slip.
 - **Bought product**: a red stamp `Koupeno` lands on it. The tag and the slip disappear.
+- **Hammering**: a bought product has to be nailed up. After the stamp lands, the view fades to
+  the product's place in the yard. The player holds the hammer from the anvil and a paper slip
+  says `E. Zatlouct`. Each **E** drives in one nail. After the first nail the product swings
+  on it, the next one straightens it. When all the nails are in, the view steps back to show
+  the result and returns to the open shop. The product stays there for good.
+
+  | Product | Where | Nails |
+  |---|---|---|
+  | Plakát | on the plank screen, seen from the outside path | 4 |
+  | Větší cedule | in the frame by the customers' road, readable from both sides | 4 |
+  | Inzerát | on the forge's corner post by the counter | 2 |
 - **Gold**: while the shop is open, the player's coins are piled on the left side of the
   counter with the number next to them (section 5.5). They drop onto the counter when the shop
   opens. When it closes, the player sweeps them up: they fly off the counter towards the
@@ -585,3 +602,5 @@ We will come back to these after the roadmap.
 | 2026-12-28 | About one in five of Drevo's feathers falls in front of him, over his shirt (4.1). |
 | 2026-12-29 | The shop in the market stall: one floating product at a time with a price tag on a string, a parchment description and a separate buy slip; E opens, A / D scroll, 1 buys (3, 5.5, 7, 7.2, 7.3, 9). |
 | 2026-12-29 | The coins in the shop fly to the player when the shop closes instead of just disappearing (7.3). |
+| 2026-12-29 | Bought products are nailed up by the player: each E drives in one nail and the product stays in the yard (3, 7.3). |
+| 2026-12-29 | A road, a village and a castle replace the forest behind the customers, with a frame for the bigger sign by the road; customers arrive along the road, so their walk is longer (4.1, 7.1). |

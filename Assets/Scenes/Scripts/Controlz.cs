@@ -11,6 +11,7 @@ public class Controlz : MonoBehaviour
     public static event Action<bool> ObchodOtevren; // true = otevrit, false = zavrit
     public static event Action<int> ObchodPosun;    // -1 predchozi, 1 dalsi produkt
     public static event Action ObchodKoupit;
+    public static event Action HrebikZatlouct;
 
     [SerializeField] private float stepDistance = 4.71f;
     [SerializeField] private float stepDuration = 0.08f;
@@ -31,6 +32,7 @@ public class Controlz : MonoBehaviour
     private bool isShopping = false; // otevreny obchod: A/D listuje, 1 kupuje, E zavira
     public bool YouGood = false;
     private GameControls controls;
+    private Pribijeni pribijeni; // koupenou vec hrac pribiji, funguje jen E
 
     // hrac stoji u pultu, je otoceny k zakaznikovi a nediva se dolu (kvuli nastence)
     public bool DivaSeNaZakaznika =>
@@ -153,6 +155,7 @@ public class Controlz : MonoBehaviour
         Tbody = GetComponent<Transform>();
         cam = GetComponentInChildren<Camera>();
         Obchod.Vytvor(this);
+        pribijeni = Pribijeni.Vytvor(cam);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -163,6 +166,13 @@ public class Controlz : MonoBehaviour
 
         if (isSmithing)
             return;
+
+        if (pribijeni.Bezi)
+        {
+            if (p.Interact.WasPressedThisFrame())
+                HrebikZatlouct?.Invoke();
+            return;
+        }
 
         if (isShopping)
         {

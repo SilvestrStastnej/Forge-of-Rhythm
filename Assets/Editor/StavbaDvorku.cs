@@ -5,13 +5,16 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // Postavi ve scene dvorek kolem mista pro zakaznika (GDD 7.1): prkennou zastenu, plot,
-// zem s travou a kvetinami, stromy, sudy, kolo, naradi a pochoden. Vznikne objekt "Dvorek", ktery se da normalne posouvat a upravovat.
+// zem s travou a kvetinami, stromy, sudy, kolo, naradi, pochoden, cestu do vesnice, hrad na kopci
+// a konstrukci na ceduli. Zakaznikum posune misto, odkud prichazeji, za kere u cesty.
+// Vznikne objekt "Dvorek", ktery se da normalne posouvat a upravovat.
 // Nove spusteni ho postavi cely znovu, rucni upravy uvnitr se tim ztrati.
 public static class StavbaDvorku
 {
     private const string Jmeno = "Dvorek";
     private const string SlozkaMaterialu = "Assets/Scenes/Materials/Dvorek";
     private const string Pochoden = "Assets/Scenes/Prefabs/Torch1.prefab";
+    private const string Zdivo = "Assets/Scenes/Materials/Wall/castle_wall_varriation_diff_1k.jpg";
     private const string SlozkaModelu = "Assets/Scenes/models/Dvorek";
 
     [MenuItem("Tools/Postavit dvorek")]
@@ -33,6 +36,14 @@ public static class StavbaDvorku
         Material kov = VytvorMaterial("Kov");
         Material rostliny = VytvorMaterial("Rostliny", true);
         Material stromy = VytvorMaterial("Stromy", true);
+        Material zdi = VytvorMaterial("PrknaDomu", "Prkna", new Color32(200, 168, 136, 255));
+        Material strechy = VytvorMaterial("PrknaStrechy", "Prkna", new Color32(138, 106, 80, 255));
+        Material tramy = VytvorMaterial("PrknaTmava", "Prkna", new Color32(58, 42, 32, 255));
+        Material zdivo = VytvorMaterial("Zdivo", Zdivo, new Color32(214, 212, 210, 255));
+        Material kopec = VytvorMaterial("TravaKopce", "Trava", new Color32(120, 136, 120, 255));
+        Material okna = VytvorMaterial("Okna", null, new Color32(255, 179, 71, 255));
+        if (!zdi || !strechy || !tramy || !zdivo || !kopec || !okna)
+            return;
         if (!drevo || !hlina || !trava || !kamen || !kov || !rostliny || !stromy)
             return;
 
@@ -53,6 +64,19 @@ public static class StavbaDvorku
         Pridej(dvorek, "Rostliny", GeometrieDvorku.Rostliny(), rostliny, false);
         Pridej(dvorek, "Stromy", GeometrieDvorku.Stromy(), stromy, false);
         PridejPochoden(dvorek);
+
+        Pridej(dvorek, "Cesta", GeometrieDvorku.CestaDoVesnice(), hlina, false);
+        Pridej(dvorek, "RamCedule", GeometrieDvorku.RamCedule(), zdi);
+        GeometrieDvorku.Vesnice vesnice = GeometrieDvorku.PostavVesnici();
+        Pridej(dvorek, "VesniceZdi", vesnice.Zdi, zdi, false);
+        Pridej(dvorek, "VesniceStrechy", vesnice.Strechy, strechy, false);
+        Pridej(dvorek, "VesniceTramy", vesnice.Tramy, tramy, false);
+        Pridej(dvorek, "VesniceKamen", vesnice.Kamen, zdivo, false);
+        Pridej(dvorek, "VesniceOkna", vesnice.Okna, okna, false);
+        Pridej(dvorek, "Kopec", vesnice.Kopec, kopec, false);
+        foreach (Vector3 misto in vesnice.Svetla)
+            PridejSvetlo(dvorek, misto);
+        PosunPrichod();
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(dvorek.scene);
@@ -103,6 +127,65 @@ public static class StavbaDvorku
         var pochoden = (GameObject)PrefabUtility.InstantiatePrefab(prefab, rodic.transform);
         pochoden.transform.localPosition = new Vector3(-10.5f, 4.96f, -12.6f);
         pochoden.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
+    }
+
+    // zare z oken pred domem ve vesnici
+    private static void PridejSvetlo(GameObject rodic, Vector3 misto)
+    {
+        var svetlo = new GameObject("SvetloDomu").AddComponent<Light>();
+        svetlo.transform.SetParent(rodic.transform, false);
+        svetlo.transform.localPosition = misto;
+        svetlo.type = LightType.Point;
+        svetlo.color = new Color32(255, 162, 74, 255);
+        svetlo.intensity = 8f;
+        svetlo.range = 11f;
+        svetlo.shadows = LightShadows.None;
+    }
+
+    // zakaznici vychazeji zpoza lisek v zatacce cesty (GeometrieDvorku.Stromy)
+    private static void PosunPrichod()
+    {
+        var manazer = new SerializedObject(Object.FindAnyObjectByType<CharManager>());
+        var prichod = manazer.FindProperty("CharacterSpawn").objectReferenceValue as Transform;
+        if (prichod == null)
+        {
+            Debug.LogWarning("StavbaDvorku: CharManager nemá nastavený CharacterSpawn.");
+            return;
+        }
+
+        Undo.RecordObject(prichod, "Postavit dvorek");
+        prichod.position = new Vector3(4f, prichod.position.y, -33f);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(prichod);
+    }
+
+    // Obarvena verze textury z Materials/Dvorek (nebo s celou cestou); bez textury = svitici barva.
+    // Vytvori se jen poprve, pozdejsi rucni zmeny zustanou.
+    private static Material VytvorMaterial(string jmeno, string obrazek, Color32 barva)
+    {
+        string cesta = $"{SlozkaMaterialu}/{jmeno}.mat";
+        var material = AssetDatabase.LoadAssetAtPath<Material>(cesta);
+        if (material != null)
+            return material;
+
+        Texture2D textura = null;
+        if (obrazek != null)
+            textura = AssetDatabase.LoadAssetAtPath<Texture2D>(obrazek.Contains("/") ? obrazek : $"{SlozkaMaterialu}/{obrazek}.png");
+        Shader shader = Shader.Find(obrazek == null ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit");
+        if (shader == null || (obrazek != null && textura == null))
+        {
+            Debug.LogError($"StavbaDvorku: materiál {jmeno} nejde vytvořit, chybí textura {obrazek} nebo shader URP.");
+            return null;
+        }
+
+        material = new Material(shader);
+        material.SetColor("_BaseColor", barva);
+        if (textura != null)
+        {
+            material.SetTexture("_BaseMap", textura);
+            material.SetFloat("_Smoothness", 0f);
+        }
+        AssetDatabase.CreateAsset(material, cesta);
+        return material;
     }
 
     // material se vytvori jen poprve, pozdejsi rucni zmeny barvy zustanou

@@ -7,6 +7,7 @@ using UnityEngine;
 public class ChuzeZakaznika
 {
     public int Kroky = 5;
+    public int KrokyPrichodu = 0;      // prichazi delsi cestou nez odchazi; 0 = stejne jako Kroky
     public float DelkaKroku = 0.42f;   // v sekundach
     public float Vyska = 0.35f;        // zvednuti pri kroku
     public float Naklon = 3f;          // stupne, stridave na obe strany
@@ -26,17 +27,18 @@ public class ChuzeZakaznika
         float cas = 0f;
         float odDopadu = 10f;
         int dopadu = 0;
-        float konec = Kroky * DelkaKroku;
+        int kroku = prichod && KrokyPrichodu > 0 ? KrokyPrichodu : Kroky;
+        float konec = kroku * DelkaKroku;
 
         while (cas < konec)
         {
-            int krok = Mathf.Min((int)(cas / DelkaKroku), Kroky - 1);
+            int krok = Mathf.Min((int)(cas / DelkaKroku), kroku - 1);
             float faze = Mathf.Clamp01((cas - krok * DelkaKroku) / (DelkaKroku * PodilPohybu));
 
             // tezky krok se rozjede a zastavi, lehka chuze jede rovnomerne
             float posun = PodilPohybu < 1f ? Mathf.SmoothStep(0f, 1f, faze) : faze;
-            float prvni = PrvniKrok > 0f && prichod ? PrvniKrok : 1f / Kroky;
-            float cesta = krok == 0 ? posun * prvni : prvni + (1f - prvni) * (krok - 1 + posun) / (Kroky - 1);
+            float prvni = PrvniKrok > 0f && prichod ? PrvniKrok : 1f / kroku;
+            float cesta = krok == 0 ? posun * prvni : prvni + (1f - prvni) * (krok - 1 + posun) / (kroku - 1);
 
             // u tezkeho kroku noha pomalu stoupa a rychle dopadne
             float zdvih = Mathf.Sin(Mathf.PI * (PodilPohybu < 1f ? faze * faze : faze));
@@ -47,17 +49,17 @@ public class ChuzeZakaznika
             {
                 dopadu = hotovo;
                 odDopadu = 0f;
-                Dopad?.Invoke((float)dopadu / Kroky);
+                Dopad?.Invoke((float)dopadu / kroku);
             }
 
-            Postav(postava, meritko, Vector3.Lerp(start, cil, cesta), zdvih * Vyska, zdvih * strana * Naklon, odDopadu);
+            Postav(postava, meritko, prichod ? Prichod(start, cil, cesta) : Vector3.Lerp(start, cil, cesta), zdvih * Vyska, zdvih * strana * Naklon, odDopadu);
 
             yield return null;
             cas += Time.deltaTime;
             odDopadu += Time.deltaTime;
         }
 
-        if (dopadu < Kroky)
+        if (dopadu < kroku)
         {
             odDopadu = 0f;
             Dopad?.Invoke(1f);
@@ -86,6 +88,14 @@ public class ChuzeZakaznika
         postava.localScale = meritko;
         postava.localRotation = Quaternion.identity;
         postava.position = cil;
+    }
+
+    // Prichazi obloukem po ceste z vesnice, posledni kus jde rovne k pultu.
+    // Kdyz je start primo naproti pultu, jde po rovne care.
+    private static Vector3 Prichod(Vector3 start, Vector3 cil, float cesta)
+    {
+        var zatacka = new Vector3(cil.x, cil.y, Mathf.Lerp(start.z, cil.z, 0.35f));
+        return Vector3.Lerp(Vector3.Lerp(start, zatacka, cesta), Vector3.Lerp(zatacka, cil, cesta), cesta);
     }
 
     // Pohne postavou na miste, napr. pri mluveni: naklon kolem chodidel, vyska nad zemi (zaporna = klesne)

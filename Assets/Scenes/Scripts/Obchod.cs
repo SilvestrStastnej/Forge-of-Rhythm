@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using TMPro;
@@ -12,6 +13,8 @@ using UnityEngine.UI;
 // v Resources/Obchod. Svetlo je v obrazcich zapecene, proto material Unlit.
 public class Obchod : MonoBehaviour
 {
+    public static event Action<string> ProduktKoupen; // id produktu
+
     // jeden zaznam v Resources/Obchod/Produkty.json; podle id se jmenuje i obrazek a tvar
     public class Produkt
     {
@@ -156,6 +159,7 @@ public class Obchod : MonoBehaviour
         {
             odNakupu = 0f;
             napsany = -1;
+            ProduktKoupen?.Invoke(produkt.id); // hrac ho pujde pribit (Pribijeni)
         }
         else
             odOdmitnuti = 0f;
@@ -334,7 +338,7 @@ public class Obchod : MonoBehaviour
     private void Postav()
     {
         // napis je na stanku porad
-        Tvar("Obchod", transform, false, out _).SetPositionAndRotation(MistoNapisu, Quaternion.Euler(0f, 180f, 0f));
+        Tvar("Obchod", transform, false, materialy, out _).SetPositionAndRotation(MistoNapisu, Quaternion.Euler(0f, 180f, 0f));
 
         vnitrek = new GameObject("Vnitrek");
         vnitrek.transform.SetParent(transform, false);
@@ -350,14 +354,14 @@ public class Obchod : MonoBehaviour
         {
             var vec = new Vec { produkt = produkt };
             // plakat ma potrhane okraje, potrebuje vyrezavany material
-            vec.objekt = Tvar(produkt.id, vnitrek.transform, produkt.id == "Plakat", out _);
+            vec.objekt = Tvar(produkt.id, vnitrek.transform, produkt.id == "Plakat", materialy, out _);
             vec.razitko = PostavRazitko(vec.objekt);
             vec.hacek = hacky.TryGetValue(produkt.id, out Vector3 hacek) ? hacek : new Vector3(-0.6f, -0.6f, 0.12f);
             veci.Add(vec);
         }
 
-        sipkaVlevo = Tvar("SipkaVlevo", vnitrek.transform, false, out materialVlevo);
-        sipkaVpravo = Tvar("SipkaVpravo", vnitrek.transform, false, out materialVpravo);
+        sipkaVlevo = Tvar("SipkaVlevo", vnitrek.transform, false, materialy, out materialVlevo);
+        sipkaVpravo = Tvar("SipkaVpravo", vnitrek.transform, false, materialy, out materialVpravo);
         sipkaVlevo.rotation = sipkaVpravo.rotation = Quaternion.Euler(0f, 180f, 0f);
 
         PostavPapiry();
@@ -381,8 +385,8 @@ public class Obchod : MonoBehaviour
         return JsonConvert.DeserializeObject<List<Produkt>>(json.text) ?? new List<Produkt>();
     }
 
-    // model Obchod/{jmeno}Tvar.obj s obrazkem Obchod/{jmeno}.png
-    private Transform Tvar(string jmeno, Transform rodic, bool papir, out Material material)
+    // Model Obchod/{jmeno}Tvar.obj s obrazkem Obchod/{jmeno}.png. Material je kopie, volajici ho na konci smaze.
+    public static Transform Tvar(string jmeno, Transform rodic, bool papir, List<Material> materialy, out Material material)
     {
         material = new Material(Resources.Load<Material>(papir ? "Obchod/MaterialPapir" : "Obchod/MaterialVeci"));
         material.SetTexture("_BaseMap", NactiObrazek("Obchod/" + jmeno));
@@ -482,7 +486,7 @@ public class Obchod : MonoBehaviour
     }
 
     // obrazek ve sve velikosti uprostred rodice
-    private static RawImage Obrazek(string jmeno, RectTransform rodic, string cesta)
+    public static RawImage Obrazek(string jmeno, RectTransform rodic, string cesta)
     {
         var obrazek = new GameObject(jmeno, typeof(RectTransform)).AddComponent<RawImage>();
         obrazek.rectTransform.SetParent(rodic, false);
@@ -494,7 +498,7 @@ public class Obchod : MonoBehaviour
         return obrazek;
     }
 
-    private static TextMeshProUGUI Text(string jmeno, RectTransform rodic, Vector2 misto, Vector2 velikost,
+    public static TextMeshProUGUI Text(string jmeno, RectTransform rodic, Vector2 misto, Vector2 velikost,
         TMP_FontAsset pismo, float velikostPisma, Color barva)
     {
         var text = new GameObject(jmeno, typeof(RectTransform)).AddComponent<TextMeshProUGUI>();

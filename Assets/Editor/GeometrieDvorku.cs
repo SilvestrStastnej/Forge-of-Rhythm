@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Tvary pro dvorek za pultem (GDD 7.1). Jen pocita body a trojuhelniky, objekty
 // a materialy z nich dela StavbaDvorku. Souradnice jsou rovnou souradnice sceny.
-public class GeometrieDvorku
+public partial class GeometrieDvorku
 {
     public readonly List<Vector3> Body = new List<Vector3>();
     public readonly List<Vector3> Normaly = new List<Vector3>();
@@ -16,6 +16,7 @@ public class GeometrieDvorku
     private const float DelkaTextury = 9f;
 
     private readonly System.Random nahoda;
+    private bool bezVesnice; // vynechava stromy ve vyhledu na vesnici
 
     // rohovy sloup kovarny je na x = -10, z = -10.46
     private const float ZastenaX = -10.42f;
@@ -205,7 +206,8 @@ public class GeometrieDvorku
     {
         var g = new GeometrieDvorku(43);
 
-        // lisky, za kterymi zakaznik prichazi; jsou natocene k pultu
+        // co by stalo ve vyhledu na vesnici, se vynecha (viz Obrazek); zbytek lesa se tim nezmeni
+        g.bezVesnice = true;
         g.Platno(-6.6f, -24.6f, 10.5f, 9.6f, 0.15f, 3);
         g.Platno(-1.2f, -25f, 10f, 9.2f, -0.2f, 3);
         g.Platno(-3.9f, -25.6f, 10.5f, 10f, 0f, 3);
@@ -225,6 +227,11 @@ public class GeometrieDvorku
             g.Strom(g.Mezi(-64f, -46f), z);
         for (float x = -50f; x < 30f; x += g.Mezi(4f, 7f))
             g.Strom(x, g.Mezi(40f, 54f));
+
+        // lisky v zatacce cesty, zpoza nich zakaznik prichazi; jsou natocene k pultu
+        g.bezVesnice = false;
+        g.Platno(4.2f, -30f, 10f, 9.2f, 0.3f, 3);
+        g.Platno(6.8f, -30.8f, 9.5f, 8.4f, 0.5f, 3);
         return g;
     }
 
@@ -261,6 +268,9 @@ public class GeometrieDvorku
         float v0 = 1f - (radek + 1f) / radku + okraj, v1 = 1f - (float)radek / radku - okraj;
         if (nahoda.Next(2) == 0)
             (u0, u1) = (u1, u0);
+
+        if (NaCeste(x, z) || bezVesnice && VeVesnici(x, z))
+            return;
 
         int i = Body.Count;
         Body.AddRange(new[] { dole - pul, dole + pul, dole + pul + nahoru, dole - pul + nahoru });

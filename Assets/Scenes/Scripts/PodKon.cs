@@ -67,6 +67,7 @@ public class PodKon : Character
     protected override ChuzeZakaznika VytvorChuzi() => new ChuzeZakaznika
     {
         Kroky = 11,
+        KrokyPrichodu = 18,
         DelkaKroku = 0.1f,
         Vyska = 0.22f,
         Naklon = 5f,
