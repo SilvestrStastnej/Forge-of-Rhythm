@@ -232,7 +232,32 @@ public partial class GeometrieDvorku
         g.bezVesnice = false;
         g.Platno(4.2f, -30f, 10f, 9.2f, 0.3f, 3);
         g.Platno(6.8f, -30.8f, 9.5f, 8.4f, 0.5f, 3);
+
+        // az za vsim ostatnim, at se drive zasazene stromy nepohnou
+        g.LesNaVychode();
         return g;
+    }
+
+    // hluboky les vychodne od kovarny a stanku, navazuje na severni radu stromu
+    private void LesNaVychode()
+    {
+        bezVesnice = true;
+        const float roztec = 6.5f;
+        for (float x = 21f; x < 72f; x += roztec)
+            for (float z = -44f; z < 58f; z += roztec)
+            {
+                float sx = x + Mezi(-2.4f, 2.4f), sz = z + Mezi(-2.4f, 2.4f);
+                if (sx > 30f || sz < 38f) // jinde uz stoji severni rada
+                    Strom(sx, sz);
+            }
+
+        // kere na okraji lesa
+        for (float z = -17f; z < 38f; z += Mezi(3.5f, 6.5f))
+        {
+            float v = Mezi(3.5f, 6f);
+            Kriz(Mezi(15.5f, 18.5f), -0.3f, z, v * 1.1f, v, 1, 1, 2, 2);
+        }
+        bezVesnice = false;
     }
 
     private void Strom(float x, float z)
