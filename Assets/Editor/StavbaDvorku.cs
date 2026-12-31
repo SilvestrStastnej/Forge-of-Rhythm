@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 
 // Postavi ve scene dvorek kolem mista pro zakaznika (GDD 7.1): prkennou zastenu, plot,
 // zem s travou a kvetinami, stromy, sudy, kolo, naradi, pochoden, cestu do vesnice, hrad na kopci
-// a konstrukci na ceduli. Zakaznikum posune misto, odkud prichazeji, za kere u cesty.
+// konstrukci na ceduli a okoli: hustsi les, kopce s vesnickami a vlci nory. Zakaznikum posune misto, odkud prichazeji, za kere u cesty.
 // Vznikne objekt "Dvorek", ktery se da normalne posouvat a upravovat.
 // Nove spusteni ho postavi cely znovu, rucni upravy uvnitr se tim ztrati.
 public static class StavbaDvorku
@@ -42,6 +42,11 @@ public static class StavbaDvorku
         Material zdivo = VytvorMaterial("Zdivo", Zdivo, new Color32(214, 212, 210, 255));
         Material kopec = VytvorMaterial("TravaKopce", "Trava", new Color32(120, 136, 120, 255));
         Material okna = VytvorMaterial("Okna", null, new Color32(255, 179, 71, 255));
+        Material tma = VytvorMaterial("TmaNory", null, new Color32(5, 5, 6, 255));
+        Material oci = VytvorMaterial("OciVlka", null, new Color32(232, 200, 74, 255));
+        Material kosti = VytvorMaterial("Kosti", null, new Color32(92, 86, 70, 255));
+        if (!tma || !oci || !kosti)
+            return;
         if (!zdi || !strechy || !tramy || !zdivo || !kopec || !okna)
             return;
         if (!drevo || !hlina || !trava || !kamen || !kov || !rostliny || !stromy)
@@ -68,15 +73,31 @@ public static class StavbaDvorku
         Pridej(dvorek, "Cesta", GeometrieDvorku.CestaDoVesnice(), hlina, false);
         Pridej(dvorek, "RamCedule", GeometrieDvorku.RamCedule(), zdi);
         GeometrieDvorku.Vesnice vesnice = GeometrieDvorku.PostavVesnici();
-        Pridej(dvorek, "VesniceZdi", vesnice.Zdi, zdi, false);
-        Pridej(dvorek, "VesniceStrechy", vesnice.Strechy, strechy, false);
-        Pridej(dvorek, "VesniceTramy", vesnice.Tramy, tramy, false);
-        Pridej(dvorek, "VesniceKamen", vesnice.Kamen, zdivo, false);
-        Pridej(dvorek, "VesniceOkna", vesnice.Okna, okna, false);
+        PridejDomy("Vesnice", vesnice);
         Pridej(dvorek, "Kopec", vesnice.Kopec, kopec, false);
         foreach (Vector3 misto in vesnice.Svetla)
             PridejSvetlo(dvorek, misto);
+
+        // okoli, zvlast od vesnice, at se neprepocitavaji svetla na jejich domech
+        Pridej(dvorek, "LesVDali", GeometrieDvorku.LesVDali(), stromy, false);
+        Pridej(dvorek, "KopceVDali", GeometrieDvorku.KopceVDali(), trava, false);
+        PridejDomy("VesniceVDali", GeometrieDvorku.VesniceVDali());
+        GeometrieDvorku.Nory nory = GeometrieDvorku.PostavNory();
+        Pridej(dvorek, "NoryZem", nory.Zem, trava, false);
+        Pridej(dvorek, "NoryKamen", nory.Kamen, kamen);
+        Pridej(dvorek, "NoryTma", nory.Tma, tma, false);
+        Pridej(dvorek, "NoryOci", nory.Oci, oci, false);
+        Pridej(dvorek, "NoryKosti", nory.Kosti, kosti, false);
         PosunPrichod();
+
+        void PridejDomy(string jmeno, GeometrieDvorku.Vesnice v)
+        {
+            Pridej(dvorek, jmeno + "Zdi", v.Zdi, zdi, false);
+            Pridej(dvorek, jmeno + "Strechy", v.Strechy, strechy, false);
+            Pridej(dvorek, jmeno + "Tramy", v.Tramy, tramy, false);
+            Pridej(dvorek, jmeno + "Kamen", v.Kamen, zdivo, false);
+            Pridej(dvorek, jmeno + "Okna", v.Okna, okna, false);
+        }
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(dvorek.scene);

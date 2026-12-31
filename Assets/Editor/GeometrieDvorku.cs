@@ -206,7 +206,7 @@ public partial class GeometrieDvorku
     {
         var g = new GeometrieDvorku(43);
 
-        // co by stalo ve vyhledu na vesnici, se vynecha (viz Obrazek); zbytek lesa se tim nezmeni
+        // co by stalo ve vyhledu na vesnici nebo na vesnicky na kopcich, se vynecha (viz Obrazek); zbytek lesa se tim nezmeni
         g.bezVesnice = true;
         g.Platno(-6.6f, -24.6f, 10.5f, 9.6f, 0.15f, 3);
         g.Platno(-1.2f, -25f, 10f, 9.2f, -0.2f, 3);
@@ -294,7 +294,7 @@ public partial class GeometrieDvorku
         if (nahoda.Next(2) == 0)
             (u0, u1) = (u1, u0);
 
-        if (NaCeste(x, z) || bezVesnice && VeVesnici(x, z))
+        if (NaCeste(x, z) || VNore(x, z) || bezVesnice && (VeVesnici(x, z) || VeVyhledu(x, z, SirkaVyhledu)))
             return;
 
         int i = Body.Count;

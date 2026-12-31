@@ -33,9 +33,9 @@ public partial class GeometrieDvorku
     {
         private readonly Vector3 stred, vpravo, dopredu;
 
-        public Misto(float x, float z, float uhel)
+        public Misto(float x, float z, float uhel, float y = 0f)
         {
-            stred = new Vector3(x, 0f, z);
+            stred = new Vector3(x, y, z);
             dopredu = new Vector3(Mathf.Sin(uhel), 0f, Mathf.Cos(uhel));
             vpravo = new Vector3(Mathf.Cos(uhel), 0f, -Mathf.Sin(uhel));
         }
@@ -61,9 +61,9 @@ public partial class GeometrieDvorku
         return v;
     }
 
-    private static void Dum(Vesnice v, float x, float z, float uhel, float sirka, float hloubka, float vyska, bool kamenny, int okna)
+    private static void Dum(Vesnice v, float x, float z, float uhel, float sirka, float hloubka, float vyska, bool kamenny, int okna, float y = 0f)
     {
-        var m = new Misto(x, z, uhel);
+        var m = new Misto(x, z, uhel, y);
         float w = sirka / 2f, d = hloubka / 2f, stit = sirka * 0.62f;
 
         // zdi, dole kamenna podezdivka
@@ -76,6 +76,8 @@ public partial class GeometrieDvorku
                 v.Zdi.StenaZPrken(m.Bod(w * strana, 0f, -d), m.Smer(0f, 0f, 1f), hloubka, vyska, m.Smer(strana, 0f, 0f));
             }
         v.Kamen.Kvadr(m, 0f, 0f, 0f, sirka + 0.15f, vyska * 0.28f, hloubka + 0.15f);
+        if (y > 0f) // na svahu jde podezdivka hloubeji, at dum vepredu nevisi ve vzduchu
+            v.Kamen.Kvadr(m, 0f, -3.5f, 0f, sirka + 0.15f, 3.5f, hloubka + 0.15f);
 
         // stity
         for (int strana = -1; strana <= 1; strana += 2)
@@ -330,6 +332,7 @@ public partial class GeometrieDvorku
     private void Kupole(Vector3 stred, float r, float vyska)
     {
         const int kolem = 32, nahoru = 10;
+        int prvni = Body.Count; // kopcu muze byt v jedne siti vic
         for (int k = 0; k <= nahoru; k++)
             for (int i = 0; i <= kolem; i++)
             {
@@ -344,7 +347,7 @@ public partial class GeometrieDvorku
         for (int k = 0; k < nahoru; k++)
             for (int i = 0; i < kolem; i++)
             {
-                int a = k * (kolem + 1) + i, b = a + kolem + 1;
+                int a = prvni + k * (kolem + 1) + i, b = a + kolem + 1;
                 Trojuhelniky.AddRange(new[] { a, a + 1, b + 1, a, b + 1, b });
             }
     }
